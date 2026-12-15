@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Off-target-safe synthetic enhancer selection across 12 human cell lines</title>
+<meta name="description" content="A proposed open problem for an AI-agent benchmark in biology: measured four numbers, full negative results, and the task document.">
+<style>
+  :root{--ink:#191919;--ink2:#666;--rule:#e5e5e5;--s1:#257de0;--s2:#f47230;--s3:#6a4ce2;--good:#0aac23;--crit:#dc3c3d;--bg:#fff;--panel:#fafafa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid var(--rule);padding:56px 0 32px;margin-bottom:40px}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin:0 0 12px}
+  h1{font-size:34px;line-height:1.2;margin:0 0 16px;font-weight:700}
+  .lede{font-size:18px;color:#333;margin:0 0 24px;max-width:62ch}
+  h2{font-size:23px;margin:48px 0 14px;font-weight:700;padding-top:8px;border-top:1px solid var(--rule)}
+  h3{font-size:17px;margin:28px 0 8px}
+  p,li{max-width:70ch}
+  a{color:#105b91}
+  code{font:13px/1.4 Consolas,"Courier New",monospace;background:var(--panel);padding:1px 5px;border-radius:3px}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}
+  th,td{border:1px solid #cfd6dd;padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--panel);font-weight:700}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  figure{margin:28px 0}
+  figure img{width:100%;height:auto;border:1px solid var(--rule);border-radius:4px}
+  figcaption{font-size:14px;color:var(--ink2);margin-top:8px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0}
+  .btn{display:inline-block;padding:10px 16px;border-radius:6px;background:var(--s1);color:#fff;text-decoration:none;font-size:15px;font-weight:600}
+  .btn.alt{background:#fff;color:#105b91;border:1px solid #9fc3e8}
+  .note{background:var(--panel);border-left:3px solid var(--s2);padding:12px 16px;margin:22px 0;font-size:15px}
+  .dead{color:var(--crit);font-weight:700}
+  .live{color:var(--good);font-weight:700}
+  footer{border-top:1px solid var(--rule);margin:64px 0 0;padding:24px 0 64px;font-size:14px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="kicker">Open problem · biology track · proposed, under review</p>
+<h1>Off-target-safe synthetic enhancer selection across 12 human cell lines</h1>
+<p class="lede">An AI agent is given a library of designed DNA sequences measured in twelve human cell lines. It must predict which sequences are active in <em>one</em> line and silent in the rest, then commit a limited portfolio of candidates — and it is charged for every false claim of selectivity.</p>
+<div class="btns">
+  <a class="btn" href="doc/">Read the task document</a>
+  <a class="btn alt" href="https://huggingface.co/datasets/explcre/ale-bio-open-problem-t3-evidence">Evidence pack &amp; scoring code</a>
+  <a class="btn alt" href="https://zenodo.org/records/17410822">Source data (CC BY 4.0)</a>
+</div>
+</div></header>
+
+<div class="wrap">
+
+<h2>The four numbers</h2>
+<p>Measured on held-out sequence families, with the subtracted projection fitted on a disjoint design split. The headroom is the median of <em>paired per-line differences</em>, which is not the difference of the two medians.</p>
+<table>
+<tr><th>Quantity</th><th>Value</th></tr>
+<tr><td>Best lazy null (predict zero)</td><td class="n">−0.0002</td></tr>
+<tr><td>Off-the-shelf pass (default ridge + gradient boosting)</td><td class="n">0.4444</td></tr>
+<tr><td>Proposed target</td><td class="n">0.49555</td></tr>
+<tr><td>Cross-replicate oracle (ceiling)</td><td class="n">0.7852</td></tr>
+<tr><td><strong>Headroom above competent practice</strong></td><td class="n"><strong>0.1658</strong> [0.1496, 0.1920]</td></tr>
+<tr><td>Residual replicate reliability</td><td class="n">0.897 (0.580–0.965)</td></tr>
+<tr><td>Pipeline reliability, 3 seeds</td><td class="n">SD 0.000000</td></tr>
+<tr><td>Independent units</td><td class="n">6,404 families</td></tr>
+</table>
+<figure><img src="figures/f4_numbers.png" alt="The four reference points on a single axis: null at minus 0.0002, off-the-shelf at 0.4444, proposed target at 0.49555, oracle ceiling at 0.7852, with the paired headroom of 0.1658 and its interval marked.">
+<figcaption>F4 — the four reference points on one axis. <code>mix</code> is a privileged comparator using inputs withheld from solvers.</figcaption></figure>
+
+<h2>How this task was selected</h2>
+<p>Six framings and four substrates were screened. <strong>Eight died on measurement.</strong> Each was killed by one of four cheap checks: replicate reliability of the <em>contrast</em> with no shared denominator, independent units at the level of the claim, a bootstrap interval on the gap over competent practice rather than a lazy null, and a hand search for existing benchmarks.</p>
+<figure><img src="figures/f1_gates.png" alt="A six-gate decision chain. Candidates drop out at each gate with the number that killed them; T3 reaches the bottom and advances to review.">
+<figcaption>F1 — the validity screen, and what each candidate failed on.</figcaption></figure>
+<table>
+<tr><th>Attempt</th><th>Outcome</th><th>Deciding number</th></tr>
+<tr><td>Zero-shot cell-type transfer</td><td class="dead">dead</td><td>a public model already predicts held-out-cell activity</td></tr>
+<tr><td>Allelic residual, 13 primary cell types</td><td class="dead">dead</td><td>residual replicate reliability 0.008</td></tr>
+<tr><td>Enhancer × promoter interaction</td><td class="dead">dead</td><td>0.847 → 0.267 on disjoint barcodes; window negative</td></tr>
+<tr><td>Adaptive measurement budget</td><td class="dead">dropped</td><td>50 random queries reach 82% of full performance</td></tr>
+<tr><td>PARM promoter context</td><td class="dead">dead</td><td>headroom 0.1649, interval [−0.2092, 0.4089] on 66 units</td></tr>
+<tr><td>Perturb-seq cross-background transfer</td><td class="dead">dead</td><td>contrast reliability 0.102</td></tr>
+<tr><td>Compound × cell-line selectivity</td><td class="dead">dead</td><td>contrast reliability 0.266</td></tr>
+<tr><td>Saturation mutagenesis / joint designed library</td><td class="dead">rejected</td><td>already benchmarked, or duplicates this task</td></tr>
+<tr><td><strong>This task</strong></td><td class="live">survived</td><td>see the four numbers above</td></tr>
+</table>
+<p>The PARM result is the instructive one: <strong>the same headroom as the survivor</strong> — 0.1649 against 0.1658 — but on <strong>66 independent units instead of 1,922</strong>, so its interval spans zero. Effect size alone decides nothing.</p>
+
+<h2>What the agent does, and how it is graded</h2>
+<figure><img src="figures/f2_solver.png" alt="The solver's decision flow for one family: predict the residual, decide whether to commit, pass the off-target gate, then receive full, half or no credit.">
+<figcaption>F2 — one family's path. The projection is frozen by the grader; the solver cannot move it.</figcaption></figure>
+<p>Grading is <strong>mode (c)</strong>: a submitted program is run offline on hidden inputs. That matters because the source measurements are public, so a solver that could reach them could look the answers up. Offline execution, not secrecy, is what closes that route.</p>
+<figure><img src="figures/f3_isolation.png" alt="The isolation boundary: files available to the solver on one side, grader-held files on the other, with withheld items visibly stopped at the boundary.">
+<figcaption>F3 — the isolation boundary. Dashed arrows are stopped: the source table, the bundled model predictions and design annotations, and the test labels never cross.</figcaption></figure>
+
+<h2>Prior art, stated plainly</h2>
+<div class="note"><strong>No novelty is claimed for off-target-penalised selection on this atlas.</strong> <a href="https://arxiv.org/abs/2611.03806">BEND 2.0</a> (listed 2 November 2026) already evaluates it on the same data, and we cite it as the demonstrated-gap evidence: frontier models with native outputs and the strongest embeddings still reach negative average utility there. What is specific to this task is the frozen errors-in-variables residual endpoint, for which a systematic search found no published score; the family as the unit of both scoring and commitment; offline program grading; and replicate confirmation with half credit for discordant calls.</div>
+
+<h2>Status</h2>
+<p>The prediction half is measured and defensible. <strong>The portfolio half is not yet calibrated</strong>: the off-target gate's repair has measured support counts but no demonstrated solver advantage, and the joint pass threshold is unset. Section 12 of the task document lists exactly what remains. Read this as a specification under review, not a finished benchmark.</p>
+
+<h2>Source and attribution</h2>
+<p>The underlying measurements are not ours. They come from Castillo-Hair et al. (2025), <em>Programming human cell type-specific gene expression via an atlas of AI-designed enhancers</em> — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/">preprint</a>, <a href="https://zenodo.org/records/17410822">Zenodo record 17410822</a>, CC BY 4.0. No copy of that table is redistributed here; the task document specifies how to derive everything from it (file MD5 <code>c22db79b6bc63c612050092d2e827599</code>).</p>
+
+<footer><div class="wrap">
+Task document and figures CC BY 4.0, matching the source release. Cite the Castillo-Hair atlas for the measurements themselves.
+</div></footer>
+</div>
+</body>
+</html>

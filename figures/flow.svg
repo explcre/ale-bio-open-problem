@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" font-family="Arial, Helvetica, sans-serif" fill="#162d40" role="img" aria-labelledby="flow-title flow-desc">
+<title id="flow-title">Split the components before fitting the projection</title>
+<desc id="flow-desc">Only the design export enters development. Only candidate sequences with family_id reach frozen inference. All source files and scoring material remain with the organizer.</desc>
+<rect width="1000" height="430" fill="#fff"/>
+<text x="26" y="34" font-size="23" font-weight="bold">Organizer build</text>
+<g stroke="#425869" stroke-width="2" fill="#f1f5f6">
+<rect x="26" y="55" width="205" height="78"/>
+<rect x="268" y="55" width="203" height="78"/>
+<rect x="508" y="55" width="211" height="78"/>
+<rect x="756" y="55" width="218" height="78"/>
+</g>
+<path d="M231 94h25m215 0h25m223 0h25M865 133v25H170v23M500 158v23M865 158v23" fill="none" stroke="#162d40" stroke-width="2.5"/>
+<path d="M253 87l12 7-12 7ZM493 87l12 7-12 7ZM741 87l12 7-12 7ZM163 176h14l-7 12ZM493 176h14l-7 12ZM858 176h14l-7 12Z"/>
+<g font-size="19" text-anchor="middle">
+<g font-weight="bold">
+<text x="128" y="86">Zenodo table</text><text x="370" y="86">Filter by source</text>
+<text x="614" y="86">Link both strands</text><text x="865" y="86">Split families</text>
+</g>
+<text x="128" y="114">9,061 rows</text><text x="370" y="114">7,112 inserts</text>
+<text x="614" y="114">6,404 families</text><text x="865" y="114">Seed 42</text>
+<text x="170" y="213" font-weight="bold">Design · 4,482 families</text>
+<text x="170" y="240">Fit offsets, means and slopes</text>
+<text x="500" y="213" font-weight="bold">Test · 1,922 families</text>
+<text x="500" y="240">Apply the frozen design fit</text>
+<text x="865" y="213" font-weight="bold">Private build</text>
+<text x="865" y="240">Freeze key and hashes</text>
+</g>
+<rect x="11" y="300" width="649" height="119" fill="#e0f1ec"/>
+<path d="M11 280H681V419" stroke="#162d40" stroke-dasharray="8 5" stroke-width="3" fill="none"/>
+<path d="M170 252v48M500 252v48" stroke="#155b56" stroke-width="4"/>
+<path d="M161 298h18l-9 14ZM491 298h18l-9 14Z" fill="#155b56"/>
+<g font-size="18" text-anchor="middle">
+<text x="170" y="340" font-size="20" font-weight="bold">Development</text>
+<text x="170" y="368">Design sequences, A and Z,</text>
+<text x="170" y="393">folds and local checker</text>
+<text x="500" y="340" font-size="20" font-weight="bold">Frozen call only</text>
+<text x="500" y="368">Candidate sequences</text>
+<text x="500" y="393">and family_id</text>
+<text x="840" y="300" font-weight="bold">Outside both sandboxes</text>
+<text x="840" y="335">Source table, raw_id,</text>
+<text x="840" y="360">annotations, private maps,</text>
+<text x="840" y="385">projection and test truth</text>
+</g>
+</svg>

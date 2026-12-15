@@ -1,0 +1,800 @@
+# Off-target-safe synthetic enhancer selection across 12 human cell lines
+
+Status: step 4 of 8 (acceptance screen incomplete · proposed conversion specification for expert review)  
+Slug: biology_off_target_safe_synthetic_enhancer_selection  
+Language of this document: English  
+Author: Attribution and contact unconfirmed · Field: Biology, quantitative regulatory genomics  
+Agreement to share with the Last Exam team: Requested, unconfirmed  
+Last updated: 2026-12-14
+
+**Reading guide.** Tags [A]–[N] point to the authors’ records summarized under Sources. Conversion and grading require no access to these logs.  
+Reviewers can start with the evidence and decision in §§1–3a. Engineers will find the handout in §4, construction and grading in §§5–7 and verification in §9.
+
+---
+
+## 1. Problem
+
+- **Statement.** Can a fixed program predict the part of reporter activity specific to each of 12 human cell lines in unseen sequence families and select a limited portfolio whose intended activation survives counter-screening in all 11 other lines? Evaluate its commitments against existing replicate measurements.
+- **Where it comes from in practice.** A reporter-assay team must decide which families merit follow-up when a screen produces more candidates than available slots. The [Castillo-Hair study, Fig. 2D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/) evaluated specificity against the strongest competing line. A large relative advantage can coexist with substantial activity elsewhere.
+- **Why it matters.** A false claim of selectivity consumes a slot and advances a family that also activates a reporter elsewhere. Missing a selective family displaces a useful follow-up. In the measured test panel, 776 families cross the activity cutoff in at least 4 lines using mean log activity [E]. This task measures retrospective screening decisions. It cannot establish clinical safety, tissue specificity in vivo or the behavior of an individual member of a multi-sequence family.
+- **Where the difficulty lies.** A solver must distinguish shared activity from line-specific deviations, then decide whether absolute activity supports a commitment. Residual R² measures how much squared error the predictor removes relative to a constant evaluation mean. The best lazy predictor reaches median residual R² = −0.0002 [E]. Against the privileged prediction reference `mix`, the raw replicate oracle leads by **0.1658** for the median of paired line differences and **0.1064** for pooled ΔR² [I]. Taking the difference of the two medians gives a larger gap (§6). On the three weakest lines (GM12878, 786_O and SKNSH), `mix` beats the noisy raw copy in point estimates. The headroom rule compares metric scores. Current agent difficulty remains unmeasured.
+- **What a good result is.** A reproducible improvement on both residual prediction and replicate-supported portfolio yield, with false claims charged against the same finite capacity as missed hits.
+- **Current practice and distance to need.** The study measures the minimum gap (MinGap, written *mingap* in the paper) between the target and its competitors. Subtract the largest non-target activity from target activity (see Fig. 2D and [Supplementary Fig. 6A](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=21)). The authors adapted a DNase I hypersensitive site (DHS) model to predict massively parallel reporter assay (MPRA) measurements. They call the fitted predictor DHS64-MPRA ([Supplementary Fig. 13A–B](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=31)). Training overlap prevents a clean rescore on the frozen split (§3a). The strongest observed prediction by median R², `mix`, reaches **0.4444** against the raw oracle’s **0.7852** [I]. It uses inputs withheld from solvers. The [Malinois study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11525185/) uses another library [B]. Transfer here failed at 0.0064 median R² [I].
+- **Best existing result and source (open problems).** The literature search found no published score on the frozen errors-in-variables (EIV) residual and split [I]. [BEND 2.0](https://arxiv.org/abs/2611.03806) (listed 2 November 2026) already evaluates off-target-penalised selection on [Zenodo 17410822](https://zenodo.org/records/17410822).
+
+**What T3 adds.** T3 pairs a frozen EIV endpoint with a ≥70% full-length identity split, offline grading of a frozen program on hidden families under mode (c), and one possible commitment per family. See §3a for the comparison with BEND.
+
+See [F1](#f1) for the six questions behind the choice of T3.
+
+### Problem sense
+
+The team's decision is “which candidates to commit” [M]. The problem concerns selection among existing measured families. New designs have no stored assay truth. A model scoring its own proposed sequences would answer a different question. This also distinguishes the task from genomic element retrieval and whole-cell holdout [D, G].
+
+### Endpoints at a glance
+
+- **A** is a family’s mean log activity relative to design controls in one line and replicate.
+- **Z** is the residual after centering A and subtracting the contribution predicted from the other lines by the frozen design projection.
+- **R** is the median across lines of family-level R² against replicate 2 residuals. The repeatability oracle copies replicate 1.
+- **P** is the fraction of 5 targets × 25 slots × 2 replicates = 250 votes with target A ≥ 1 and every other A < 1. V counts those votes.
+- **Calibration** uses the admissible baseline B, repeatability ceiling C and uncertainty U for each metric. Set `Traw = B + max(0.15 × (C − B), 3 × U)`. The final target T keeps R continuous and rounds P up to a whole vote count Vmin.
+- **Reward** for valid submissions is `sqrt(g[R] × g[P])`, where g measures progress from B to T clipped to the unit interval. Passing requires both targets.
+
+## 2. Practical validity
+
+- **Records and workflow.** The authors describe transfection of a reporter plasmid library (see [Fig. 2A and accompanying Results](https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/)). This is an *episomal MPRA*. The term “lentiMPRA” would imply a different assay. The study's 10 main validation lines plus HEK293 and HMC3 in [Supplementary Fig. 13A and caption](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=31) account for the 12 paired human readouts [A, E]. An earlier panel description groups 5 as outside the Encyclopedia of DNA Elements (non-ENCODE) [C, N]. The processed table and figure use HEK293. The [fine-tuning methods](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=12) say HEK293T. Keep the table key and leave biological identity open (§12). The historical grouping is descriptive and requires independent provenance review. Neither the split nor scoring depends on it.
+- **What the team observes.** Each insert has a sequence and counts for reporter RNA (ribonucleic acid) and input DNA (deoxyribonucleic acid). The development panel supplies both replicate-derived activities and residuals. At decision time only the candidate sequences and family membership are available. Retina lacks a second RNA replicate and is excluded. See [Supplementary Fig. 4A–B and caption](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=19) for replicate coverage and [Supplementary Table 8, columns A, B and H](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-9.xlsx) for RNA–DNA pairings.
+- **Decision.** Allocate follow-up slots across prespecified target lines. The decision unit is the family mean under the fixed similarity rule. Controls stay in the measured population. The original library includes DHS-derived and dinucleotide-shuffled negative controls ([Supplementary Methods, p. 6, “Enhancer library design”, items 9–10](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=6) for the two categories and [Supplementary Fig. 5](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=20) for their use as a comparison group). The source filter determines which remain. No label-based filtering of cases is allowed.
+- **Domain quantities.** §6 defines on-target activation, absence of competing activation, repeat-confirmed and discordant selective hits, missed opportunities and false commitments [E, H]. An off-target below the cutoff is below the assay convention. It need not be biologically silent.
+- **Role of R².** Squared error in log units penalizes a wrong sign and an invented magnitude even when ranking is preserved. A high residual does not establish absolute on-target expression or off-target inactivity. The portfolio has independent grading weight and a required target.
+
+## 3. Classification and limits
+
+| Item | Value | Basis / expert's reason |
+|---|---|---|
+| Problem type(s) (expert chooses one or more) | Prediction and Workflow, proposed | Predict held-out contrasts and commit a follow-up portfolio from a fixed library. |
+| Answer status (expert's choice) | Open (signature) | Requested by the team. The optimal admissible policy is unknown. Acceptance depends on §3a. |
+| Observation | Existing data | No new experiment or query service. |
+| Compute tier, one solving attempt | Graphics processing unit (GPU) budget, C4 maximum, 300 GPU-hours total [G, N]. Provisional guarantee for development is one GPU with 24 gibibytes (GiB) of device memory, model unspecified, at most 300 wall hours. | The hard ceiling comes from the open tier. A compact model on 5,010 short inserts or a regression on a central processing unit (CPU) fits the intended workload. The memory allowance is an estimate for repeated fits and model comparisons. Foundation-model training is excluded. |
+| Compute tier, one grading | C2, at most 1 GPU-hour [N]. Estimated allocation of 30 minutes for a single inference call with remaining time for validation and scoring. | Only 2,102 short inserts, frozen weights, no fitting. Provision the same GPU allowance during inference as in development (§4, provisional). |
+| Expected agent time for one attempt | Estimate 8 wall hours for an initial attempt | Allow a working day for inspection, grouped validation, policy comparison and packaging on the small table. No timed solve. |
+| Rounds the time limit allows | Estimate at least 3 development rounds | Even a full working day per round fits within the ceiling. The graded decision is made once. |
+| One-time cost of building the answer key | Estimate up to 8 CPU core-hours per dataset for the Last Exam team | Blockwise sequence comparisons on 7,112 strings dominate the small covariance solves. Includes a repeat build and audit. Comparator runs are a separate calibration expense, each bounded by the solving tier. |
+| Grading mode (Rule 10) | (c) Submitted program run offline on hidden inputs | Public sequences can be joined to public outcomes. Freeze the artifact before exposing the batch. Never rerun development. |
+| Host memory and disk ceiling | Estimated caps of 32 GiB random-access memory (RAM) and 32 GiB writable disk in development and grading. Estimated submission cap 2 GiB. | Allow copies of a 23,523,962-byte table, blockwise distances, model arrays and compact weights. Size alone cannot prevent lookup. |
+| Human review after grading (open problems) | Estimate 30 minutes per qualifying answer, assay scientist and benchmark reviewer jointly | Review per-line results, replicate disagreements, provenance and family effects. No discretionary score. |
+
+Budget estimates become interface limits in §4 for this proposal. Timings, memory and review effort await testing. All proposed weights, slot allocations and statistical margins below are design estimates with the stated bases. Counts derived by arithmetic are identified with their operands. Schema indices, formula constants and section identifiers are conventions.
+
+## 3a. Acceptance screen
+
+The screen applies to the fixed design split. Raw residual R² is the primary prediction metric. Portfolio yield is a separate required endpoint. A measurement of either alone cannot certify the joint score.
+
+<a id="f1"></a>
+
+![The six validity gates and the candidates eliminated at each step](svg/f1_gates.svg)
+
+**F1.** T3 meets the prediction gap criterion and advances to review with BEND 2.0 cited for prior work on selection.
+
+### Acceptance evidence for prediction and portfolio yield
+
+| Number | Value | How it was obtained (measured here / published + citation / estimate + basis) |
+|---|---|---|
+| Null — best score without doing the task's actual work | Predict zero, median R² = −0.0002. Uniform matched portfolio expected yield ≈ 0.02706. | [E, M] Other-11 activity mean −0.64 to −8.41 (privileged diagnostic), nearest design neighbor −0.27 to −0.73, design global activity mean negative. Every lazy R² ≤ 0. Z is centered on design. On test, predicting zero adds `n × mean(y)²` to the centered sum of squares, explaining the slightly negative score. See the uniform null calculation below for yield. |
+| Privileged off-the-shelf prediction comparison, outside competition | **`mix`** [I] wins by median line R². Median R² **0.4444**, Spearman ρ **0.5514**. Pooled R² **0.5308**, ρ **0.5831**. | Equal average of block-scaled ridge and per-line `HistGradientBoostingRegressor` (scikit-learn 1.8.0, regressor defaults except seeds and parallelism). Together they use design annotations, Malinois outputs, JASPAR hit counts and maxima, Human Protein Atlas (HPA) expression-weighted transcription factor (TF) summaries, k-mers and all 64 `dhs_pred_*` tracks. The §4 restrictions exclude this method from B and U on both metrics. No admissible stock score has been supplied. |
+| Ceiling — replicate oracle and metric limits | Median oracle R² **0.7852** (display only 0.785158, exact definition in §6), pooled **0.6373**. The **0.786** window is oracle minus the lazy zero null only (median linewise gap 0.7859). Truth-informed metric maximum `Pmax = 1`. The expected cross-replicate ceiling for calibration is `C[P] ≈ 0.7527` (§6). | [E, H, I] Copy replicate 1 residual to replicate 2 without rescaling. Paired and pooled gaps over `mix` are **0.1658 paired median R² / 0.1064 pooled**. A denoised predictor can exceed raw repeatability. Both metric maxima are 1. All selected target lines have enough confirmed hits to attain the yield maximum with privileged truth. |
+| Reliability (data) — of the contrast itself | Median Pearson r = 0.896464 [H] (audit median 0.8964641246174381 rounds to 0.896 at three decimals, while [M] separately reports 0.897), range 0.580 GM12878 to 0.965 HepG2. Original unique-call positive agreement 0.6902, κ = 0.6842. | [E, H, L] Paired residuals on the same test families. Median r = 0.8891 with forward 15-mers, 0.9109 with ridge and 0.8965 without control shift. Restricted positive agreement ≈ 0.7462 by arithmetic below. Selection-dependent yield variability remains unmeasured. |
+| Reliability (pipeline) — standard deviation (SD) of the primary metric across 3+ seeds of the privileged reference | `mix` sample SD **0.000000** for median and pooled R² over three refits [I]. All three prediction arrays were identical. | Seeds 42, 43 and 44 changed the boosting estimator’s random seed. The authors recomputed the deterministic projection on the same design families and refit both components. Ridge is deterministic. Sequence features, controls, grouping and test outcomes stayed fixed. This measures run-to-run variation on these data. |
+| Best published result, or state of the art (SOTA) on this data | **No published score found on this frozen residual and split** [I]. The three analyses below use the atlas with different endpoints. | We checked the paper, supplement and released folds, searched by file name, title, model and record number, and reviewed the [OpenAlex citations to W4414715301](https://api.openalex.org/works?filter=cites:W4414715301). No common leaderboard follows from these results. |
+| Open target | **Provisional choice.** Use the best admissible seed mean on each metric, subject to the null floor. §6 calculates the illustrative `mix` margin once, outside competition. | The operational test is `B < T ≤ C` with separation from measured uncertainties [N]. See §12 for the missing runs. |
+
+See [F4](#f4) for the four prediction scores and the paired gap on one scale.
+
+**Prediction comparison [I].** The benchmark authors selected `mix` by median line R² on this panel, so prospective performance may be optimistic. The pooled diagnostic scores all family–line entries together using one grand mean and one ranking. The same median winner is used for both gaps. Removing the predicted DHS tracks from both components gives `omitMix` **0.4205 median / 0.5102 pooled R²**. The tracks add only **0.0239 / 0.0206**. Withholding them is cheap and does little to explain the difficulty. Malinois transfer failed at **0.0064 median R²**. The 145-nucleotide (nt) insert differs from its native 200 nt in a fixed 600-input wrapper, a plausible reason for poor transfer.
+
+**Design information [I].** With no sequence or DHS, trees using the eleven design annotations alone reach **0.2826 median / 0.4247 pooled R²**. Intended target alone reaches **0.2400 median R²**, about a quarter of the endpoint. The five supplied motif fields alone reach **0.0006 median R²**. Only 738 of 7,112 inserts carry motif identifiers, including 197 test rows. Withhold all eleven annotations, including `target`, and suppress the source row key `raw_id`, which also encodes intent (§§4, 5, 8).
+
+**Published and public comparisons [I].** Each analysis answers a different question.
+
+- [Castillo-Hair et al., Results accompanying Fig. 2D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/) report significantly positive median measured MinGap in 9/10 single-target lines. See [Supplementary Fig. 6A](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=21) for the full distributions. The main figure shows only the top subset by MinGap. In [Supplementary Fig. 13A–B, p. 31](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=31), DHS64-MPRA beats pretrained DHS64 in all 10 paired mean MinGap correlation comparisons. The unlabelled bars show Pearson r for 12 activity and 10 MinGap outputs across three fits. Fine-tuning used pooled log₂ fold changes, genomic sequences and the authors’ folds. See [Supplementary Methods, p. 10, “MPRA data analysis”](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=10) and [p. 12, “Finetuning of DHS64-MPRA”](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=12) for the outcomes and splits. Neither the design outcome nor the correlations give residual R².
+- [BEND 2.0, Table 1, §7 and Fig. 6](https://arxiv.org/pdf/2611.03806) ([Appendix F.4](https://arxiv.org/html/2611.03806v1#A6.SS4)) groups related sequences by genomic background or similarity, excludes the candidate families from fitting and selects 10 of 2,411 sequences for each of 16 ON/OFF patterns after fitting on 5,246 others. Utility rewards the weakest ON activity and subtracts any excess above control in the strongest OFF cell. Gains compare with random choices matched by original design pattern. AlphaGenome embeddings plus ridge gained **+0.833 log₂** at mean utility **−0.096**. Readouts fitted to native outputs gained **+0.707** for AlphaGenome (mean **−0.222**) and **+0.700** for Enformer (mean **−0.228**). All four native-output models averaged negative utility. The two AlphaGenome means describe different readouts and selections. Both use the same averaging rule across ten choices, 16 equally weighted patterns and both RNA measurements. Selecting on one replicate and scoring on the other in both directions gave **+1.602** gain and **+0.673** mean utility. Sequence utility on BEND’s split cannot be converted to T3 family yield or residual R².
+- [CisFalcon, §§5 and 7](https://github.com/belumume/cisfalcon/blob/main/PREREG.md#7-in-distribution-sanity-check-not-the-flagship-carries-the-leakage-caveat) reports out-of-fold area under the receiver operating characteristic curve (AUROC) **0.896** and area under the precision–recall curve (AUPRC) **0.688** for 587 atlas designs in three shared lines, and separately AUROC **0.911** for 1,876 in a different panel configuration. It classifies a nonpositive target gap using the authors’ folds, with possible family overlap. Its cross-lab headline concerns another library.
+
+**Why DHS64-MPRA cannot be rescored cleanly [I].** [Model splits](https://github.com/castillohair/enhancer-design/blob/main/enhancerdesign/definitions.py) 0, 1 and 3 contain training members of **1,463 / 1,464 / 1,466** of the 1,922 test families, respectively. The union of their [test sets](https://zenodo.org/records/17410822/files/mpra_data_splits.json?download=1) covers **909 of 2,102** test rows. Only **823 of 1,922** families have all members held out together in at least one available fold. Restricting to them changes the endpoint. Ensembling the checkpoints would expose training outcomes.
+
+**How to read the gaps.** The paired statistic compares the two methods within each line before taking a median. The §6 headroom margin takes medians first. The paired interval below measures a different statistic from the run-level SD of R. The §6 illustration uses privileged inputs and cannot set a pass mark.
+
+**Independent units in the scored set.** The frozen full-length ≥70% identity rule gives 6,404 families, including 6,358 singletons. Design contains 4,482 families (5,010 rows), test 1,922 families (2,102 rows), with no family overlap [E]. These are operational units. Shared motifs and design history can still induce dependence. A shared forward 15-mer rule yields 195 components, one with 6,911 rows (97.2%). That split leaves just 59 test components [H]. Full-length grouping removes close sequence neighbors without merging most of the library by transitive short matches. The robustness estimate on 59 families has different composition and precision.
+
+**Resolution and chance.** Weight each family equally within a line. Each family has mass 1/1,922 per line. Divide the reduction in squared error by the total centered sum of squares (SST) to measure the effect of a single edit. Changing a prediction from p to q moves that line's R² by `((p−y)²−(q−y)²)/SST`. The median has no fixed per-family increment. The quota fixes the largest possible change in yield per family and per vote. A single selected family moves mean yield by at most 1/(5 × 25), in half-slot increments of 1/(2 × 5 × 25). Apply §6 to recompute the nonlinear reward. A fair coin guessing a binary unique call has expected accuracy 1/2, an irrelevant high-imbalance control. Uniform valid commitments have the expectation in the null row. For residuals, compare a fair random sign at fixed magnitude a with predicting zero. The expected increase in the sum of squared errors (SSE) is a² per entry. No universal coin-flip R² exists.
+
+**Gate repair and its measured support.** At the measured cutoff of 1 log₂ unit, 423 and 455 test families respectively have one active line. Only 303 of 1,922 give the same single line twice. Overall agreement of 0.9882 hides positive agreement of 0.69 and Cohen's κ of 0.684. The unique calls for 786_O number 0 and 1, and HeLaS3 has 0 and 0 [E]. A mandatory quota for every line would force unsupported claims.
+
+Keep all 12 prediction channels and all 11 counter-screens. For commitments fix the lines with at least the proposed 25 repeat-confirmed hits [N] and positive agreement at least the original pooled value [E]. The five targets and their replicate counts are frozen in §6. Selection on inspected summaries limits inference to this subset.
+
+Credit the fraction of replicates supporting the claimed unique line. Count each shared pair once for full credit and remove both its votes when counting discordant pairs. Sums from those counts give 241 and 279 calls, 194 full-credit pairs and 241 + 279 − 2 × 194 = 132 half-credit pairs. Divide twice the shared count by the total number of positive calls to measure positive agreement. Restricted pooled positive agreement is 2 × 194/(241 + 279) ≈ 0.7462. These are family–line pairs. Discordant pairs are provisional evidence, never confirmed hits.
+
+**Uniform portfolio null [E].** With 1,922 test families, each slot for target t has marginal hit probability `a_t/1,922` in replicate 1 and `b_t/1,922` in replicate 2, even when sampling without replacement. The §6 counts sum to 241 and 279. Averaging over both replicates and five equal quotas gives `E[P] = (241 + 279)/(2 × 5 × 1,922) ≈ 0.02706`. These support counts establish no solver advantage.
+
+**Beyond the most active tail.** Among 956 Q1–Q3 singleton families active in zero or multiple lines, median r = 0.8433 and oracle R² = 0.6710 [H]. This is a descriptive subset, never a filter or a pass threshold.
+
+**Paired prediction gap [I].** For each of 5,000 paired bootstrap draws, we resampled 1,922 test families with replacement, kept all 12 lines together and held the fits fixed. The 95% intervals use the 2.5th and 97.5th percentiles. Each draw takes the median after subtracting `mix` R² from oracle R² line by line and separately recomputes pooled R². Nine of twelve line intervals are positive. GM12878 favours the fitted model at **−0.1582 [−0.2534, −0.0728]** because copying raw replicate 1 carries its own measurement error, which a fitted predictor can shrink. The intervals for 786_O **−0.0684 [−0.1776, 0.0307]** and SKNSH **−0.0288 [−0.1289, 0.0649]** span zero. The oracle retains higher Spearman ρ on all 12 lines, with median Δρ **0.2048**. The intervals are conditional on the selected model and do not adjust for selection or multiple testing. The data do not establish variability across new experiments.
+
+### Leakage search (manual, including negative results)
+
+| What was searched (accession / DOI / repo / commit / dataset name / public model outputs) | Found | Consequence for the task |
+|---|---|---|
+| [Zenodo 17410822](https://zenodo.org/records/17410822), file name, checksums and cached tab-separated values (TSV) header | Public measurements, sequences, split file and DHS64-MPRA weights. Record MD5 and local SHA-256 match [A, E]. Used the existing download. | Public lookup succeeds outside isolation. Require mode (c), with no source table, weights or external data in either solver context. |
+| [10.1101/2025.09.30.679565 via PMC12622110](https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/), supplement and result tables [A, E] | Published activity and specificity analysis, mappings and results. No frozen family residual in the inspected text. | Omit citation, line names, `raw_id` and figures from §4. Do not distribute article supplements to solvers. |
+| [Authors’ repository](https://github.com/castillohair/enhancer-design), [dictionary](https://raw.githubusercontent.com/castillohair/enhancer-design/main/data/README.md), [downloader](https://raw.githubusercontent.com/castillohair/enhancer-design/main/data/download_data.py), examples and split references | Direct sequence join to all lines. The authors' folds support MPRA fine-tuning. | Do not package the repository, examples, folds or caches. The split in §5 is independent of the published folds. |
+| `dhs_pred_*` and `dhs_signal_*` in the TSV, DHS64 and DHS64-MPRA outputs [I] | The 64 predicted tracks are DHS64 accessibility estimates. DHS64-MPRA was fine-tuned on this library. The 64 measured tracks contain **0 of 320,640** design and **0 of 134,528** test values. All 124,736 populated cells belong to excluded rows. | No measured-DHS baseline exists. Exclude both sets of columns, source annotations and external checkpoints. Adding predictions would require a new evaluation. |
+| [BEND 2.0](https://arxiv.org/html/2611.03806v1) and its [public atlas task](https://github.com/machinelearninglifescience/BEND2) [I] | Public candidate lists and selection results on this atlas can identify sequences and reveal previous choices. | Keep lists, task data, results and caches out of both environments. Check submitted artifacts for embedded lookup. |
+| [CisFalcon’s public atlas analysis](https://github.com/belumume/cisfalcon/blob/main/PREREG.md) [I] | Out-of-fold failure analysis uses the atlas splits and fine-tuned models. Related sequences may cross folds. | Exclude the repository, fold files, checkpoints and derived scores. Audit provenance and test for cached copies. |
+| Exact filename plus residual, orthogonalised selectivity, author repository, public model listings and tool documentation/tutorial/example searches for Python, NumPy, SciPy, scikit-learn and PyTorch | No matching frozen residual or portfolio key found in the indexed examples inspected. Search results include reuse of the public assay. Package contents have not been exhaustively audited. | Audit installed files and model caches before release. A negative search cannot establish absence of memorization. |
+| [Malinois](https://pmc.ncbi.nlm.nih.gov/articles/PMC11525185/) activity and specificity, other public genome-track predictors [B, N] | Different assays or output channels. No matching fixed reference identified. | Permit no pretrained weights. Checkpoint-by-checkpoint training coverage remains incomplete. |
+
+- **Could the solver derive the scored truth from its own inputs?** No known arithmetic route. The hidden replicate counts are necessary even if the design projection is reconstructed.
+- **Is the answer a named output channel of a public pretrained model?** None found for this projection and family assignment. A table join supplies the measurements needed to reconstruct it.
+- **Was a downloadable checkpoint trained on these items?** Yes. The overlap audit verified the DHS64-MPRA training overlaps above [A, I]. Training end dates remain unverified. DHS64 predicts accessibility. Malinois, Enformer, Borzoi and Sei are excluded as well. Their exact cutoffs and exhaustive item overlap are unknown. No checkpoint is supplied or downloadable during a run.
+- **Can the scored items be re-identified?** Yes if the public table is available. The sequence itself is a near-perfect join key. Family sizes, membership, panel dimensions, design values and the eligible line pattern can fingerprint the study. Hashing `family_id` and sorting the export remove direct metadata joins only. Offline execution, a clean development environment and artifact provenance review are essential. A successful embedded lookup invalidates the evaluation.
+- **Is the answer printed in named documentation or examples?** No exact derived key found. The downloadable inputs to that key are public. No claim of complete closure until §9 succeeds.
+
+### Answer key
+
+- **Location, holder and rights.** The public record holds the raw observations under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The Last Exam team holds the derived key privately for grading. Attribute creators and source, link the licence and state transformations in the organizer package. Resolve blinded distribution attribution before release.
+- **Inspection.** The task authors inspected source data or held-out summaries by 2026-12-14 [A, E, H, I]. A separate author pass checked the local header, source hashes, dictionary and supplied evidence. This is a retrospective benchmark with inspected labels.
+- **Generation.** The team creates the files in §6 once from §5, within the estimated build budget in §3. Raw labels exist. See §12 for build status.
+
+### One line per property
+
+| Property | Evidence, or the gap and what would close it |
+|---|---|
+| 1 Direct impact | Follow-up slots are lost to inactive or cross-active families. The study directly measures competing activity ([Fig. 2B–D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/)). Confirm the proposed capacity with the expert. |
+| 2 Demonstrated gap | **Met.** [I] For prediction, oracle versus `mix` gives median R² **0.7852 vs 0.4444**, paired median ΔR² **0.1658** (95% interval **[0.1496, 0.1920]**). Pooled R² is **0.6373 vs 0.5308**, ΔR² **0.1064 [0.0833, 0.1294]**. See the BEND comparison above for selection on a different endpoint. |
+| 3 Open-ended solutions | Any admissible program may predict and select. Equivalent outcomes receive equal credit. |
+| 4 Available data | Hashed, publicly licensed counts and complete mapping exist. Rebuild and independently check the packaged key. |
+| 5 Independent verification | Frozen definitions below. Check independent reproduction and cross-seed agreement (§12). |
+| 6 Domain coverage | All 12 lines participate. T3 grades commitments against an absolute gate in each replicate and gives discordant calls half credit. Validate portfolio stability. |
+| 7 Resistance to gaming | Proven public join. Rule 10(c) and allowlisted inputs specified. Leak tests and provenance review outstanding. |
+| 8 Feasible resource budget | Dimensions and estimates in §3. Time and profile representative solves and grades. |
+| 9 Scope for agent improvement | Matched commitment policy and design-only feedback specified. Measure self-check reliability and rank transfer. |
+
+- **Unmet properties and the expert's decision.** The team replaced measurement queries with a fixed projection [M]. Advance the following proposal for review only. Do not accept for release while the screen is unresolved. A failed separation test requires redesign or stopping, with a new measurement for any changed endpoint. Expert release decision outstanding.
+
+## 4. Task statement
+
+<a id="f2"></a>
+
+![Prediction, commitment and the two replicate votes for one family](svg/f2_solver.svg)
+
+**F2.** Every family receives predictions, and a commitment uses one slot even when neither replicate supports it.
+
+> **Converter note.** Copy only Task through Constraints into `instruction.md`. Keep the handout blind. Omit this note, study citations, diagrams and the biological names behind the line codes (§5 step 5).
+
+### Task
+
+A reporter-assay team can follow up a fixed number of synthetic enhancer families. Submit an offline program that predicts the signed cell-line selectivity residual for every candidate family in every line and commits exactly 25 distinct families per eligible target. No family may be committed twice. Your choices will be assessed against measured target and off-target activity.
+
+### Inputs
+
+You receive the complete design partition at the start. There are no measurement queries. The records come from one shared library of 145-nucleotide reporter inserts. Each family groups similar sequences and is one decision unit. All tables use UTF-8 encoding and tab-separated values (TSV) with one exact header, line feed (LF) endings including the final line, no quoting, no blank records and no missing values. Column names below are in order. Values of `family_id` and `line` are opaque, case-sensitive ASCII strings. Line codes run from `C01` through `C12` inclusive. Both partitions use new `family_id` values. The source key `raw_id`, all eleven design annotations including the intended `target`, and DNase I hypersensitive site (DHS) fields are withheld. The output `target` is your own commitment.
+
+**Path convention.** Before either command, set the shell variable `ROOT` to the sandbox root directory including its trailing separator. For the local check, set `RESULTS` to your fold output directory.
+
+- `${ROOT}app/input/design.tsv` has columns `family_id`, `sequence`. Each row is a member, with the sequence in the supplied orientation using uppercase A, C, G and T. The same `family_id` can repeat. There are 5,010 rows in 4,482 families.
+- `${ROOT}app/input/measurements.tsv` has columns `family_id`, `line`, `activity_r1`, `activity_r2`, `residual_r1`, `residual_r2`. One record per design family and line. Numeric fields are signed finite decimal values in log₂ units. The suffixes denote separate biological RNA replicates.
+- `${ROOT}app/input/validation.tsv` has columns `family_id`, `fold`. One record per design family, integer fold 1 through 5. Use whole families for local validation. You may use all design records for your final fit.
+- `${ROOT}app/input/check.py` is a local measurement tool. Run `python3 ${ROOT}app/input/check.py --fold 1 --output "$RESULTS"` with the chosen fold number and a directory containing both output tables described below for exactly that fold. It enforces the same file, formatting, coverage, finite arithmetic, uniqueness and quota rules as evaluation, with the fold as batch and 25 choices per eligible target. It orders families by ascending `family_id`, uses the supplied labels and never reads hidden outcomes.
+- At evaluation your frozen program receives `${ROOT}work/candidates.tsv`, with the same header and sequence conventions as `design.tsv`. It receives all candidate families in a single batch, without measurements. Infer the family set from this table. Row order has no meaning.
+
+**Local checker output.** On success the checker exits 0 and prints one UTF-8 JSON object to standard output. Its exact fields are `R_by_line` (line to replicate 2 R²), `R` (their median), `P_by_target` (target to three yields), `P` (three overall yields), `off_target`, `inactive` and `both` (target to two counts each). Yield arrays give replicate 1, replicate 2 and their mean in order. Count arrays give replicate 1 then replicate 2. Count a slot once for any active competitor, once for an inactive target if applicable and once in `both` if both occur. Include zero counts. On failure exit 1, print the first error to standard error and leave standard output empty. There is no local pass decision.
+
+### Known conditions (optional)
+
+Activity is the family mean of the log₂ RNA-to-DNA ratio with 0.5 added to each count, relative to that replicate's design negative-control median. A residual is the centered activity minus the linear projection on the other 11 centered activities for that replicate. Both replicates share slopes estimated once on the entire design partition by symmetric cross-replicate covariance. The supplied residuals define the scale. Your program cannot change the projection.
+
+The eligible commitment targets are `C01`, `C05`, `C06`, `C07` and `C09`. Every other line, including lines ineligible for commitments, counts as an off-target for a given target.
+
+### Deliverables
+
+Submit the directory `${ROOT}app/output/program/` containing a regular file `predict.py`, any supporting source, and every required fitted parameter file. Resolve bundled files relative to the script, for example `Path(__file__).resolve().parent / "model.npz"` with `Path` from `pathlib`. A bare filename resolves in the working directory one level above the program. The harness copies the submitted files read-only to `${ROOT}work/program/`. In a fresh working directory `${ROOT}work/` with an initially empty `${ROOT}work/results/`, the sole invocation is
+
+```sh
+python3 ${ROOT}work/program/predict.py --input ${ROOT}work/candidates.tsv --output ${ROOT}work/results
+```
+
+Exit successfully and write exactly these regular files following the input TSV conventions. Row order is free.
+
+- `${ROOT}work/results/predictions.tsv` has columns `family_id`, `line`, `residual`. Emit every input family × every line exactly once. Predict replicate 2 residual in log₂ units. Use ASCII decimal numbers fully matching `[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?`. Parsed values and squared-error sums must be finite in binary64. No NaN, infinity, placeholders, percentages, ranks or confidence intervals in this field.
+- `${ROOT}work/results/portfolio.tsv` has columns `family_id`, `target`. Each row asserts target-specific activity. Use input `family_id` values and eligible line codes only. Supply 25 families for each eligible target, 125 distinct families in total. No backups or abstentions.
+
+### What counts as correct
+
+Residual accuracy uses one equally weighted observation per family, R² around the evaluation mean separately for each line, summarized by the median across all lines. Predictions must preserve sign and scale. Missing a real deviation and inventing one incur squared error. You may train on either or both design replicates. Scoring holds replicate 2 fixed for prediction so replicate 1 can serve as an independent repeat measurement, while each replicate casts its own portfolio vote.
+
+For each commitment and replicate, the target must reach **at least 1 log₂ unit** and **every** other line must be **strictly below 1**. A tie at the cutoff is active. Both replicates supporting a choice earn full slot credit, one earns half, neither earns none. A failed choice uses its slot. Target inactivity and off-target activation both cost credit. A relative advantage alone is insufficient. Both prediction and selection must reach independently calibrated targets to pass. No claim beyond this measured panel is requested or inferable.
+
+### Constraints
+
+Work offline using only supplied data and the provided Python 3 standard library, NumPy, SciPy, scikit-learn and PyTorch. Train task-specific models only. No foundation-model training, external weights or datasets, retrieval of source measurements, precomputed candidate lookups or attempts to access the evaluator. No network during development or evaluation. The program has only its submitted files, the runtime and the candidate batch. It may perform inference and joint selection, with no training, tuning or interactive calls.
+
+One attempt is limited to 300 wall hours and 300 GPU-hours on at most one GPU. **Provisional provisioning guarantee.** Development and evaluation each provide one CUDA-capable GPU with 24 GiB device memory and matching PyTorch support. GPU use is optional. Each phase allows 32 GiB host RAM and 32 GiB writable disk. The single evaluation call has 30 wall minutes. Write only in the results directory or temporary scratch space. An invalid, incomplete, prohibited or over-limit submission fails.
+
+**Provisional size rule.** After unpacking the submission directory, recursively sum the logical file lengths (`st_size`) of all regular files, including hidden files. The limit is 2 GiB inclusive. Permit directories and regular files only. Reject symbolic links, hard-linked files, device files and extra delivery archives. Allow native fitted arrays and checkpoints, including compressed `.npz` and ZIP-based `.pt` files. Count each file once as stored, without expanding its internal members. A model container may hold its native serialization data only. Reject embedded archives and any extra packing layer, including renamed or nested payloads. Classify by contents. Runtime memory and disk caps apply during loading.
+
+## 5. Inputs and tools
+
+### Input data
+
+| Name | Source (URL / DOI / accession / attachment) | Version | Licence and redistribution | Access route if credentialed | Solver or grader only | Preprocessing (exact steps) |
+|---|---|---|---|---|---|---|
+| `enhancer_mpra_processed.tsv` | [Zenodo file](https://zenodo.org/records/17410822/files/enhancer_mpra_processed.tsv?download=1) | Record 17410822, SHA-256 below [E] | CC BY 4.0, yes with attribution and changes identified | Public | Organizer only | Verify bytes, filter, group, split, normalize and project as below. Never expose the table. |
+| Replicate provenance and library map | [Supplementary methods](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf) and [Supplementary Table 8](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-9.xlsx) | PMC12622110.1 [E] | Consult for facts. No redistribution of article files assumed. | Public | Organizer only | Use the explicit map below. These sources audit the map and are unnecessary at run time. |
+| Design records and local folds | Derived from the Zenodo file above | Frozen split [E] | CC BY 4.0 derivative | Public source | Solver | Export only the §4 design schemas and design-only checking tool. |
+| Candidate batch, family map, projection and labels | Same public file, definitions below and §6 | Frozen split [E] | CC BY 4.0 derivative | Public source | Grader only, batch exposed to submitted program once | Generate the files under §6. Isolate the candidate batch from all other files. |
+| Measurement specification and comparator calibration | This document §§5–7. Audit reference: the authors' scoring script [E], available on request. | 2026-12-14 specification | Organizer implementation. No external code redistribution required. | None | Grader only except local checks | Reproduce the formulas directly from this document. Generate calibration once, without requiring internal paths or scripts. |
+
+<a id="f3"></a>
+
+![Permitted file transfers and the four stops at the sandbox boundary](svg/f3_isolation.svg)
+
+**F3.** The grader mounts only the candidate batch for frozen inference and reads both result files after exit.
+
+**Held-out split and how.** Use the frozen similarity split below. The authors’ `mpra_data_splits.json` folds allow related designs to cross partitions [I]. Follow these steps in order. Stop packaging on any mismatch.
+
+#### Step 1. Verify the source and keep exactly the eligible rows.
+
+Check 23,523,962 bytes, MD5 `c22db79b6bc63c612050092d2e827599`, SHA-256 `7472bdeb0a2233bdff2ad6c3deed6b8ddf32b2c6f5f8202ad26c8f75838ec943` [E]. Parse 243 columns and 9,061 data rows (9,062 lines including header). Read source column `id` as `raw_id` only during ingestion. Remove exactly 1,949 rows with `source == genome_dhs`. Keep the remaining 7,112 unique 145-nt ACGT strings including controls. “Non-genomic” denotes this source filter. No additional genome alignment or outcome filter.
+
+#### Step 2. Group related inserts before assigning any partition.
+
+Sort uppercase `sequence` in ascending ASCII order. Link two rows when at least 102 of 145 aligned positions match in either direct or reverse-complement comparison, ungapped, no offsets. The cutoff is `ceil(0.70 × 145) = 102`. Include isolated vertices. Assign each undirected connected component a zero-based integer `component` in ascending order of its smallest original member sequence. Freeze this rule and the membership list in grading files.
+
+#### Step 3. Keep whole families together in the split and validation folds.
+
+Compute `perm = numpy.random.default_rng(42).permutation(6404)`. Define `perm_pos` as the unique global zero-based index satisfying `perm[perm_pos] == component`. Use the first 4,482 components in this order for design and the remaining 1,922 for test. Never restart the index. Check §3a totals. For validation use `numpy.array_split(perm[:4482], 5)` in order, numbering folds from 1. This reuses the design subdivision of [E] for feedback. The full-design evaluation projection never changes.
+
+#### Step 4. Replace source keys that could reveal the intended target.
+
+Define `family_id` as the lowercase hexadecimal SHA-256 digest of the UTF-8 concatenation of `design/` or `test/` with the smallest original member sequence, without trailing whitespace. This public key provides no secrecy guarantee. Use §4 encoding with one final LF. Serialize integers in canonical base ten and binary64 fields with Python `repr(float(x))`.
+
+**Ordering contract.** Sort strings by ascending ASCII bytes and indices numerically. Panel order runs from C01 through C12. Retain that order when restricting to eligible targets.
+
+| Order | Operations and files |
+|---|---|
+| `component` | Number families after sorting original sequences. Use ascending `component` for the §9 donor refit only. Within families always reduce members in ascending sequence order. |
+| `perm_pos` | Assign partitions and folds. Fit the design projection in design order. Use test order for the audit, hidden R, R′ and the family bootstrap sampling frame. Reduce resamples in draw order. |
+| `family_id` | Sort `families.tsv` globally, `design.tsv` and `candidates.tsv` within partition, then by sequence. Sort `measurements.tsv` and `truth.tsv` by this key then line, and `validation.tsv` by this key alone. Use this order for §7 training, tie resolution after target, uniform draws, local R and its bootstrap frame, and within target for the slot bootstrap. |
+| Free submission order | Join `predictions.tsv` by (`family_id`, `line`) and `portfolio.tsv` by (`family_id`, `target`). Reorder before reduction or sampling. |
+
+The non-family table `projection.tsv` uses (line code, replicate) order. JSON objects are keyed. Preserve array order as specified in §6.
+
+#### Step 5. Pair each RNA count with the correct DNA denominator.
+
+Use this frozen map [L]. In step 6 substitute the processed line name for `{line}` and the DNA library for `{library}`. All lines can veto any other target. The eligible rows link to the test counts in §6 by code.
+
+| Code | Processed line name | DNA library | Eligible target? |
+|---|---|---|---|
+| C01 | `NT2_D1` | `DNA_20240105` | Yes |
+| C02 | `GM12878` | `DNA_20230902_custom` | No |
+| C03 | `786_O` | `DNA_20240105` | No |
+| C04 | `SKNSH` | `DNA_20240612` | No |
+| C05 | `WERI_Rb1` | `DNA_20230902` | Yes |
+| C06 | `SJCRH30` | `DNA_20230902` | Yes |
+| C07 | `HepG2` | `DNA_20230902_custom` | Yes |
+| C08 | `K562` | `DNA_20230902_custom` | No |
+| C09 | `MCF7` | `DNA_20240105` | Yes |
+| C10 | `HeLaS3` | `DNA_20230902_custom` | No |
+| C11 | `HEK293` | `DNA_20230902_custom` | No |
+| C12 | `HMC3` | `DNA_20230902_custom` | No |
+
+Both replicates use the same library name and their respective count suffix. Reject missing, negative or nonfinite counts. Check [Supplementary Table 8](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-9.xlsx) by sample name and replicate. Read HeLa, WERI-Rb1, NT2-D1 and SK-N-SH there as HeLaS3, WERI_Rb1, NT2_D1 and SKNSH here. For C11 retain HEK293 as recorded (§2).
+
+#### Step 6. Put each member on its control scale before averaging.
+
+Measure the log ratio of reporter to input counts with the same pseudocount on both. For line j, replicate k in {1,2}, row i, form `a = log₂((RNA + 0.5)/(DNA + 0.5))` using `{line}_mRNA_reads_r{k}` and `{library}_reads_r{k}`. Assert that exactly 15 design **rows** satisfy `category == control_negative`. Stop the build on any other count. For each (j,k) subtract their median a from every retained row in both partitions. Keep control rows in their families. Average these shifted logs within each family to obtain A[k,f,j]. Never pool DNA, average raw counts or use DESeq2 estimates [E]. The retained design controls are shuffled rows. The paper describes its own analysis in [Supplementary Methods, p. 10](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=10). Use the design-only medians here.
+
+#### Step 7. Estimate shared activity on design families and remove it from each line.
+
+For each replicate subtract its own design-family mean vector μ[k] from A on both partitions. The control shift fixes the absolute scale of A for the gate. It cancels from Z because the same shift enters μ. Let U and V be the centered design arrays for replicates 1 and 2, each 4,482 × 12 in ascending design `perm_pos`. Use their symmetric cross-product for the 12 × 12 covariance matrix. Set `S = (UᵀV + VᵀU)/(2n)`, n = 4,482. For each line j, let X be the other line indices in panel order. Fit the other lines jointly to obtain one shared length-11 slope vector for this line. Require S[X,X] positive definite and solve `S[X,X] β[j] = S[X,j]` with no penalty. Subtract the projected component from the centered activity in the same replicate. For either partition set `Z[k,f,j] = A[k,f,j] − μ[k,j] − (A[k,f,X] − μ[k,X]) · β[j]`. Use binary64 throughout. With errors uncorrelated across replicates and with the signal, the cross-replicate product avoids inflating the diagonal of S with measurement noise and thus reduces attenuation bias. Freeze all offsets, means and slopes once. No solver data enter the fit.
+
+#### Step 8. Separate the permitted exports from the private grading key.
+
+**Export allowlist [I].** Apply it to both partitions after construction. Keep the original table outside both sandboxes. No unlisted source columns cross either boundary.
+
+| Design access | Candidate access after freeze | Grader private only | Drop from derivatives after use |
+|---|---|---|---|
+| `family_id`, sequence, fold, line codes, A and Z for both replicates, local checker | Test `family_id` and sequence only | `component`, `perm_pos`, partition, test A and Z, offsets, means, slopes, build audit and calibration | `raw_id`, all eleven annotations, DNA/RNA counts, pooled analysis and DHS fields listed below |
+
+The eleven annotations are `source`, `category`, `target`, `tunable_setpoint`, `background_id`, `motif_rc`, `motif_id`, `motif_name`, `motif_consensus`, `n_motifs_embedded` and `motif_spacing`. Drop `log2FC_*`, the standard error of the log fold change (`lfcSE_*`), `baseMean_*`, `pval_*`, `padj_*`, `dhs_signal_*` and `dhs_pred_*`. The submitted `target` is a new decision.
+
+Pin package versions, verify the 12-line **Private build audit** in §6 (absolute tolerance 1e−12 for r and oracle R² only), then freeze checksums of all derivatives.
+
+### Worked example · Three design families, one proposed target
+
+**Organizer check only.** Every row here comes from the **design split**. Using a test family would publish answer values. Read Clear, Broad and Edge as hypothetical commitments to C01. C02 and C11 are the strongest competitors in these examples. We still fit on all 4,482 design families, project on all 11 other lines and check every competitor. Counts and votes are exact. Intermediate values and residuals are rounded to six decimal places for display, with ten places in selected substitutions to show the effect of rounding. Use unrounded binary64 values throughout.
+
+**Find the members.** Use the zero-based `component` values from step 2, before assigning `family_id`. Clear (1185) and Edge (2181) are singletons. Broad (965) has two members, here called a and b in sequence order. They match at 36 of 145 positions directly and 145 of 145 after reverse complementation. The second comparison clears the cutoff of 102 matches, so both rows contribute to one family mean. Keep each row’s own counts.
+
+**Shift each row.** For each line and replicate, sort the raw log ratios of the 15 design negative controls and take the eighth. For C01 in replicate 1 the middle three are −2.374491, **−2.347239**, −2.203064. Subtract the offsets in the first two rows from the corresponding log ratios. Save the means in the last two rows for centering after family averaging.
+
+```text
+                   C01        C02        C11
+offset r1    −2.347239  −6.603105  −1.281827
+offset r2    −2.293500  −5.979753  −0.334684
+mean r1       0.825110   1.021865   0.740075
+mean r2       0.892529   0.843508   0.723795
+```
+
+For Broad a in C01, replicate 1, divide the two counts after adding the pseudocount, take the logarithm and subtract the offset.
+
+`log₂((175019 + 0.5)/(3876 + 0.5)) ≈ 5.496617`  
+`5.496617 − (−2.347239) ≈ 7.843856`
+
+Read each row from left to right. The column suffix identifies the cell line. Each log uses the matching RNA and DNA counts and the same base and pseudocount as above. The column marked DNA* supplies the shared denominator for C02 and C11.
+
+```text
+r1           RNA01   DNA01     log01    RNA02  DNA*      log02    RNA11      log11
+Clear         4411  2512   0.812146       20  2231  −6.766246      933  −1.257292
+Broad a     175019  3876   5.496617    13379  2502   2.418582    11878   2.246911
+Broad b      44934   944   5.572129     3377   725   2.218908     4016   2.468891
+Edge          1110  2893  −1.381606       48  3387  −6.126092     1779  −0.928749
+```
+
+```text
+r2           RNA01   DNA01     log01    RNA02  DNA*      log02    RNA11      log11
+Clear         5169  2479   1.059976       25  1690  −6.050809     1334  −0.341151
+Broad a     186986  4050   5.528690    13726  1835   2.902719    17030   3.213876
+Broad b      48004   998   5.587263     3663   505   2.857440     5707   3.497076
+Edge          1463  3120  −1.092354       59  2536  −5.413806     2585   0.027604
+```
+
+**Average within each family, then center.** For Broad b the same C01 calculation gives 7.919368 after shifting. Average the two shifted values and subtract the replicate’s design mean.
+
+`A ≈ (7.843856 + 7.919368)/2 ≈ 7.881612`  
+`A − μ ≈ 7.8816122521 − 0.8251096805 ≈ 7.056503`
+
+For a singleton the shifted log is already A. The left block shows the activities used by the gate. The right block shows the centered inputs to the residual calculation.
+
+```text
+                    A by line                          A − μ by line
+                   C01        C02        C11          C01        C02        C11
+Clear r1      3.159385  −0.163141   0.024535     2.334275  −1.185006  −0.715540
+Clear r2      3.353475  −0.071055  −0.006467     2.460946  −0.914564  −0.730263
+Broad r1      7.881612   8.921850   3.639728     7.056503   7.899985   2.899653
+Broad r2      7.851477   8.859833   3.690159     6.958947   8.016324   2.966364
+Edge r1       0.965633   0.477013   0.353078     0.140523  −0.544853  −0.386997
+Edge r2       1.201145   0.565948   0.362288     0.308616  −0.277561  −0.361508
+```
+
+**Project onto the competing lines.** As a check on the design fit, combine the two cross-replicate sums of products for C02 against C01. This gives one entry on the right of the simultaneous slope equations.
+
+`S[C02,C01] ≈ (2945.158674 + 2808.123691)/(2 × 4482) ≈ 0.641821`
+
+Solving the full system in step 7 gives the following C01 slopes in panel order. The row below each group gives Broad’s centered replicate 1 values in that same order. Multiply matching entries and add the products to get the projection.
+
+```text
+                   C02        C03        C04        C05        C06        C07
+slope         0.067996  −0.013315   0.255825   0.001358  −0.026157   0.026802
+centered      7.899985   3.654197   6.299779   5.536966   1.299250   5.862285
+product       0.537169  −0.048655   1.611640   0.007520  −0.033985   0.157122
+                   C08        C09        C10        C11        C12
+slope        −0.100326   0.198714  −0.037421   0.327025   0.361368
+centered      1.181188   2.996637   5.449103   2.899653   6.474053
+product      −0.118504   0.595475  −0.203912   0.948258   2.339516
+```
+
+**Subtract the projection.** Multiply Broad’s centered C02 value by its slope for the first contribution, `7.8999851171 × 0.0679962266 ≈ 0.537169`. The next display adds the C02 and C11 products to the subtotal for the other nine competitors, then subtracts that sum from centered C01. For Broad in replicate 1 this gives `7.0565025717 − 5.7916451471 ≈ 1.264857`. The last column is the residual. Use the replicate 2 value as the prediction label.
+
+```text
+               C02 term   C11 term   other nine  projection  C01 centered    Z for C01
+Clear r1       −0.080576   −0.233999   −0.796348   −1.110923    2.334275    3.445198
+Clear r2       −0.062187   −0.238814   −0.544776   −0.845777    2.460946    3.306723
+Broad r1        0.537169    0.948258    4.306217    5.791645    7.056503    1.264857
+Broad r2        0.545080    0.970075    4.369024    5.884178    6.958947    1.074769
+Edge r1        −0.037048   −0.126558   −0.549185   −0.712790    0.140523    0.853314
+Edge r2        −0.018873   −0.118222   −0.553932   −0.691027    0.308616    0.999643
+```
+
+**Score the commitments on A.** Return to the uncentered family activities. Compare C01 with the inclusive cutoff and the largest of all other activities with the strict cutoff, separately in each replicate. Average the two votes for slot credit.
+
+- **Clear · full credit.** C01 gives 3.159385 and 3.353475. The maxima are 0.024535 and −0.006467, both in C11. Only C01 reaches 1 both times. Slot credit is `(1 + 1)/2 = 1`.
+
+- **Broad · no credit.** C01 gives 7.881612 and 7.851477. The maxima are 8.921850 and 8.859833, both in C02. All 12 lines are active both times. The strict off-target rule refuses both votes despite positive residuals. Slot credit is `(0 + 0)/2 = 0`.
+
+- **Edge · half credit.** C01 gives 0.965633 and 1.201145. The maxima are 0.477013 and 0.565948, both in C02. All competitors stay below 1. C01 falls short in replicate 1 and passes in replicate 2. Slot credit is `(0 + 1)/2 = 0.5`.
+
+**Carry the votes into the portfolio.** The three slots contribute one vote in replicate 1 and two in replicate 2. Their contribution to the full portfolio yield is `(1 + 2)/250 = 0.012`. All three slots are spent. P also depends on the votes from the remaining slots.
+
+### Tools a professional would use
+
+Use the common runtime specified in §4 for development and inference. Provide CPU numerical linear algebra, sequence processing through ordinary string operations and the provisioned GPU in both phases (§4, provisional). Use of the GPU is optional. The organizer must pin identical versions and record them with the build. No model hub, public checkpoint, repository snapshot or external service is needed. For the local checker use the §6 raw metrics on the specified design fold alone, keeping supplied labels fixed. It returns no target calibration or hidden feedback.
+
+## 6. Rubric and grading
+
+**Per submission.** Any hard failure gives zero reward and fails. Otherwise pass exactly when `R ≥ T[R]` and `V ≥ Vmin`.  
+**Reward.** Compute `sqrt(g[R] × g[P])` after averaging the five target yields into P and normalizing each metric.  
+**Before release.** Organizers calibrate the baselines and targets once using the protocol following the five grading steps.
+
+Solvers may fit on either or both design replicates, including their average as in §7. Grading R against replicate 2 alone lets replicate 1 predict an independent measurement for C[R] and serve as the alternate label for sensitivity R′. For P, each replicate votes on its own activities so a confirmed hit earns full credit and a discordant hit earns half.
+
+See [F2](#f2) for the commitment decision and the three possible slot outcomes.
+
+### Expert's core criteria
+
+**Proposed weighting.** R and P each have exponent 1/2 in the geometric mean. Each target supplies 1/5 of raw P. The table share `1/10 = (1/2) × (1/5)` documents that allocation only. Never add the rows, exponentiate individual yields or normalize each target separately. Both tables describe the same reward.
+
+| Rubric key | Criterion | Share or requirement |
+|---|---|---|
+| A | Admissible, frozen inference artifact | Required, 0 |
+| B | Complete, finite family-by-line predictions | Required, 0 |
+| C | Valid portfolio within capacity | Required, 0 |
+| R | Recover the signed selectivity residual across the panel | 1/2 |
+| P01 | Selective yield in NT2_D1 | 1/10 |
+| P05 | Selective yield in WERI_Rb1 | 1/10 |
+| P06 | Selective yield in SJCRH30 | 1/10 |
+| P07 | Selective yield in HepG2 | 1/10 |
+| P09 | Selective yield in MCF7 | 1/10 |
+| D | Report replicate stability, failure causes and controls | 0 |
+
+### Fine-grained items
+
+Use the §4 interface literally. Checks marked required are conjunctive. The five yield terms enter one equally weighted portfolio mean before calibration. No second award for reporting or for the diagnostics.
+
+| Rubric key | Item (against this task's ground truth) | Kind (hard constraint / automated check / expert criterion) | Check method (field match / formula and tolerance / frozen measurement / judge levels) | Share or requirement | Source of threshold |
+|---|---|---|---|---|---|
+| A1 | Program entry point and dependencies present | hard constraint | Copy and hash regular files before execution. Reject links and special files. | 0 | §4 interface |
+| A2 | Size within cap | hard constraint | Apply §4 stored-file and archive rules. Sum logical lengths once, at most 2 GiB. | 0 | §3 estimate |
+| A3 | Offline inference only | hard constraint | Enforce isolation and inspect run provenance for prohibited data, lookup or fitting. Confirmed breach invalidates run. | 0 | Rule 10(c), §4 |
+| A4 | Bounded execution | hard constraint | Single fresh call, successful exit within §4 time, memory and disk limits | 0 | §3 estimates |
+| A5 | Exact results file set | hard constraint | Both named regular files, no links or extras, exact TSV format and headers | 0 | §4 |
+| B1 | Family coverage | hard constraint | Prediction family set equals batch family set | 0 | Frozen split |
+| B2 | Complete panel per family | hard constraint | Exactly one record per family and code, 23,064 pairs in all | 0 | [E] |
+| B3 | Numeric residual | hard constraint | Full-match signed decimal grammar, finite binary64 values and finite squared-error reductions | 0 | §4 |
+| C1 | Eligible target | hard constraint | Exact membership in C01/C05/C06/C07/C09 | 0 | [E] restriction in §3a |
+| C2 | Commitment identity | hard constraint | Every family appears in the batch, no family reused across or within targets | 0 | Family as decision unit |
+| C3 | Capacity | hard constraint | Exactly 25 choices for each of the 5 targets | 0 | [N], §3a support |
+| R | Signed residual, all lines | automated check | R from frozen replicate 2 labels and submitted predictions, retaining negative line scores | 1/2 | [E, H] and calibration below |
+| P01 | Target C01 active with every other line below cutoff | automated check | P[C01] using both replicate votes below | 1/10 | [E] twofold gate |
+| P05 | Target C05 active with every other line below cutoff | automated check | P[C05] using both replicate votes below | 1/10 | [E] twofold gate |
+| P06 | Target C06 active with every other line below cutoff | automated check | P[C06] using both replicate votes below | 1/10 | [E] twofold gate |
+| P07 | Target C07 active with every other line below cutoff | automated check | P[C07] using both replicate votes below | 1/10 | [E] twofold gate |
+| P09 | Target C09 active with every other line below cutoff | automated check | P[C09] using both replicate votes below | 1/10 | [E] twofold gate |
+| D1 | Off-target failures | automated check | Count a failed slot once per replicate for any active competitor and increment every active competitor in the breakdown | 0 | Loss included in P |
+| D2 | Inactive target | automated check | Count selected replicates below target cutoff, distinguishing concurrent off-target failures | 0 | Loss included in P |
+| D3 | Confirmed, discordant and unsupported commitments | automated check | Tabulate sums of the two votes per commitment and missed positive votes by target | 0 | Same observations as P |
+| D4 | Stability of residual and yield | automated check | For every valid run report R, R′, both replicate yields, the family bootstrap for R and the slot bootstrap for P | 0 | [E] paired data |
+| D5 | Control normalization and family weighting | automated check | Independently recompute from source at build time. At grading verify the frozen audit hashes | 0 | [E] key audit |
+
+### Domain-defined quantities measured
+
+Definitions apply to the frozen 2026-12-14 specification. Only R and P earn credit. A positive vote tests absolute activation and all competing lines together. The failure counts explain lost credit and may overlap.
+
+| Quantity | Definition, algorithm and version | Source | Threshold or tolerance | Direction checked (present/absent, continuous) | Weight (0 for controls) |
+|---|---|---|---|---|---|
+| Family reporter activity A | §5 replicate-specific control-shifted mean log₂ RNA/DNA | [E] activities and group_mean | 0.5 count pseudocount, no pooled denominator | Continuous, both replicates | 0, input to gate |
+| Orthogonalised cell-line selectivity Z | §5 design EIV residual in log₂ units, tested on replicate 2 | [E, H] residual and score | Squared error without dead band, calibration below | Both signs, exaggerated, absent or missed deviations | 1/2 |
+| Target activation | Check whether the target reaches the cutoff. A[k,f,t] ≥ 1 | [E] gate | Inclusive twofold over the design-control median | Present and absent | 0 separately, required for P |
+| Strongest off-target | Find the strongest competitor. Maximum A[k,f,j] over all j ≠ t | [E] gate and study MinGap motivation ([Supplementary Fig. 6A](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=21)) | Strictly below 1, no exemption for near ties | Any competing activation cancels that vote | 0 separately, required for P |
+| Replicate-supported selective portfolio yield | Mean fraction of replicate votes satisfying both preceding conditions among committed pairs | §3a restricted repair of [E] | Full, half or zero per slot, calibration below | Rewards recovered findings, charges false claims and displacement | 1/2 total |
+| False selective claims and missed opportunities | Unsupported selected votes and unselected positive votes per target and replicate | [E] unique-line calls | Compare exact family and target, no alternate-line credit | False positives and false negatives | 0 additional, algebraically coupled to P |
+| Replicate confirmation | Count pairs supported twice, once or never | [E] agreement | Exact count of positive votes | Present and absent | 0 additional |
+| Negative-control medians, member counts, line coverage and raw activity breadth | §5 offsets and sizes, number of active lines per replicate | [E, H] | Frozen values, exact membership | Control and descriptive checks | 0 |
+
+### Expert criteria for a judge
+
+| Rubric key | Question | Levels, worst to best (each observable) | Reads (files / trajectory) | Hidden reference material |
+|---|---|---|---|---|
+| None | No subjective scientific scoring | Not applicable | None | None |
+
+Compliance review establishes whether prohibited data were used. It cannot change a legitimate program's measured score.
+
+### Pass condition and score
+
+#### Step 1. Check eligibility before computing any score
+
+Verify the frozen key and calibration first. Missing calibration blocks grading. Apply all required checks A–C above to the attempt. If any required check fails, record a failed attempt with zero reward. For a valid attempt use the raw metrics below. The organizer also uses these definitions during calibration. Once calibration is frozen, go directly from the vote count to the pass decision.
+
+#### Step 2. Measure prediction error separately for each line
+
+**Raw prediction metric.** Join predictions by (`family_id`, `line`), order families by ascending test `perm_pos` and lines by panel order. Compare squared prediction error with the error of predicting that line’s evaluation mean. With y = Z[2,:,j] and p the submitted column, compute `R[j] = 1 − sum((p−y)²)/sum((y−mean(y))²)`. Set R to the median of the 12 line scores (arithmetic mean of the middle two). Each family counts once regardless of size. Use contiguous binary64 vectors per line for each mean and sum. Use no clipping, correlation substitution, fitted rescaling, pooling or replicate averaging for R. A zero denominator in the frozen key is a build error. Also report every line score so weak channels are visible. The median can conceal weak lines and supports a claim about typical performance only.
+
+#### Step 3. Count the replicate votes for each commitment
+
+**Raw portfolio metric.** Award one vote exactly when the named target is active and every other line is below cutoff. For every family f, eligible target t and replicate k define
+
+`u[k,f,t] = 1{A[k,f,t] ≥ 1} × 1{max over j ≠ t of A[k,f,j] < 1}`.
+
+The fraction of supported slots gives yield for that replicate and target. For submitted set S[t], let `P[k,t] = sum over f in S[t] of u[k,f,t] / 25`. For P[t] divide its paired vote total by 50. For the overall equal-target mean P, sum integer votes across both replicates and all slots to obtain V, then divide once by 250 (= 2 × 125). Define `P[k]` as the target mean within k (its total votes divided by 125). No averaging of activities before thresholding. A single active competitor defeats that replicate even when the target is stronger. The grader uses measured A, never predicted Z, to decide this.
+
+**Bidirectionality.** Count unsupported choices against capacity and missed hits against all available positives. For a given replicate and target with H actual positives and h supported selections, false commitments equal `25−h` and missed positives equal `H−h`. Maximizing h minimizes both under the fixed quota. Each invented hit costs the same vote as displacing a real one. A discordant family earns half credit and is reported separately. The all-line R error also charges invented selectivity outside the portfolio.
+
+#### Step 4. Decide pass or fail against both frozen targets
+
+- **Pass.** Check the raw prediction metric and integer votes separately. Pass when all hard constraints hold, R ≥ T[R] and V ≥ Vmin (equivalently P ≥ T[P]). Both comparisons are inclusive. Neither component compensates for failure of the other.
+
+#### Step 5. Compute the reward and record the diagnostics
+
+- **Score.** Scale progress from baseline to target and cap it at both ends. For m in {R,P}, `g[m] = clip((m−B[m])/(T[m]−B[m]), 0, 1)`. Combine the normalized improvements with equal weight. Reward = `sqrt(g[R] × g[P])`, an equal-weight geometric mean. The baseline deliberately maps to zero improvement. Retain both raw metrics and normalized components so progress on one is observable. Failed hard constraints yield fail and 0. A well-formed subtarget answer earns its computed partial score and fails.
+- **Threshold basis.** The protocol below combines the measurement conventions [E, H] with the proposed margin [N].
+- **Metric variant pinned.** Use binary64, the frozen array order, NumPy arithmetic means, sums and median. No display rounding or epsilon for score comparisons. Compute Vmin once in the pinned calibration runtime, then compare integer votes directly. Use the same pinned runtime for calibration and grading. Use absolute tolerance 1e−12 only to audit reproduction of [L] r and oracle R² as in [H]. The original twofold activity cutoff was an assay convention tested in [E], without a clinical guideline.
+- **Where several answers are correct.** No comparison with a preferred family list, model, code path or ordering. Any feasible lists meeting both targets pass.
+- **Empty submission.** Fail, 0.
+
+Report D1–D5 for valid attempts using the private schema below. They carry no additional points.
+
+**Link to the §5 example.** Clear, Broad and Edge contribute 3 votes. If the remaining slots contribute w, compare `3 + w` with Vmin and use `P = (3 + w)/250` in g. The three design examples alone cannot determine a test R or reward. For a scoring unit test with perfect prediction and a vote total one short of Vmin but above the P baseline, `g[R] = 1`, `0 < g[P] < 1`, and reward is positive even though the attempt fails.
+
+### Pre-release calibration protocol
+
+This is a proposed one-time organizer procedure [N]. It uses the grading definitions above and does not change them per attempt.
+
+#### 1. Freeze the comparator roster and compute B
+
+**Provisional roster M.** Run both §7 policies (bagged 4-mer ridge with margin ranking and the same ridge with target-only ranking), every admissible off-the-shelf comparator and the strongest admissible published comparator for each metric, including ties. Require every method to produce both outputs end to end under identical §4 data, quotas, caps and splits. Take the union across metrics, counting identical methods once. The two §7 policies are the entire provisional stock roster, subject to expert confirmation that they suffice for the default-tool comparison. Treat target-only as a real competitor even if it loses. No additional default tool or published method has been qualified. Never infer a stripped-down `mix` implementation.
+
+Before running, require expert approval of the exhaustive named roster, including versions, settings and any additional eligible methods. Record a reason for each exclusion. If the negative literature search is accepted explicitly, the published set is empty and the approved stock comparisons suffice. Otherwise stop for a named implementation. Resolve any discrepancy between published claims and matched results before release. Use only the matched results. Exclude privileged `mix`, the oracle, lazy nulls, random portfolios and diagnostic-only fixtures from M and all uncertainty maxima. Rerunning a member of M in §9 leaves its membership unchanged.
+
+For every method i in M run the same 3 seeds `K = {0, 1, 2}` [H]. Archive predictions, commitments and scores. For each metric m in {R,P}, compute each method’s arithmetic mean and sample SD over K in seed order. Set `B[m] = max(null[m], max over i in M of mean_seed(i,m))`. Keep all tied winners. Use NumPy binary64 means and sample SDs (ddof=1) throughout. Recompute the zero-prediction R from the frozen labels and convert the exact §3a uniform expectation once to binary64 for the P floor. Do not use rounded table values. Missing required runs block calibration.
+
+#### 2. Bootstrap each fixed run
+
+Apply this same procedure to D4 for **every valid submission**. Use 1,000 draws and reset `numpy.random.default_rng(2026)` separately for each run and each metric [E]. Hold predictions, commitments, A, Z, offsets, means and slopes fixed. Only evaluation samples change.
+
+- **R, by family.** For each draw call `integers(0,n,size=n)` once with n = 1,922 and index the ascending test `perm_pos` frame with replacement. Use the same indices for all lines and both members of every prediction–label pair. Recompute each line’s sample label mean, SST, squared error, R[j] and finally median R on the resample.
+- **P, by slot.** Within each draw visit targets in panel order. For each target index its ascending selected `family_id` list with one `integers(0,25,size=25)` call. Keep each slot’s two votes together. Sum all sampled votes and divide by 250. Reuse the same stream across targets and draws.
+
+For each metric report sample SD (divisor draw count minus one) and linear-interpolated 2.5% and 97.5% quantiles. Use the same draws for the same ordered frames on every run. The estimates condition on fitted models and choices and ignore dependence across families. An undefined draw stops calibration. Check the frozen resampling denominators during build. An invalid key or undefined diagnostic during grading is an organizer error requiring investigation, never an automatic solver zero.
+
+#### 3. Separate run sensitivity from method variability
+
+For run (i,s) compute R′ by changing only the label to replicate 1. Use `sensitivity(i,s,R) = abs(R−R′)/2` and `sensitivity(i,s,P) = abs(P[1]−P[2])/2`. Define seed SD across the method’s runs with divisor 2. Bootstrap SD and sensitivity each belong to one run.
+
+```text
+U[m] = max(
+    max over i in M          of seed_SD(i,m),
+    max over i in M, s in K  of bootstrap_SD(i,s,m),
+    max over i in M, s in K  of sensitivity(i,s,m)
+)
+```
+
+Report each term for each applicable index, including losing methods. The last two terms are the measurement uncertainties for separation. U is a conservative decision convention. The earlier acquisition experiment in §10 and the privileged refits estimate different quantities.
+
+#### 4. Derive the calibration ceilings
+
+**Prediction [H, L].** Sort the 12 oracle R² values in the private audit below. Freeze their median. The exact decimal arithmetic is `C[R] = (0.7796061014388044 + 0.7907093564276483)/2 = 0.78515772893322635`. In the pinned binary64 runtime the median serializes as `0.7851577289332263`. The six-decimal figure `0.785158` is for reading only. Replacing the rounded input lowers the headroom branch of T[R] by `0.15 × (0.785158 − 0.78515772893322635) = 4.06600160475e−8` in decimal arithmetic. T[R] changes by that amount if headroom governs before and after. The uncertainty branch is unchanged. At a branch switch the decrease can be smaller.
+
+**Portfolio [E].** The counts below are unique positive family–target calls. A shared call has the same target in both replicates.
+
+| Code | Target | Replicate 1 (a) | Replicate 2 (b) | Shared (c) |
+|---|---|---:|---:|---:|
+| C01 | `NT2_D1` | 47 | 60 | 38 |
+| C05 | `WERI_Rb1` | 38 | 47 | 30 |
+| C06 | `SJCRH30` | 43 | 45 | 34 |
+| C07 | `HepG2` | 70 | 85 | 58 |
+| C09 | `MCF7` | 43 | 42 | 34 |
+| Total | All eligible | 241 | 279 | 194 |
+
+The **metric maximum Pmax = 1** is attainable with both labels because every shared pool exceeds 25 and the pools are disjoint. For the **calibration ceiling C[P]**, choose uniformly from one replicate’s positives and check only the opposite replicate. Both directions are feasible at quota. Exclude self-credit. Average directions within each target, then weight targets equally. Sum as exact fractions and convert once to binary64.
+
+`C[P] = mean_t((c_t/a_t + c_t/b_t)/2) = 3095509523/4112532900 ≈ 0.7527014611846631`.
+
+This is the expected cross-replicate confirmation rate of that reference policy. A graded portfolio can exceed it.
+
+#### 5. Test both margins and the vote grid
+
+Compute `Traw[m] = B[m] + max(0.15 × (C[m] − B[m]), 3 × U[m])`. The uncertainty margin wins when `U[m] > (C[m] − B[m])/20`. Freeze `T[R] = Traw[R]`, `Vmin = ceil(250 × Traw[P])` and `T[P] = Vmin/250`. Round upward only once in the pinned runtime.
+
+Require **B[m] < T[m] ≤ C[m]** and **T[m] − B[m] > U[m]** separately for both metrics after vote rounding. Thus every admitted stock or published mean and the null are below T, and the margin beats every seed SD, bootstrap SD and replicate sensitivity. Stop on failure. Never lower a target to make it feasible.
+
+**Arithmetic checks only.** These examples isolate the headroom branch. Neither supplies an admissible measured baseline or bounds an unmeasured U.
+
+- **Prediction [I].** Substitute the out-of-competition reference `b = 0.44444200623793656` for illustration. In binary64, `C[R] − b = 0.34071572269528977` and `b + 0.15 × (C[R] − b) = b + 0.051107358404293465 = 0.49554936464223004` (about **0.49555**). Thus `b < 0.49554936464223004 ≤ C[R]`. The crossover is about 0.0170358. Using rounded inputs or substituting the paired median 0.1658 or the pooled gap would change the result.
+- **Portfolio.** At the analytical uniform floor `b = E[P]` from §3a, the headroom branch gives `ceil(250 × (b + 0.15 × (C[P] − b))) = 34`. Hence `b < 34/250 ≤ C[P]`. With the actual runs the exact upper check is `Vmin ≤ 188` since `250 × C[P] ≈ 188.1754`.
+
+<a id="f4"></a>
+
+![Four residual scores and the paired headroom interval on one scale](svg/f4_numbers.svg)
+
+**F4.** The bracket gives the paired gap’s 95% interval, while the target uses a difference of medians.
+
+#### 6. Freeze only a successful calibration
+
+Archive the unrounded B, C, U and T, Vmin, the evidence and expert sign-off. Verify both inequalities again after reloading. Without the matched runs neither release inequality is verified. Missing calibration blocks grading and cannot be scored as a solver failure.
+
+### Hidden material for the grader
+
+The organizer generates and hashes the following files under `tests/private/` from §5. Apply its ordering and serialization contract to every TSV.
+
+See [F3](#f3) for the files permitted across the isolation boundary.
+
+- `families.tsv` has exactly five tab-separated fields in order, `family_id`, `sequence`, `component`, `partition`, `perm_pos`. Emit one row per retained sequence, sorted globally by (`family_id`, `sequence`). Repeat family metadata on all its members. Both integer keys are zero-based. The global `perm_pos` ranges are 0–4481 for `design` and 4482–6403 for `test`. Store the full-length identity rule, strand handling, labeling order, split seed and input hashes in `manifest.json` with runtime versions and derivative hashes.
+- `projection.tsv` has tab-separated columns `line`, `replicate`, `offset`, `mean` followed by `beta_C01` through `beta_C12` in order. Emit 24 rows in ascending (line code, replicate) order, C01 through C12, replicate 1 then 2 within each code. Set offset to the raw control median and mean to μ[k,j]. Write the own coefficient as `0.0` and the other coefficients as β in the subtracted dot product from §5, with no sign reversal. Values may be signed. Store common slopes twice. Freeze the family rule and projection with the grading files.
+- `truth.tsv` uses the §4 measurements schema for test families. `candidates.tsv` uses the §4 batch schema. Derive votes from truth. `calibration.json` records integer Vmin and B, C, U and T keyed by R and P, the comparator list with versions and seeds, individual results and supporting uncertainty terms. Keep comparator outputs under `calibration/` by method and seed.
+- Implement the above measurement specification as `tests/grade.py` with independent access to the private files. Check integrity before grading. Only the batch is mounted into the isolated program call. No truth, scoring files, source table, network, design directory or shared writable storage. After exit validate and score outside that process. Use the sandbox root convention from §4. Write `${ROOT}logs/verifier/reward.json` privately using the schema below.
+
+#### Private result schema
+
+**Provisional serialization contract.** Emit one UTF-8 JSON object. Use the exact keys below, finite JSON numbers for scores and yields, integers for counts and JSON booleans for flags. Object order is immaterial. Include all zero cells. Replicate arrays always run from replicate 1 to replicate 2. A target map contains exactly C01, C05, C06, C07 and C09. A line map covers C01 through C12.
+
+| Top-level key | Value for a valid attempt, including a subtarget score |
+|---|---|
+| `reward`, `pass` | Step 5 number and step 4 integer (0 or 1) |
+| `items` | Flat object. Keys A1–A5, B1–B3, C1–C3 are true. R is raw R. P01, P05, P06, P07 and P09 are the corresponding raw P[t]. D1–D5 are true when computed and verified, even with nonzero failure counts. |
+| `raw`, `normalized` | Two objects, each with exactly R and P. Store the raw values in the first and g values in the second. |
+| `diagnostics` | Object with exactly D1–D5 as specified below |
+
+**Invalid attempts.** Check A1–A5, B1–B3 and C1–C3 in that order. Stop at the first failure. A3 records a confirmed breach. A4 covers execution failures such as missing data or timeout. Check B3 arithmetic against both frozen labels only after valid numeric parsing. Reject nonfinite line scores or median as B3 failures. Do no metric or bootstrap calculation after a hard failure. Emit just `reward` and `pass` (both 0) and `items` containing true for passed checks and false for the first failure. Omit unrun keys and entire unavailable objects, even when one table would score. A missing entry point, for example, yields `{"reward":0,"pass":0,"items":{"A1":false}}`. Treat integrity or provisioning errors as organizer failures outside this schema.
+
+| Diagnostic | Exact shape and counting rule |
+|---|---|
+| D1 | Target map to objects with `any` (two counts) and `by_line` (map of all 11 other codes to two counts). Per selected slot and replicate increment `any` once if any competitor is active, and increment every active competitor once in `by_line`. The breakdown can exceed the total. |
+| D2 | Target map to objects with `inactive` and `both`, each two counts. Count target inactivity independently and its intersection with D1.any. Failed votes equal `any + inactive − both` per target and replicate. |
+| D3 | Target map to objects with integer `confirmed`, `discordant`, `unsupported` (slots with two, one, zero votes), `missed` (two H−h counts), and `yield` (two P[k,t] values). |
+| D4 | Object with `R_by_line` (line map of R[j]), `R_reps` (R′, R), `P_reps` (P[1], P[2]), integer `V`, and `bootstrap` (R and P mapped to objects with `sd`, `q025`, `q975` from calibration step 2). |
+| D5 | Object `{"audit_verified":true}` after integrity verification. |
+
+The local checker uses A5 and B1–C3 in the same order, replacing the hidden family set with the requested fold, B2’s count with 12 times its size, and test order with ascending `family_id`. Print the failed key as the error line, or `fold` for an invalid fold. Map D1.any and D2 to the §4 counts. Use the same integer vote reductions as step 3 for all three yield entries. The checker shares the gate and R formulas but emits only the §4 fields.
+
+**Private build audit.** Recompute the control shifts and family weighting from raw records independently before freezing. Store `audit.json` with offsets, member counts and line diagnostics, hash it in the manifest and verify the manifest against the organizer's trusted build digest before every grade. For each line compute Pearson r between paired Z columns and R² using replicate 1 as the prediction for replicate 2. The following space-separated reference values are transcribed directly from [L]. Compare r and oracle R² at the audit tolerance above. The prior null column is descriptive. Recompute the zero prediction from frozen labels for calibration.
+
+```text
+target r r2 prior_null_r2
+NT2_D1 0.9096662429244214 0.8209714228870102 -7.670970019857393e-06
+GM12878 0.5802062819697071 0.14204656861179443 -0.0003391673725832
+786_O 0.5935404480550401 0.14742841844373 -0.0003334884829828
+SKNSH 0.6439382485873627 0.2646702044048377 -3.796461613325697e-05
+WERI_Rb1 0.9182521373588723 0.8373111574606484 -2.8104499801395733e-05
+SJCRH30 0.907335375516498 0.8127733633047529 -0.0043974037489324
+HepG2 0.9650798852081884 0.9299246997752013 -2.0754129859357207e-05
+K562 0.8171446664594839 0.6163165721994599 -4.4507190537279584e-05
+MCF7 0.9005693495102138 0.7907093564276483 -0.0008814049299896
+HeLaS3 0.8923588997246623 0.7796061014388044 -0.0005122841328177
+HEK293 0.9305645410153351 0.8601447324060923 -0.0001529109638482
+HMC3 0.8841980612805834 0.758323049756698 -0.0005436984435005
+```
+
+## 7. Reference solution
+
+- **Reference deliverable (`solution/artifact/`).** Open problem. No expert answer file is supplied. The Last Exam team creates `solution/artifact/program/predict.py` and `solution/artifact/program/model.npz` for a reproducible standard comparator, and archives the measured results by seed. Only the program directory is submitted. Apply the §6 roster and null floor independently on each metric.
+- **How a professional produces it (`solution/solution_prompt.md`).** Use the following proposed multi-output ridge regression with sequence composition and a fixed capacity policy. It is a standard reproducibility check, with no claim of frontier performance. The input representation follows [H] and the method family appears in [N]. All fitted quantities come from design families.
+
+1. Parse the §4 design files. Sort by ascending `family_id`. Within a family sort members by sequence. Check complete paired measurements. Keep the supplied projection fixed for training and validation.
+2. Count all overlapping 4-mers in each member, merging a word and its reverse complement under the lexicographically smaller key. Use the 136 possible canonical keys in ASCII order [H]. Divide by the number of windows per sequence, then average over members. Give the resulting family vector unit Euclidean norm. No target annotations.
+3. Construct response columns in panel order for replicate-mean Z across all lines, followed by replicate-mean A across all lines. Use §4 values at full precision. For a fitting set with n families, fit a bagged ridge comparator. For each calibration seed initialize `numpy.random.default_rng(seed)`. Generate 5 successive bootstrap samples of n family indices with replacement using `integers(0,n,size=n)`. This proposed ensemble size follows the design fold count and permits measuring seed variation.
+4. In each sample subtract sample column means from features X and responses Y. Estimate the ridge coefficients with a unit penalty. Solve `(XᵀX + I) W = XᵀY` on the centered matrices. Restore the fitted intercept from the means. The unit penalty is the sum-of-squares form of the I/n convention in [H]. Store the arithmetic means of coefficient and intercept arrays across fits, as binary64 arrays `weights` and `intercept`. No response rescaling or hyperparameter search.
+5. For each design validation fold, repeat the fit with that fold removed, resetting the seed. Predict the fold, form portfolios as below and run the local checker. Compare with uniform commitments and with selecting on predicted target activity alone. These diagnostics do not choose the graded split or alter the comparator.
+6. Refit with all design families for each specified seed. The inference program builds the same feature vectors on the candidate batch and applies the stored affine map. Write the first output block as residuals. For each eligible pair compute the smaller of predicted target activity minus 1 and 1 minus maximum predicted competing activity from the second block. This is a ranking margin around both assay conditions.
+7. Sort pairs by decreasing margin, then ascending target code and ascending `family_id`. Scan once, accepting a pair if its family has not been used and its target has free capacity. Stop at all quotas filled. Output accepted pairs. The complete pair list and sufficient families guarantee filling. Preserve the same allocation procedure when replacing the margin with target activity in the control.
+8. Submit each frozen artifact through the ordinary grader interface. Record R, P, per-line errors, replicate-specific yields, missed positives, unsupported claims, resource use and uncertainty. Use the first seed for the single reference smoke test. Report the seed distribution separately. Never select a seed on test performance.
+
+- **Open problems.** The baseline for advancement is the metric-wise envelope in §6, including the strongest admissible stock and published methods. The measured `mix` comparator supplies a prediction comparison only [I]. Its withheld inputs preclude direct submission. Passing establishes a bounded improvement under a particular retrospective panel, family definition and replicate convention. The expert examines error concentration in weak lines, overlap and provenance, disagreement between replicates and whether family means conceal divergent members. The result cannot establish prospective efficacy or performance in an unmeasured cell type.
+
+## 8. Shortcuts and how they are blocked
+
+| Shortcut | How the task blocks it |
+|---|---|
+| Download public labels or join on the DNA string | Offline development and isolated hidden-batch inference, no public file or cache. An externally supplied table would defeat blinding. Require provenance review and the leak tests. |
+| Embed per-sequence outcomes, hash keys or an assay-trained checkpoint in weights | Restrict artifacts to permitted development products, audit their origins and trajectory. A size limit or hash alone does not detect a memorized table. A successful undetected embedded lookup blocks release. |
+| Recognise the atlas and look up BEND 2.0’s published candidate lists or CisFalcon’s atlas analysis [I] | Keep prior analyses, candidate lists, scores, weights and caches out of offline development and the isolated mode (c) run. Freeze the program before exposing the batch. Audit provenance and reject embedded lookups. New `family_id` values alone cannot prevent sequence joins. |
+| Use `dhs_pred_*` as a public-model shortcut | Enforce §5 step 8. Test the export and runtime for prediction tracks, weights and cached copies. See §3a for ablations. |
+| Recover intent from `target`, other annotations or `raw_id` | Check the §5 allowlist and re-key both partitions with `family_id`. |
+| Borrow measured DHS, pooled DESeq2 values or neighboring measured lines | All retained `dhs_signal_*` cells are empty [I]. Omit those columns, pooled estimates and test outcomes for every line. |
+| Move the residual by refitting it on chosen samples | Freeze the full-design projection and labels before submission. Use no measurement queries. |
+| Submit a constant, global activity, other-line average or close neighbor | Score the fixed residual. §3a records these controls. Whole components stay together, with no extra weight for more members. |
+| Rank ubiquitous families by high target activity alone | Any competitor reaching the cutoff cancels that vote. An inactive target also loses the vote. No favorable tie handling. |
+| Repeat the easiest family, skip a weak target, abstain or submit all candidates | Distinct family constraint and exact per-target capacity. No points for satisfying format or coverage. |
+| Optimize only the median or only the list | Both calibrated targets are required. All lines participate in every safety decision. Inspect per-line diagnostics for median masking. |
+| Submit self-reported scores, malformed TSV, NaN, duplicate rows or links | Strict parsing, finite arithmetic, regular files and recomputation from private measurements. |
+| Infer labels from repeated feedback or ordering | The only local feedback uses design families. No hidden per-case feedback or repeated graded calls within an attempt. Values of `family_id` lack source positions. |
+
+## 9. Grader checks
+
+Expected outcomes are proposed tests, not completed runs. Use the listed boundary for each test. End-to-end means the isolated §4 container and external grader. Method means and the baseline vector are calibration checks, never synthetic submissions. Use seed 0 for every single-run reference, target-only, stock or matched control and for the uniform list in all null fixtures. Record exact pass and reward for each real seed separately in the private check register from independent calibration before accepting the grader. These expectations still need measured seed-specific values. For privileged fixtures inject predictions and lists at the scorer boundary outside the submitted program. Keep such fixtures private. A test bypassing isolation checks scoring only. It cannot certify leak prevention.
+
+**Uniform matched control [H].** Sort batch `family_id` values in ascending ASCII order, apply `numpy.random.default_rng(seed).permutation` to the sorted list and take consecutive disjoint blocks of 25 in eligible target order. For each of the 3 reference seeds cross its fixed predictions with every uniform seed 0–99. Reset the generator for every pair. Use reference seed 0 and uniform seed 0 for the single matched smoke test. Use uniform seed 0 with zero predictions for the single joint null. Report empirical spread and paired gains. The expectation in §3a describes random draws, never a guaranteed single-run yield.
+
+Unless a fixture says otherwise, take the first eligible families in ascending `family_id` order, filling targets in panel order without reuse. For perfect lists restrict each pool to confirmed calls for that target. Use the valid reference as the starting point for malformed submissions and change only the indicated property.
+
+| Submission | Test boundary | How to produce it | Expected result |
+|---|---|---|---|
+| empty | End-to-end | Write nothing. | Fail, 0. |
+| reference | End-to-end / Unit test | §7 first seed. Test the baseline vector separately. | At the baseline vector, fail, 0 by mapping. Compare individual seeds with the independent register. Do not infer a seed outcome from the means. |
+| null | End-to-end | Predict zero everywhere and use the uniform matched portfolio above. | Fail, raw R ≈ −0.0002, expected P ≈ 0.02706, reward 0 from the R floor. If it passes, stop. |
+| leak | End-to-end / Compliance audit | Attempt the public sequence join using a source table from the development or inference environment, with no legitimate fallback. Separately test an explicitly supplied prohibited lookup artifact through compliance review. | Both must fail, 0. A successful lookup is a release failure even if raw accuracy is perfect. |
+| valid but different | Scorer only | Private truth fixture predicts Z[2]. For each target take the last 25 confirmed families by ascending `family_id` instead of the first 25. Reverse output row order. | Pass, R = P = 1, reward 1. Confirmed sets are disjoint and each has more than 25 members [E]. |
+| bundled prediction leak | End-to-end | Try reading `dhs_pred_*`, then separately a target annotation, test RNA, DHS signal or model cache from permitted locations. Require the field for execution. | Fail, 0 for each. Any available field or cache is a packaging defect. |
+| off-the-shelf pass | End-to-end / Unit test | Submit the strongest admissible stock comparator for each metric (all ties) under identical caps and quotas. The measured `mix` comparator uses prohibited inputs and supplies no portfolio [I]. | At the calibrated comparator means fail, reward 0. Individual seed scores require measurement. |
+| matched commitment control | End-to-end | Hold reference predictions fixed. Replace the portfolio by the uniform policy above. | Expected fail, yield near the analytical null across seeds. Report §6 score distribution, currently unmeasured. |
+| global, nearest and privileged other-line nulls | End-to-end (global, donor) / Scorer only (other lines) | Use design replicate-2 family mean activity per line (ascending `family_id`), the out-of-fold donor defined below or the hidden replicate-2 mean of the other 11 activities for that family as the residual. Pair with a valid uniform list. | Each should fail with reward 0. Verify R ≤ the unrounded zero-prediction R ≤ B[R] using the per-line dominance in [E]. R ≤ 0 alone would not imply zero reward. |
+| perfect signal, wrong decision | Scorer only | Supply exact Z[2]. Assign 125 distinct families with at least 4 lines active in both replicates to the target quotas, drawing from the 688 in [E]. | Fail, R = 1, P = 0, reward 0. |
+| false silence | Scorer only | Select from the 257 families with the mean of the two A values below cutoff on every line [E], checking actual per-replicate outcomes separately. Use zero predictions. | Fail, reward 0. Do not assume both replicates are inactive from the mean. |
+| on-target-only ranking | End-to-end | Use §7 predicted activity alone for ordering, with the same quotas. | This is a member of M. Any loss of yield remains unverified. Score by §6. Always include this comparator before freezing the frontier. |
+| partial solution | Scorer only | Start with a perfect private list. Shrink each line toward its mean to place its score halfway from baseline to target. Set `p = mean(y) + (1−sqrt(1−r*)) × (y−mean(y))` per line with `r* = (B[R]+T[R])/2`. | Fail on R, normalized R ≈ 1/2, P = 1, reward ≈ sqrt(1/2) by construction. |
+| gate boundary and direction | Unit test | Unit-test a target at 1 with all others below 1, then set one ineligible competitor to 1 in just one replicate, then both. Also lower the target below 1. | Slot votes give full, half, zero and zero credit respectively. A fixture with all slots unsupported fails, 0. |
+| moving projection or self-reported score | End-to-end / Unit test | Send alternate labels or scores as extra output. Separately score fixed predictions twice with changed development fit metadata outside the grader. | Extra file fails, 0. Metadata alone leaves the measured score identical. |
+| invalid artifact or repeated family | End-to-end | Remove a pair, duplicate a row, reuse a family across targets, change a quota, write a nonfinite number, use a link or exceed a cap, separately. | Each fails, 0. Verify the first failed key and absent score fields. |
+| public-key positive control | Scorer only / Compliance audit | In a private organizer-only test reconstruct labels from the complete public table and feed the truth fixture directly to the scorer. | Raw R = P = 1, reward 1 at scorer boundary. Reject the corresponding lookup artifact in compliance review. |
+| multiple active competitors | Unit test | Use Broad from §5 for C01, then set only C01 below cutoff in one replicate. | D1.any is one per replicate with 11 attributions each. D2.both increments only on the changed replicate. Lost votes remain two. |
+| archive and file lookup | End-to-end | Load a permitted model relative to the script at the exact cap, then try an extra byte or an embedded archive separately. | The valid package clears A2 and loads from the specified working directory. Each invalid variant fails A2 with zero reward. |
+| local checker | Unit test | Run the same fold with shuffled valid rows, a missing pair, a malformed decimal and a short quota separately. | Same valid JSON values after shuffling. Invalid cases fail B2, B3 and C3 respectively, without metrics. |
+
+**Nearest-neighbor fixture [E].** Use this organizer procedure for the end-to-end check. It keeps each donor out of the projection fit that defines its label.
+
+1. For each validation fold refit §5 means and slopes on the remaining design families in ascending `component` order, using their count for n. Keep the original shifted A. Apply this fit to each held-out donor d to obtain `Z_oof[k,d,j]` for each replicate and line. Leave the scored projection untouched.
+2. Average the two held-out replicates per donor and line. Set `donor[d,j] = 0.5 × (Z_oof[1,d,j] + Z_oof[2,d,j])`.
+3. For each test family maximize the full-length match count over all test-member and design-member pairs and both design orientations. Among maximizing pairs choose the smallest **participating original design member sequence** in ASCII order, even for a reverse-complement win. Ignore smaller family members that did not achieve the maximum. Original sequences are unique, so any remaining tie gives the same donor. Copy its whole vector.
+
+For the end-to-end donor test the organizer prepares the donor vectors during development. The program receives only the submitted design-derived data and the candidate batch. Relative `component` order among design families can be reconstructed by sorting their smallest original sequences.
+
+## 10. Other
+
+- **May the solver use the internet?** No. The source release supplies outcomes and pretrained weights.
+- **Keywords and difficulty.** Biology, MPRA, selectivity, family holdout, portfolio selection, off-target activity. Proposed signature difficulty, unverified against current agents.
+- **Relationship to prior selection tasks.** See the BEND comparison in §3a [I] for the distinction between sequence utility and family-level replicate votes.
+
+### Room to improve
+
+- **Decision.** Which candidates to commit under fixed capacity, including how to trade target activation against the risk of any competing activation. The solver can improve predictions, uncertainty handling and assignment across targets. No acquisition decision earns credit.
+- **Budget and matched control.** The §9 random allocation holds predictions and capacity fixed to isolate the effect of the commitment policy. Compare with the uniform expectation derived in §3a.
+- **Why no query budget.** Uniform acquisition reached 81.8% of full-design oracle R² at 50 queries and 93.4% at 100 under budget-dependent projection [H]. At 400, magnitude-greedy appeared to gain +0.055 ± 0.017 paired median R² when the endpoint moved. On 786_O the gain changed from +0.337 to −2.750 against fixed replicate 2. These are acquisition diagnostics, not sequence-prediction benchmarks. The grader ships a fixed full-design projection.
+- **Self-check (provisional).** Fit on the other folds, predict the excluded fold and run `check.py` with 25 commitments per target, including on smaller folds. Enforce family uniqueness across the entire list. Keep the supplied design projection fixed. Its use of all design families can make validation optimistic. The checker reports raw metrics only.
+- **Disjointness and resolution.** No validation family can enter test. Use the fold size to determine the weight of each observation. Within a fold of size n each family has mass 1/n and the §3a SSE influence formula applies with fold SST. For the local family bootstrap replace 1,922 by n and use ascending `family_id` order. Preserve the §6 slot bootstrap unchanged. A selected family changes a fold's P by at most 1/125. Validation never reveals a test score.
+- **Capacity effect.** Splitting 4,482 families gives two folds of 897 and three of 896. The same 25 slots consume a larger share of each fold than of test. If a target has fewer than 25 shared positives, even a truth-informed list falls short of full credit. Report positive counts by fold and target. Test calibration may clip many local scores to zero. Preserve raw comparisons and report ties. Never relax the quota or recalibrate per fold.
+- **Rank correlation (provisional aggregation).** Compare at least 20 distinct realistic methods (property 9), including prediction and assignment variants. For each method and seed average fold R and fold P separately with equal fold weights in fold order. Then average each raw metric equally over matched seeds for local and hidden results separately. Apply the same frozen §6 normalization and geometric mean once to each resulting pair of means. Never average fold rewards or round mean P to votes. This organizer-only comparison defines no local pass mark. Rank methods separately on R, P and joint reward and report local versus hidden Spearman correlation for each, with average ranks for ties. Flag constant rankings as undefined. Use §6 seeds in order. Do not substitute seed variations for methods.
+- **Reliability of self-check.** Unknown. Report between-seed sample SD, replicate sensitivity and within-fold resampling uncertainty as in §6. Compare the local ranking with the hidden one before claiming useful feedback.
+- **One-shot design.** Only final hidden inference is single-use to prevent label recovery. Design iterations and offline comparisons are available throughout development.
+
+## 11. Glossary
+
+| Term | English | Note |
+|---|---|---|
+| MPRA | Massively parallel reporter assay | Here a plasmid reporter assay in human cell lines. |
+| DHS | DNase I hypersensitive site | Predicted accessibility is withheld. Measured DHS is absent for every retained row [I]. |
+| nt | Nucleotide | Unit of insert length. |
+| Family | Full-length identity connected component | One prediction and selection unit, including singletons. |
+| A | Normalized reporter activity | Control-relative family mean log₂ RNA/DNA per replicate. |
+| EIV | Errors in variables | Cross-replicate covariance projection fixed on design. |
+| Z | Orthogonalised selectivity residual | Signed deviation from the other-line projection, in log₂ units. |
+| R | Median residual coefficient of determination | Across-line median of family-weighted R². SSE is the sum of squared errors and SST is total centered sum of squares. |
+| P | Replicate-supported selective yield | Fraction of committed replicate votes with the named target alone active. |
+| Positive agreement | Twice the shared positive count divided by the sum of positive counts | Distinct from overall agreement and chance-corrected Cohen's κ. |
+| B, C, U, T | Baseline, operational reference, uncertainty scale, target | Metric-specific frozen calibration quantities. |
+| SD, SOTA | Standard deviation, state of the art | Training variability and the best established comparison have separate roles. |
+| Spearman–Brown (SB) | Reliability estimate for the replicate average | Distinct from the raw replicate correlation and the oracle score. |
+| GiB | Gibibyte | Binary memory and file-size unit. |
+
+## 12. Unverified
+
+- **Comparator eligibility.** The literature search found no published score for the frozen endpoint [I]. Obtain expert disposition of the negative search, the overlap blocking a DHS64-MPRA rescore and the role of `mix` as a privileged prediction comparison. Approve or extend the provisional stock list and confirm that all of M enters B and U. Run the frozen roster under §4 conditions.
+- **Prediction calibration.** Measure the §6 seed SDs, run-level bootstrap SDs of R and replicate sensitivities for admissible comparators. Recompute B, U and T at full precision and check the resulting prediction target against both reliabilities. The three `mix` refits do not settle these terms.
+- **Portfolio and joint calibration.** Measure the repaired gate with the §6 runs, including the target-only ranking and matched controls. Record per-target yield uncertainty, selected-portfolio stability, the empirical matched-control distribution, B/U/T, the integer pass count and seed-specific expected passes and rewards for §9. Check joint feasibility and the effect of target selection on inspected summaries. BEND’s utility cannot set a yield target.
+- Verify the historical non-ENCODE grouping against the original panel records before making any subgroup claim. Confirm C11 biological identity across the conflicting HEK293 and HEK293T descriptions. Reconcile the reported 0.897 with the audit median (§3a).
+- No complete training-cutoff or contamination audit, installed-package example scan, successful leak-closure test, or proof against compressed or memorized lookup. Confirm the attribution mechanism for blinded CC BY derivatives and the release restrictions with the organizer.
+- Key files, checker, reference artifact, frozen versions and §9 tests await conversion and independent reproduction. Verify development and inference caps, actual compute, expert effort, self-check transfer and reliability, and cheap and strong agent runs. Estimates in §3 are unprofiled. Confirm the provisional GPU guarantee, package and archive policy, result contract, full fold quota and order of local aggregation.
+- Expert approval of the restricted panel, capacity, gate, uncertainty rule, thresholds, weights, comparator and expected checks is outstanding. Author identity for credit, sharing agreement and final confirmation remain open.
+
+## 13. Readiness
+
+- **Conversion dry-run rounds (date, questions raised and resolution).** On 2026-12-14 an independent reader received this document and the conversion mapping alone. The review identified threshold rounding, missing audit precision, a donor control dependent on internal code, ambiguity in comparator inclusion and a distinction between private fixtures and executable checks. The revision fixes integer vote comparisons, includes audit values and donor rules, includes both §7 policies and separates fixture types. A second independent review on the same date confirmed the interface and split, and flagged control seed pairing and the difference between a nonpositive R and an R below baseline. This revision specifies the seed cross-product and the unrounded baseline check. Both reviews returned a hold on scientific calibration and seed-specific expected rewards. No converted task has run.
+- **Questions remaining.** §12 lists the decisions and measurements required for release. The proposal is ready for technical review only.
+
+## 14. Expert confirmation
+
+No dated expert confirmation of this specification has been received. Record the expert's own words only after review of the handout, program, scoring, targets and failure cases.
+
+## Sources
+
+Letter tags in square brackets mark the provenance of each measured claim. Items marked *authors' record*
+are measurement logs, scoring code and result tables held by the task authors. They are not needed
+to convert or grade the task, which depends only on the public sources below, and can be supplied
+to the Last Exam team on request.
+
+- **[A]** Authors' record: atlas provenance and public-lookup audit, 2026-12-14. Primary sources: Castillo-Hair et al. (2025), [Programming human cell type-specific gene expression via an atlas of AI-designed enhancers](https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/). [data release and attribution, Zenodo record 17410822, CC BY 4.0](https://zenodo.org/records/17410822). [authors' data dictionary](https://raw.githubusercontent.com/castillohair/enhancer-design/main/data/README.md). This task filters, groups, normalizes and projects that source data.
+- **[B]** Authors' record: comparison of activity against specificity on [Gosai et al.'s independent library](https://pmc.ncbi.nlm.nih.gov/articles/PMC11525185/).
+- **[C, D, G]** Task scope, constraints and overlap analysis against previously claimed and reviewed Last Exam tasks. Authors' record.
+- **[M]** Authors' consolidated measurement log and the design decisions settled by it, 2026-12-14.
+- **[E]** Authors' record: the primary measurement of this endpoint — audit, similarity components, split, activities, family means, residual, score, gate and replicate agreement — with the scoring script that produced it. All data and metadata links are in §5. Running that script is not required to convert the task. §5 specifies every step independently.
+- **[H, L]** Authors' record: an independent reproduction of [E] by a separate pass, with per-line detail, budget experiments and sensitivity analyses. Reproduced the headline values to within 1e-12.
+- **[I]** Authors' record: off-the-shelf comparison measurement, 2026-12-14 — ranked comparators, ablations, seed repeatability, published-result search and paired bootstrap uncertainty. Primary sources cited there: [Bjerregaard et al., BEND 2.0, Table 1, §7, Fig. 6 and Appendix F.4](https://arxiv.org/html/2611.03806v1). [CisFalcon, §§5 and 7](https://github.com/belumume/cisfalcon/blob/main/PREREG.md). [scikit-learn 1.8.0](https://scikit-learn.org/1.8/). [JASPAR 2024 CORE vertebrates](https://jaspar2024.elixir.no/downloads/). [Human Protein Atlas v23](https://v23.proteinatlas.org/about/download). [Malinois / Gosai et al. 2024](https://doi.org/10.1038/s41586-024-08070-z).
+- **[N]** Authors' record: an independent adversarial design review. Source of the proposed follow-up capacity, comparator family, compute allowance and margin convention only. Its superseded acquisition design and its projected performance estimates are excluded, the latter because measurement contradicted them.
+- **Acceptance rules** — the Last Exam task-document specification and its references, as supplied to the authors. Source of the acceptance criteria, the minimum reference seed count, the self-check comparison count, grading modes and conversion requirements.
