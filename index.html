@@ -56,7 +56,7 @@
 <h1 lang="en">Off-target-safe synthetic enhancer selection across 12 human cell lines</h1><h1 lang="zh">跨 12 种人类细胞系的脱靶安全型合成增强子筛选</h1>
 <p class="lede" lang="en">An AI agent is given a library of designed DNA sequences measured in twelve human cell lines. It must predict which sequences are active in <em>one</em> line and silent in the rest, then commit a limited portfolio of candidates — and it is charged for every false claim of selectivity.</p><p class="lede" lang="zh">智能体拿到一个人工设计的 DNA 序列文库，这些序列已在 12 种人类细胞系中完成测量。它需要预测哪些序列只在<em>某一种</em>细胞系中有活性、在其余细胞系中保持沉默，然后提交一份数量受限的候选名单——每一次错误的选择性判断都要付出代价。</p>
 <div class="btns">
-  <a class="btn" href="doc/"><span lang="en">Read the task document</span><span lang="zh">阅读任务文档（英文）</span></a>
+  <a class="btn" href="doc/"><span lang="en">Read the task document</span><span lang="zh">阅读任务文档（英文版）</span></a><a class="btn" href="doc/zh/"><span lang="en">Task document in Chinese</span><span lang="zh">阅读任务文档（中文版）</span></a>
   <a class="btn alt" href="https://huggingface.co/datasets/explcre/ale-bio-open-problem-t3-evidence"><span lang="en">Evidence pack &amp; scoring code</span><span lang="zh">证据包与评分代码</span></a>
   <a class="btn alt" href="https://zenodo.org/records/17410822"><span lang="en">Source data (CC BY 4.0)</span><span lang="zh">原始数据（CC BY 4.0）</span></a>
 </div>
@@ -79,8 +79,8 @@
 <tr><td><span lang="en">Pipeline reliability, 3 seeds</span><span lang="zh">流程稳定性（3 个随机种子）</span></td><td class="n">SD 0.000000</td></tr>
 <tr><td><span lang="en">Independent units</span><span lang="zh">独立单元数</span></td><td class="n">6,404<span lang="en"> families</span><span lang="zh"> 个家族</span></td></tr>
 </table>
-<figure><img src="figures/f4_numbers.png" alt="The four reference points on a single axis: null at minus 0.0002, off-the-shelf at 0.4444, proposed target at 0.49555, oracle ceiling at 0.7852, with the paired headroom of 0.1658 and its interval marked.">
-<figcaption><span lang="en">F4 — the four reference points on one axis. <code>mix</code> is a privileged comparator using inputs withheld from solvers. <strong>This figure predates the December 2026 recalibration</strong> and still shows the superseded target 0.49555; the table above is current.</span><span lang="zh">图 F4——同一数轴上的四个参照点。<code>mix</code> 是使用了对求解方扣留的输入的特权对照。<strong>本图绘制于 2026 年 12 月重新标定之前</strong>，其中的目标值 0.49555 已被取代；请以上方表格为准。</span></figcaption></figure>
+<figure><img src="figures/f4_numbers.png" alt="Reference points on a single axis: lazy null at minus 0.0002, admissible baseline at 0.2312, threshold in force at 0.31428, privileged out-of-competition reference at 0.4444, best agent observed at 0.4526, proposed threshold at 0.5025, and the oracle ceiling at 0.7852.">
+<figcaption><span lang="en">F4 — the reference points on one axis, rebuilt 17 December 2026. The privileged comparator uses inputs withheld from solvers, so it is not a baseline a solver can be asked to beat; the shaded band is the span a solver can actually claim.</span><span lang="zh">图 F4——同一数轴上的各参照点，2026 年 12 月 17 日重绘。特权对照使用了对求解方扣留的输入，因此不能作为要求求解方超越的基线；阴影区间才是求解方真正可争取的范围。</span></figcaption></figure>
 
 <h2><span lang="en">Does the task work? We ran agents on it</span><span lang="zh">这个任务成立吗？我们让智能体真跑了一遍</span></h2>
 <p lang="en">Three agents received only the task statement and the public input tables &mdash; no organizer files, no answer key, no network. Every submission each one produced was graded afterwards by the private verifier on withheld candidate families.</p><p lang="zh">三个智能体只拿到任务说明和公开的输入表格——没有出题方的内部文件，没有答案，也没有网络。它们产出的每一份提交，事后都由私有评分程序在扣留的候选家族上统一评分。</p>

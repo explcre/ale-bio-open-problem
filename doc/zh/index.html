@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨 12 种人类细胞系的脱靶安全型合成增强子筛选</title>
+<style>
+
+* {box-sizing:border-box}
+html {background:#ffffff;color:#191919;font:18px/1.55 Arial,Helvetica,sans-serif}
+body {max-width:1064px;margin:auto;padding:36px 32px 80px;overflow-wrap:anywhere}
+h1,h2,h3,h4 {line-height:1.2;break-after:avoid}
+h1 {font-size:2.15rem;letter-spacing:-.025em;margin:0 0 .8em}
+h2 {font-size:1.7rem;margin:1.8em 0 .8em;padding-top:.5em;border-top:2px solid #191919}
+h3 {font-size:1.35rem;margin:1.6em 0 .7em}
+h4 {font-size:1.12rem;margin:1.6em 0 .6em}
+hr {border:none}
+p {margin:.8em 0}
+li {margin:.5em 0}
+ul,ol {padding-left:1.4em}
+a {color:#191919;text-underline-offset:.15em;text-decoration-thickness:1px}
+a[href^="#f"] {font-weight:bold}
+blockquote {border-left:2px solid #666666;margin:1em 0;padding-left:1em}
+code {font: .91em/1.45 monospace}
+pre {font-size:16px;white-space:pre-wrap;break-inside:avoid;padding:.7em 0;border-block:2px solid #e5e5e5}
+table {width:100%;border-collapse:collapse;font-size:.89rem;line-height:1.4;margin:1.4rem 0}
+td,th {padding:.54em .6em;text-align:left;vertical-align:top;border:1px solid #e5e5e5}
+th {border-bottom:2px solid #666666}
+tr {break-inside:avoid}
+figure {margin:1.8rem 0 1.6rem;break-inside:avoid;scroll-margin-top:1rem}
+figure svg {display:block;width:100%;height:auto;overflow-wrap:normal}
+figcaption {font-size:.94rem;line-height:1.45;border-top:2px solid #e5e5e5;padding:.7rem 0 0;margin-top:.6rem}
+figcaption strong {margin-right:.3rem}
+@media(max-width:760px) {
+  html {font-size:16px} body {padding:22px 14px}
+  table {display:block;overflow-x:auto} td,th {min-width:8rem}
+  figure {overflow-x:auto} figure svg {min-width:740px}
+}
+@page {size:A4;margin:14mm}
+@media print {
+  html {font-size:11pt}
+  body {max-width:none;padding:0}
+  table {display:table;font-size:9pt}
+  td,th {min-width:0;padding:.35em .4em}
+  pre {font-size:9pt}
+  figure {overflow:visible;margin:1em 0;page-break-inside:avoid}
+  figure svg {min-width:0;width:100%;height:auto}
+  figcaption {font-size:10pt}
+  p,li {orphans:2;widows:2}
+}
+
+figure.fig { margin: 1.4em 0; text-align: center; }
+figure.fig svg { max-width: 100%; height: auto; }
+figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-align: left; }
+.langbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid #e5e5e5;
+         margin:-1rem -1rem 1.4rem;padding:.55rem 1rem;display:flex;gap:.5rem;justify-content:flex-end;align-items:center}
+.langbar span{margin-right:auto;font-size:.8rem;color:#666}
+.langbar a{font:600 .8rem/1 inherit;padding:.45rem .85rem;border:1px solid #9fc3e8;border-radius:6px;
+           color:#105b91;text-decoration:none;background:#fff}
+.langbar a.on{background:#257de0;color:#fff;border-color:#257de0}
+</style></head><body>
+<div class="langbar"><span>Language &middot; 语言</span><a href="../">English</a><a class="on" href="./">中文</a></div>
+<h1>跨 12 种人类细胞系的脱靶安全型合成增强子筛选</h1>
+<p>状态：第 4 步 / 共 8 步（验收筛查尚未完成 · 提交专家评审的转换规范草案）
+标识：<code>biology_off_target_safe_synthetic_enhancer_selection</code>
+领域：生物学，定量调控基因组学
+作者署名与联系方式：待确认 · 与 Last Exam 团队的共享授权：已申请，待确认
+最后更新：2026-12-17</p>
+<blockquote>
+<p><strong>关于本文件。</strong> 这是英文任务文档 <code>TASK_DOC_T3.md</code> 的中文版，内容完整但行文更简洁。
+<strong>英文版为准。</strong> 若两者有出入，以英文版为准；英文版还包含完整的验收证据、逐项评分细则和参考实现说明。
+本文中所有数字、文件名、列名和代码均与英文版完全一致，未作任何改动。</p>
+</blockquote>
+<hr />
+<h2>1. 问题</h2>
+<p><strong>一句话概括。</strong> 给定 12 种人类细胞系中数千条短 DNA 序列的两次重复实验测量，构建一个固定的程序，既能准确预测每条未见序列的细胞类型特异性效应，又能挑出一份候选名单——名单上的序列需在两次重复实验中都被确认为「只在目标细胞系中开启」。</p>
+<p><strong>背景（无需生物学基础）。</strong> 人体每个细胞都带着同一套 DNA，但肝细胞、脑细胞和血细胞表现各异，原因是一些很短的 DNA「开关」在某些细胞类型中把基因打开、在另一些细胞类型中让它保持关闭。科研人员需要人工设计的开关：在选定的一种细胞类型中激活基因，同时在其他细胞类型中保持安静。由于后续验证实验昂贵，每次只能推进很小的一份候选名单。</p>
+<p><strong>难点在哪里。</strong> 很多增强子结合的是几乎所有人类细胞都有的通用辅助蛋白，于是在 12 个细胞系里同时产生很强的、彼此高度相关的「到处都开」的活性。因此直接比较原始活性会奖励「嗓门大」而不是「有选择性」。本任务的做法是：用其余 11 个细胞系能解释的部分去扣减，得到每个细胞系独有的<strong>残差</strong>偏离量。此外，相对优势大并不等于安全——一条序列可以在目标细胞系最强，却同时在某个非目标细胞系里强烈激活。</p>
+<p><strong>为什么重要。</strong> 一次错误的选择性判断会占掉一个宝贵的验证名额，并推进一条其实在别处也会激活的序列；而漏掉一条真正有选择性的序列，则挤掉了一次有用的后续实验。在实测面板中，有 776 个家族按平均对数活性计算在至少 4 个细胞系中越过活性阈值——可见「非选择性激活」相当普遍。</p>
+<figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1040" viewBox="0 0 1000 1040" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#191919" role="img" aria-labelledby="bio_primer-b1-title bio_primer-b1-desc">
+  <title id="bio_primer-b1-title">From a 145-letter DNA string to two-replicate normalized activity A</title>
+  <desc id="bio_primer-b1-desc">Four-stage wet-lab workflow of the episomal MPRA. Stage 1 splices each 145-letter candidate insert next to a dummy reporter gene on a free-floating circular plasmid, along with reverse-complement twins and 15 scrambled negative controls, in a dated DNA prep sequenced twice. Stage 2 delivers the pool into 12 dish-grown human cell lines across two independent physical replicates. Stage 3 divides reporter RNA counts by input DNA counts with a 0.5 pseudocount, subtracts the control median, and averages within each sequence family. Stage 4 shows the resulting log2 activity scale A, where 0 is 1x baseline and +1 is the 2x active cutoff.</desc>
+  <defs>
+    <marker id="bio_primer-b1-blue" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path d="M1 1L11 6L1 11Z" fill="#257de0"/>
+    </marker>
+    <marker id="bio_primer-b1-purple" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path d="M1 1L11 6L1 11" fill="none" stroke="#6a4ce2" stroke-width="2"/>
+    </marker>
+    <marker id="bio_primer-b1-ink" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path d="M1 1L11 6L1 11Z" fill="#191919"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="1040" fill="#ffffff"/>
+  <text x="18" y="40" font-weight="bold" font-size="31">From 145 DNA letters to activity A</text>
+  <text x="982" y="39" text-anchor="end" fill="#666666" font-size="18" font-weight="bold" letter-spacing="1.5">B1   /   ASSAY PRIMER</text>
+  <path d="M18 58H982M18 958H982" fill="none" stroke="#666666" stroke-opacity="0.25" stroke-width="2"/>
+
+  <!-- STAGE 01: Plasmid DNA library -->
+  <rect x="18" y="76" width="436" height="332" rx="18" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+  <text x="34" y="106" font-size="17" font-weight="bold" fill="#666666">01</text>
+  <text x="64" y="106" font-size="21" font-weight="bold">Plasmid DNA library (mixed tube)</text>
+
+  <!-- Clean circular plasmid icon -->
+  <circle cx="94" cy="184" r="46" fill="none" stroke="#666666" stroke-width="6" stroke-dasharray="10 4"/>
+  <path d="M94 138 A46 46 0 0 1 138 170" fill="none" stroke="#257de0" stroke-width="9" stroke-linecap="round"/>
+  <text x="94" y="181" text-anchor="middle" font-size="14" font-weight="bold">Plasmid</text>
+  <text x="94" y="198" text-anchor="middle" font-size="13" fill="#666666">ring</text>
+  <line x1="126" y1="149" x2="158" y2="132" stroke="#257de0" stroke-width="2"/>
+  <text x="164" y="136" font-size="15" font-weight="bold" fill="#257de0">145-nt insert (A/C/G/T)</text>
+  <line x1="138" y1="196" x2="158" y2="196" stroke="#666666" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="164" y="191" font-size="15" font-weight="bold">Dummy reporter gene</text>
+  <text x="164" y="210" font-size="14" fill="#666666">(identical on every plasmid)</text>
+  <text x="34" y="250" font-size="14" fill="#666666">Episomal: floats free outside chromosomes.</text>
+
+  <path d="M34 264H438" fill="none" stroke="#666666" stroke-opacity="0.25" stroke-width="1.5"/>
+  <text x="34" y="286" font-size="15" font-weight="bold">Opposite strands &amp; unequal input counts (§5):</text>
+  <text x="34" y="308" font-size="15">Broad a (forward): <tspan font-weight="bold">3,876</tspan> DNA reads</text>
+  <text x="34" y="328" font-size="15">Broad b (rev. comp., A↔T C↔G): <tspan font-weight="bold">944</tspan> reads</text>
+  <text x="34" y="348" font-size="14" fill="#666666">+ 15 inert scrambled negative controls (baseline)</text>
+
+  <!-- Shared DNA prep pill -->
+  <rect x="34" y="360" width="404" height="36" rx="10" fill="#6a4ce2" fill-opacity="0.06" stroke="#6a4ce2" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="236" y="383" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#191919">Shared prep (DNA_20230902_custom) → DNA r1, r2</text>
+
+  <!-- Arrow 01 -> 02 (generous 80px span: 454 to 534) -->
+  <path d="M454 224H532" fill="none" stroke="#257de0" stroke-width="2.5" marker-end="url(#b1-blue)"/>
+  <text x="493" y="196" text-anchor="middle" font-size="14" font-weight="bold" fill="#257de0">Deliver</text>
+  <text x="493" y="213" text-anchor="middle" font-size="13" fill="#666666">(transfect)</text>
+
+  <!-- STAGE 02: 12 dish-grown cell lines x 2 replicates -->
+  <rect x="534" y="76" width="448" height="332" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+  <text x="550" y="106" font-size="17" font-weight="bold" fill="#666666">02</text>
+  <text x="580" y="106" font-size="21" font-weight="bold">12 cell lines × 2 lab replicates</text>
+
+  <!-- Line C01 card -->
+  <rect x="550" y="122" width="416" height="66" rx="10" fill="#257de0" fill-opacity="0.06" stroke="#257de0" stroke-width="2"/>
+  <text x="564" y="145" font-size="16" font-weight="bold">C01 · NT2_D1 (neural)</text>
+  <text x="564" y="169" font-size="14" fill="#666666">Matching activator proteins present</text>
+  <circle cx="834" cy="140" r="6" fill="#257de0" stroke="#191919" stroke-width="1.5"/>
+  <text x="846" y="145" font-size="14" font-weight="bold" fill="#257de0">ON</text>
+  <text x="876" y="145" font-size="13.5" font-weight="bold">many RNA</text>
+  <rect x="830" y="156" width="58" height="22" rx="4" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+  <text x="859" y="172" text-anchor="middle" font-size="13" font-weight="bold">Rep 1</text>
+  <rect x="896" y="156" width="58" height="22" rx="4" fill="#ffffff" stroke="#191919" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <text x="925" y="172" text-anchor="middle" font-size="13" font-weight="bold">Rep 2</text>
+
+  <!-- Line C02 card -->
+  <rect x="550" y="198" width="416" height="66" rx="10" fill="#ffffff" stroke="#666666" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="564" y="221" font-size="16" font-weight="bold">C02 · GM12878 (B-cell)</text>
+  <text x="564" y="245" font-size="14" fill="#666666">Lacks matching activator proteins</text>
+  <circle cx="834" cy="216" r="6" fill="#ffffff" stroke="#666666" stroke-width="2"/>
+  <text x="846" y="221" font-size="14" font-weight="bold" fill="#666666">QUIET</text>
+  <text x="896" y="221" font-size="13.5" fill="#666666">few RNA</text>
+  <rect x="830" y="232" width="58" height="22" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1.5"/>
+  <text x="859" y="248" text-anchor="middle" font-size="13">Rep 1</text>
+  <rect x="896" y="232" width="58" height="22" rx="4" fill="#ffffff" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <text x="925" y="248" text-anchor="middle" font-size="13">Rep 2</text>
+
+  <!-- Line C11 card -->
+  <rect x="550" y="274" width="416" height="58" rx="10" fill="#ffffff" stroke="#6a4ce2" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="564" y="297" font-size="16" font-weight="bold">C11 · HEK293 (kidney)</text>
+  <text x="564" y="319" font-size="13.5" fill="#666666">Shares DNA_20230902_custom with C02</text>
+  <rect x="830" y="286" width="58" height="22" rx="4" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.5"/>
+  <text x="859" y="302" text-anchor="middle" font-size="13">Rep 1</text>
+  <rect x="896" y="286" width="58" height="22" rx="4" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <text x="925" y="302" text-anchor="middle" font-size="13">Rep 2</text>
+
+  <text x="550" y="357" font-size="15" font-weight="bold">… 12 dish-grown human cell lines total</text>
+  <text x="550" y="378" font-size="13.5" fill="#666666">Rep 1 &amp; Rep 2: independent wet-lab runs (not seeds).</text>
+  <text x="550" y="397" font-size="13.5" fill="#666666">Mostly cancer/immortalized — not living organs.</text>
+
+  <!-- Bypass arrow: DNA counts straight from Stage 01 to Stage 03 -->
+  <path d="M180 408V476" fill="none" stroke="#6a4ce2" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#b1-purple)"/>
+  <text x="192" y="438" font-size="15" font-weight="bold" fill="#6a4ce2">Input DNA counts (r1, r2)</text>
+  <text x="192" y="458" font-size="14" fill="#666666">Denominator per prep batch</text>
+
+  <!-- Arrow: RNA counts from Stage 02 down & left into Stage 03 -->
+  <path d="M740 408V444H490V476" fill="none" stroke="#257de0" stroke-width="2.5" marker-end="url(#b1-blue)"/>
+  <text x="752" y="438" font-size="15" font-weight="bold" fill="#257de0">Reporter RNA counts (r1, r2)</text>
+  <text x="752" y="458" font-size="14" fill="#666666">Numerator per cell line</text>
+
+  <!-- STAGE 03: Molecule counting & normalization -->
+  <rect x="18" y="478" width="564" height="460" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+  <text x="34" y="508" font-size="17" font-weight="bold" fill="#666666">03</text>
+  <text x="64" y="508" font-size="21" font-weight="bold">Count molecules &amp; normalize (per line &amp; rep)</text>
+
+  <!-- Step 3A -->
+  <rect x="34" y="524" width="532" height="148" rx="10" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+  <text x="50" y="550" font-size="17" font-weight="bold">Step A · RNA-to-DNA log ratio (pseudocount +0.5)</text>
+  <text x="50" y="578" font-size="17" font-weight="bold" fill="#257de0">a = log<tspan dy="4" font-size="12">2</tspan><tspan dy="-4">((RNA_reads + 0.5) / (DNA_reads + 0.5))</tspan></text>
+  <text x="50" y="606" font-size="15">Broad a (C01 r1): log<tspan dy="3" font-size="11">2</tspan><tspan dy="-3">(175,019.5 / 3,876.5) = </tspan><tspan font-weight="bold">5.50</tspan></text>
+  <text x="50" y="629" font-size="15">Broad b (C01 r1): log<tspan dy="3" font-size="11">2</tspan><tspan dy="-3">(44,934.5 / 944.5) = </tspan><tspan font-weight="bold">5.57</tspan></text>
+  <text x="50" y="655" font-size="14" font-weight="bold" fill="#6a4ce2">Why divide by DNA: the 4× input-copy gap cancels out.</text>
+
+  <path d="M300 672V700" fill="none" stroke="#191919" stroke-width="2" marker-end="url(#b1-ink)"/>
+
+  <!-- Step 3B -->
+  <rect x="34" y="702" width="532" height="94" rx="10" fill="#6a4ce2" fill-opacity="0.06" stroke="#6a4ce2" stroke-width="2"/>
+  <text x="50" y="728" font-size="17" font-weight="bold">Step B · Shift by 15 scrambled design controls</text>
+  <text x="50" y="754" font-size="15">Subtract median a of the 15 design negative-control rows.</text>
+  <text x="50" y="778" font-size="14" fill="#666666">Done separately per line and replicate (never pool DNA r1 + r2).</text>
+
+  <path d="M300 796V824" fill="none" stroke="#191919" stroke-width="2" marker-end="url(#b1-ink)"/>
+
+  <!-- Step 3C -->
+  <rect x="34" y="826" width="532" height="96" rx="10" fill="#257de0" fill-opacity="0.06" stroke="#257de0" stroke-width="2"/>
+  <text x="50" y="852" font-size="17" font-weight="bold">Step C · Average within each sequence family</text>
+  <text x="50" y="878" font-size="15">Mean across ≥70% direct or reverse-complement members.</text>
+  <text x="50" y="903" font-size="15" font-weight="bold">Output: A[r1] and A[r2] per family and cell line (log<tspan dy="3" font-size="11">2</tspan><tspan dy="-3"> units)</tspan></text>
+
+  <!-- Arrow 03 -> 04 -->
+  <path d="M582 874H618" fill="none" stroke="#257de0" stroke-width="2.5" marker-end="url(#b1-blue)"/>
+
+  <!-- STAGE 04: Activity scale A -->
+  <rect x="620" y="478" width="362" height="460" rx="18" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+  <text x="636" y="508" font-size="17" font-weight="bold" fill="#666666">04</text>
+  <text x="666" y="508" font-size="21" font-weight="bold">Activity scale A (log<tspan dy="4" font-size="14">2</tspan><tspan dy="-4">)</tspan></text>
+  <text x="636" y="532" font-size="14" fill="#666666">Relative to median scrambled negative control</text>
+
+  <!-- Vertical axis -->
+  <line x1="674" y1="546" x2="674" y2="900" stroke="#191919" stroke-width="2.5"/>
+
+  <!-- Tick A = +7.9 (y=576) -->
+  <line x1="664" y1="576" x2="684" y2="576" stroke="#6a4ce2" stroke-width="2.5"/>
+  <path d="M674 567L683 576L674 585L665 576Z" fill="#6a4ce2" stroke="#191919" stroke-width="1.5"/>
+  <text x="656" y="582" text-anchor="end" font-size="15" font-weight="bold">+7.9</text>
+  <text x="698" y="572" font-size="16" font-weight="bold" fill="#6a4ce2">~235× baseline (Broad, C01)</text>
+  <text x="698" y="594" font-size="14" fill="#666666">Ubiquitous: also +8.9 in C02</text>
+
+  <!-- Tick A = +3.3 (y=694) -->
+  <line x1="664" y1="694" x2="684" y2="694" stroke="#257de0" stroke-width="2.5"/>
+  <circle cx="674" cy="694" r="7" fill="#257de0" stroke="#191919" stroke-width="1.5"/>
+  <text x="656" y="700" text-anchor="end" font-size="15" font-weight="bold">+3.3</text>
+  <text x="698" y="690" font-size="16" font-weight="bold" fill="#257de0">~10× baseline (Clear, C01)</text>
+  <text x="698" y="712" font-size="14" fill="#666666">Selective: all 11 others near 0</text>
+
+  <!-- Tick A = +1.0 cutoff (y=776) -->
+  <line x1="654" y1="776" x2="966" y2="776" stroke="#f47230" stroke-width="2.5" stroke-dasharray="8 5"/>
+  <path d="M674 766L683 783H665Z" fill="#f47230" stroke="#191919" stroke-width="1.5"/>
+  <text x="650" y="782" text-anchor="end" font-size="16" font-weight="bold" fill="#f47230">+1</text>
+  <text x="698" y="766" font-size="16" font-weight="bold" fill="#f47230">2× baseline · ACTIVE CUTOFF</text>
+  <text x="698" y="798" font-size="14" font-weight="bold">≥ 1 ON · &lt; 1 passes off-target gate</text>
+  <text x="698" y="817" font-size="13" fill="#666666">(+0.95 ≈ 1.9×; not biologically silent)</text>
+
+  <!-- Tick A = 0 (y=850) -->
+  <line x1="664" y1="850" x2="684" y2="850" stroke="#666666" stroke-width="2.5"/>
+  <circle cx="674" cy="850" r="6" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+  <text x="656" y="856" text-anchor="end" font-size="15" font-weight="bold">0</text>
+  <text x="698" y="856" font-size="16" font-weight="bold">1× baseline (control median)</text>
+
+  <!-- Tick A = -2 (y=898) -->
+  <line x1="666" y1="898" x2="682" y2="898" stroke="#666666" stroke-width="2"/>
+  <text x="656" y="903" text-anchor="end" font-size="15" fill="#666666">−2</text>
+  <text x="698" y="903" font-size="14" fill="#666666">0.25× (below control median)</text>
+
+  <!-- Footer -->
+  <text x="18" y="988" font-size="16.5"><tspan font-weight="bold">Scope caveat:</tspan> Episomal dish assays are fast early screens and cannot establish in vivo or clinical safety.</text>
+  <text x="18" y="1016" font-size="16" fill="#666666">Worked numbers come from §5 design-split examples (Clear, Broad a and Broad b in C01 replicate 1).</text>
+</svg>
+<figcaption>实验流程示意：从 145 个字母的候选 DNA 串，到两次重复的归一化活性 A</figcaption></figure>
+<p><em>图 B1——从 145 个 DNA 字母到活性 A：质粒文库如何导入 12 个细胞系、如何计数分子并归一化，以及活性标度的含义。（图中文字为英文，说明见下方中文图注。）</em></p>
+<hr />
+<h2>2. 任务流程（分六步）</h2>
+<ol>
+<li><strong>拿到数据。</strong> 约 4,482 个<em>序列家族</em>（共 5,010 行）。一个家族是一组相似度 ≥70%（含反向互补匹配）的 145 字母 DNA 序列，整组算作一个决策单元，以避免训练–测试泄漏。每个家族都配有它在 12 个细胞系中的实测活性，且做了两次独立的生物学重复（<code>r1</code>、<code>r2</code>）。</li>
+<li><strong>写一个程序，然后冻结它。</strong> 程序必须离线运行：没有网络、不能下载，除了随它一起提交的文件以外什么都访问不到。</li>
+<li><strong>评分程序只运行它一次</strong>，输入是程序从未见过的一批隐藏候选家族。</li>
+<li><strong>程序输出两个文件。</strong>
+   - <code>predictions.tsv</code>（列：<code>family_id</code>、<code>line</code>、<code>residual</code>）——对每个家族、每个细胞系给出预测的选择性残差，单位为 log₂，预测对象是重复实验 2。
+   - <code>portfolio.tsv</code>（列：<code>family_id</code>、<code>target</code>）——为 5 个可选目标细胞系（<code>C01</code>、<code>C05</code>、<code>C06</code>、<code>C07</code>、<code>C09</code>）各提交恰好 25 个家族，共 125 个承诺，同一家族不得重复使用。</li>
+<li><strong>返回两个分数，且两个都必须达标。</strong>
+   - <strong>R</strong>——残差预测的准确度：每个细胞系算一个 R²，再取 12 个细胞系的中位数。
+   - <strong>P</strong>——承诺的命中率。一个承诺成立的条件是：目标细胞系活性 <strong>≥ 1</strong>（即相对基线的 2 倍，阈值处取等号算激活），<strong>并且</strong>其余 11 个细胞系全部<strong>严格低于 1</strong>。两次重复都支持得满分，只有一次得一半，都不支持得零分。</li>
+<li><strong>通过的条件是：同一份提交里 R 和 P 同时越过各自阈值。</strong> 预测很准但选择随意，得零分；反过来也一样。</li>
+</ol>
+<figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1040" viewBox="0 0 1000 1040" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#191919" role="img" aria-labelledby="bio_selectivity-b2-title bio_selectivity-b2-desc">
+  <title id="bio_selectivity-b2-title">Three real enhancer regimes showing why raw activity A, residual Z, and the off-target gate P disagree</title>
+  <desc id="bio_selectivity-b2-desc">Three design-split families from section 5 evaluated as hypothetical commitments to target C01 (NT2_D1). Panel 1 shows Clear (component 1185): active at 3.16 and 3.35 in C01 and below 0.03 in all 11 other lines, earning PASS with 2 of 2 votes and full credit. Panel 2 shows Broad (component 965): active at 7.88 and 7.85 in C01 with a still-positive residual Z of +1.26 and +1.07 after subtracting the +5.79 shared projection, yet active in all 12 lines including 8.92 and 8.86 in C02, earning FAIL with 0 of 2 votes and a spent slot. Panel 3 shows Edge (component 2181): C01 straddles the +1 cutoff at 0.97 in replicate 1 and 1.20 in replicate 2 while all 11 competitors stay below 0.57, earning HALF credit with 1 of 2 votes.</desc>
+  <defs>
+    <marker id="bio_selectivity-b2-purple" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M1 1L9 5L1 9Z" fill="#6a4ce2"/>
+    </marker>
+    <g id="bio_selectivity-b2-pass-icon">
+      <circle r="11" fill="#ffffff" stroke="#257de0" stroke-width="2.5"/>
+      <path d="M-5 0L-1 4L6 -5" fill="none" stroke="#257de0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="bio_selectivity-b2-fail-icon">
+      <circle r="11" fill="#ffffff" stroke="#f47230" stroke-width="2.5"/>
+      <path d="M-4.5 -4.5L4.5 4.5M-4.5 4.5L4.5 -4.5" fill="none" stroke="#f47230" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <g id="bio_selectivity-b2-half-icon">
+      <circle r="11" fill="#ffffff" stroke="#6a4ce2" stroke-width="2.5"/>
+      <path d="M0 -11 A11 11 0 0 0 0 11 Z" fill="#6a4ce2"/>
+      <circle r="11" fill="none" stroke="#6a4ce2" stroke-width="2.5"/>
+    </g>
+  </defs>
+
+  <rect width="1000" height="1040" fill="#ffffff"/>
+  <text x="18" y="40" font-weight="bold" font-size="31">Why A, residual Z, and the gate disagree</text>
+  <text x="982" y="39" text-anchor="end" fill="#666666" font-size="18" font-weight="bold" letter-spacing="1.5">B2   /   SELECTIVITY REGIMES</text>
+  <path d="M18 58H982M18 114H982M18 958H982" fill="none" stroke="#666666" stroke-opacity="0.25" stroke-width="2"/>
+
+  <!-- Legend bar -->
+  <circle cx="32" cy="86" r="6" fill="#191919" stroke="#191919" stroke-width="2"/>
+  <text x="46" y="92" font-size="16" font-weight="bold">Replicate 1</text>
+  <circle cx="164" cy="86" r="6" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+  <text x="178" y="92" font-size="16" font-weight="bold">Replicate 2</text>
+  <line x1="294" y1="86" x2="338" y2="86" stroke="#f47230" stroke-width="2.5" stroke-dasharray="7 4"/>
+  <text x="348" y="92" font-size="16" font-weight="bold" fill="#f47230">Cutoff A = +1 (2× baseline)</text>
+  <line x1="588" y1="86" x2="624" y2="86" stroke="#6a4ce2" stroke-width="3"/>
+  <text x="634" y="92" font-size="16" font-weight="bold" fill="#6a4ce2">Residual Z</text>
+  <text x="982" y="92" text-anchor="end" font-size="15" fill="#666666">Target: C01 · NT2_D1 (§5 data)</text>
+
+  <!-- ========================================================= -->
+  <!-- PANEL 1: CLEAR (component 1185) — y = 128 to 384          -->
+  <!-- Shared scale: 14 px/unit, y(0) = 324 => A=10->184, A=8->212, A=4->268, A=1->310, A=0->324, A=-1->338 -->
+  <!-- ========================================================= -->
+  <rect x="18" y="128" width="628" height="256" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+  <text x="32" y="154" font-size="17" font-weight="bold" fill="#666666">01</text>
+  <text x="60" y="154" font-size="19" font-weight="bold">Clear (component 1185) · Cell-type-specific switch</text>
+
+  <!-- Target highlight & off-target danger tint -->
+  <rect x="86" y="170" width="128" height="172" fill="#257de0" fill-opacity="0.06"/>
+  <rect x="86" y="170" width="128" height="4" fill="#257de0"/>
+  <rect x="214" y="170" width="418" height="140" fill="#f47230" fill-opacity="0.05"/>
+  <text x="624" y="190" text-anchor="end" font-size="13" font-weight="bold" fill="#f47230">Off-target zone (A ≥ 1 fails vote)</text>
+
+  <!-- Y axis & gridlines -->
+  <line x1="80" y1="170" x2="80" y2="342" stroke="#191919" stroke-width="1.5"/>
+  <line x1="80" y1="212" x2="632" y2="212" stroke="#666666" stroke-opacity="0.2" stroke-width="1"/>
+  <line x1="80" y1="268" x2="632" y2="268" stroke="#666666" stroke-opacity="0.2" stroke-width="1"/>
+  <line x1="80" y1="324" x2="632" y2="324" stroke="#666666" stroke-width="1.5"/>
+  <line x1="80" y1="310" x2="632" y2="310" stroke="#f47230" stroke-width="2.5" stroke-dasharray="8 5"/>
+  <g font-size="13" fill="#666666" text-anchor="end">
+    <text x="72" y="216">+8</text>
+    <text x="72" y="272">+4</text>
+    <text x="72" y="314" font-weight="bold" fill="#f47230">+1</text>
+    <text x="72" y="328">0</text>
+  </g>
+
+  <!-- X labels -->
+  <g font-size="14" text-anchor="middle">
+    <text x="150" y="364" font-weight="bold" fill="#257de0">C01 (Target)</text>
+    <text x="280" y="364">C02 · GM12878</text>
+    <text x="414" y="364">C11 · HEK293</text>
+    <text x="556" y="364">Other 9 lines</text>
+  </g>
+
+  <!-- Clear C01: r1=3.16 (y=279.8), r2=3.35 (y=277.1) -->
+  <line x1="142" y1="279.8" x2="158" y2="277.1" stroke="#257de0" stroke-width="2"/>
+  <circle cx="142" cy="279.8" r="6" fill="#257de0" stroke="#191919" stroke-width="1.5"/>
+  <circle cx="158" cy="277.1" r="6" fill="#ffffff" stroke="#257de0" stroke-width="2.5"/>
+  <text x="150" y="259" text-anchor="middle" font-size="14" font-weight="bold" fill="#257de0">3.16 / 3.35</text>
+
+  <!-- Clear C02: r1=-0.16 (y=326.2), r2=-0.07 (y=325.0) -->
+  <circle cx="273" cy="326.2" r="5.5" fill="#191919"/>
+  <circle cx="287" cy="325.0" r="5.5" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+  <text x="280" y="303" text-anchor="middle" font-size="13" fill="#666666">−0.16 / −0.07</text>
+
+  <!-- Clear C11 (max competitor): r1=0.02 (y=323.7), r2=-0.01 (y=324.1) -->
+  <circle cx="407" cy="323.7" r="5.5" fill="#191919"/>
+  <circle cx="421" cy="324.1" r="5.5" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+  <text x="414" y="303" text-anchor="middle" font-size="13" fill="#666666">0.02 / −0.01 (max)</text>
+
+  <!-- Clear Other 9 lines certified bound: all <= C11 (0.02 / -0.01) -->
+  <rect x="498" y="323" width="116" height="17" fill="#666666" fill-opacity="0.12" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="556" y="303" text-anchor="middle" font-size="13" font-weight="bold" fill="#666666">All 9 ≤ C11 (&lt; 1)</text>
+
+  <!-- Panel 1 Scorecard -->
+  <rect x="662" y="128" width="320" height="256" rx="14" fill="#ffffff" stroke="#257de0" stroke-width="2.5"/>
+  <use href="#bio_selectivity-b2-pass-icon" x="688" y="158"/>
+  <text x="708" y="164" font-size="19" font-weight="bold" fill="#257de0">PASS</text>
+  <circle cx="852" cy="158" r="6" fill="#191919" stroke="#191919" stroke-width="1.5"/>
+  <circle cx="870" cy="158" r="6" fill="#191919" stroke="#191919" stroke-width="1.5"/>
+  <text x="884" y="164" font-size="16" font-weight="bold">2/2 votes</text>
+  <path d="M678 182H966" fill="none" stroke="#666666" stroke-opacity="0.25" stroke-width="1.5"/>
+  <g font-size="16">
+    <text x="680" y="212" fill="#666666">C01 activity A</text>
+    <text x="964" y="212" text-anchor="end" font-weight="bold">3.16 / 3.35</text>
+    <text x="680" y="242" fill="#666666">Max other A</text>
+    <text x="964" y="242" text-anchor="end" font-weight="bold">0.02 / −0.01</text>
+    <text x="680" y="272" fill="#666666">C01 residual Z</text>
+    <text x="964" y="272" text-anchor="end" font-weight="bold" fill="#6a4ce2">+3.45 / +3.31</text>
+    <text x="680" y="302" fill="#666666">Slot credit</text>
+    <text x="964" y="302" text-anchor="end" font-weight="bold" fill="#257de0">1.0 (full credit)</text>
+  </g>
+  <path d="M678 322H966" fill="none" stroke="#666666" stroke-opacity="0.25" stroke-width="1.5"/>
+  <text x="680" y="348" font-size="15" font-weight="bold">Active only in C01.</text>
+  <text x="680" y="370" font-size="14" fill="#666666">All 11 competitors stay near baseline.</text>
+
+  <!-- ========================================================= -->
+  <!-- PANEL 2: BROAD (component 965) — y = 404 to 660           -->
+  <!-- Shared scale: 14 px/unit, y(0) = 600 => A=10->460, A=8->488, A=4->544, A=1->586, A=0->600, A=-1->614 -->
+  <!-- ========================================================= -->
+  <rect x="18" y="404" width="628" height="256" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+  <text x="32" y="430" font-size="17" font-weight="bold" fill="#666666">02</text>
+  <text x="60" y="430" font-size="19" font-weight="bold">Broad (component 965) · Always-on ubiquitous trap</text>
+
+  <rect x="86" y="446" width="128" height="172" fill="#257de0" fill-opacity="0.06"/>
+  <rect x="86" y="446" width="128" height="4" fill="#257de0"/>
+  <rect x="214" y="446" width="418" height="140" fill="#f47230" fill-opacity="0.05"/>
+
+  <line x1="80" y1="446" x2="80" y2="618" stroke="#191919" stroke-width="1.5"/>
+  <line x1="80" y1="488" x2="632" y2="488" stroke="#666666" stroke-opacity="0.2" stroke-width="1"/>
+  <line x1="80" y1="544" x2="632" y2="544" stroke="#666666" stroke-opacity="0.2" stroke-width="1"/>
+  <line x1="80" y1="600" x2="632" y2="600" stroke="#666666" stroke-width="1.5"/>
+  <line x1="80" y1="586" x2="632" y2="586" stroke="#f47230" stroke-width="2.5" stroke-dasharray="8 5"/>
+  <g font-size="13" fill="#666666" text-anchor="end">
+    <text x="72" y="492">+8</text>
+    <text x="72" y="548">+4</text>
+    <text x="72" y="590" font-weight="bold" fill="#f47230">+1</text>
+    <text x="72" y="604">0</text>
+  </g>
+
+  <g font-size="14" text-anchor="middle">
+    <text x="150" y="640" font-weight="bold" fill="#257de0">C01 (Target)</text>
+    <text x="280" y="640">C02 · GM12878</text>
+    <text x="414" y="640">C11 · HEK293</text>
+    <text x="556" y="640">Other 9 lines</text>
+  </g>
+
+  <!-- Broad C01: r1=7.88 (y=489.7), r2=7.85 (y=490.1) -->
+  <!-- Decomposition in C01 r1: mu=0.83 (y=588.4), mu+proj=6.62 (y=507.3), A=7.88 (y=489.7) -->
+  <line x1="108" y1="588.4" x2="108" y2="507.3" stroke="#666666" stroke-width="2" stroke-dasharray="4 3"/>
+  <line x1="102" y1="588.4" x2="114" y2="588.4" stroke="#666666" stroke-width="1.5"/>
+  <line x1="102" y1="507.3" x2="114" y2="507.3" stroke="#666666" stroke-width="1.5"/>
+  <text x="118" y="550" font-size="12" fill="#666666">Shared</text>
+  <text x="118" y="564" font-size="12" fill="#666666">+5.79</text>
+
+  <line x1="108" y1="507.3" x2="108" y2="492.5" stroke="#6a4ce2" stroke-width="3" marker-end="url(#b2-purple)"/>
+  <text x="118" y="505" font-size="12" font-weight="bold" fill="#6a4ce2">Z=+1.26</text>
+
+  <circle cx="180" cy="489.7" r="6" fill="#257de0" stroke="#191919" stroke-width="1.5"/>
+  <circle cx="196" cy="490.1" r="6" fill="#ffffff" stroke="#257de0" stroke-width="2.5"/>
+  <text x="158" y="473" text-anchor="middle" font-size="14" font-weight="bold" fill="#257de0">7.88 / 7.85</text>
+
+  <!-- Broad C02 (max competitor): r1=8.92 (y=475.1), r2=8.86 (y=476.0) -->
+  <circle cx="273" cy="475.1" r="6" fill="#f47230" stroke="#191919" stroke-width="1.5"/>
+  <circle cx="289" cy="476.0" r="6" fill="#ffffff" stroke="#f47230" stroke-width="2.5"/>
+  <text x="280" y="462" text-anchor="middle" font-size="13" font-weight="bold" fill="#f47230">8.92 / 8.86 (max)</text>
+
+  <!-- Broad C11: r1=3.64 (y=549.0), r2=3.69 (y=548.3) -->
+  <circle cx="407" cy="549.0" r="6" fill="#f47230" stroke="#191919" stroke-width="1.5"/>
+  <circle cx="423" cy="548.3" r="6" fill="#ffffff" stroke="#f47230" stroke-width="2.5"/>
+  <text x="414" y="534" text-anchor="middle" font-size="13" font-weight="bold" fill="#f47230">3.64 / 3.69</text>
+
+  <!-- Broad Other 9 lines: certified all 12 lines >= 1 in both replicates -->
+  <rect x="498" y="475" width="116" height="111" fill="#f47230" fill-opacity="0.12" stroke="#f47230" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="556" y="524" text-anchor="middle" font-size="14" font-weight="bold" fill="#f47230">All 9 ≥ 1</text>
+  <text x="556" y="544" text-anchor="middle" font-size="13" fill="#191919">(all 12 lines ON</text>
+  <text x="556" y="562" text-anchor="middle" font-size="13" fill="#191919">in both reps)</text>
+
+  <!-- Panel 2 Scorecard -->
+  <rect x="662" y="404" width="320" height="256" rx="14" fill="#ffffff" stroke="#f47230" stroke-width="2.5" stroke-dasharray="9 4"/>
+  <use href="#bio_selectivity-b2-fail-icon" x="688" y="434"/>
+  <text x="708" y="440" font-size="19" font-weight="bold" fill="#f47230">FAIL</text>
+  <circle cx="852" cy="434" r="6" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+  <circle cx="870" cy="434" r="6" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+  <text x="884" y="440" font-size="16" font-weight="bold">0/2 votes</text>
+  <path d="M678 458H966" fill="none" stroke="#666666" stroke-opacity="0.25" stroke-width="1.5"/>
+  <g font-size="16">
+    <text x="680" y="488" fill="#666666">C01 activity A</text>
+    <text x="964" y="488" text-anchor="end" font-weight="bold">7.88 / 7.85</text>
+    <text x="680" y="518" fill="#666666">Max other A</text>
+    <text x="964" y="518" text-anchor="end" font-weight="bold" fill="#f47230">8.92 / 8.86</text>
+    <text x="680" y="548" fill="#666666">C01 residual Z</text>
+    <text x="964" y="548" text-anchor="end" font-weight="bold" fill="#6a4ce2">+1.26 / +1.07</text>
+    <text x="680" y="578" fill="#666666">Slot credit</text>
+    <text x="964" y="578" text-anchor="end" font-weight="bold" fill="#f47230">0.0 (slot spent)</text>
+  </g>
+  <path d="M678 598H966" fill="none" stroke="#666666" stroke-opacity="0.25" stroke-width="1.5"/>
+  <text x="680" y="624" font-size="15" font-weight="bold">Z is still positive (+1.26),</text>
+  <text x="680" y="646" font-size="14" fill="#666666">yet all 11 off-targets fire above cutoff.</text>
+
+  <!-- ========================================================= -->
+  <!-- PANEL 3: EDGE (component 2181) — y = 680 to 936           -->
+  <!-- Shared scale: 14 px/unit, y(0) = 876 => A=10->736, A=8->764, A=4->820, A=1->862, A=0->876, A=-1->890 -->
+  <!-- ========================================================= -->
+  <rect x="18" y="680" width="628" height="256" fill="#ffffff" stroke="#191919" stroke-width="1.5"/>
+  <text x="32" y="706" font-size="17" font-weight="bold" fill="#666666">03</text>
+  <text x="60" y="706" font-size="19" font-weight="bold">Edge (component 2181) · Borderline near cutoff</text>
+
+  <rect x="86" y="722" width="128" height="172" fill="#257de0" fill-opacity="0.06"/>
+  <rect x="86" y="722" width="128" height="4" fill="#257de0"/>
+  <rect x="214" y="722" width="418" height="140" fill="#f47230" fill-opacity="0.05"/>
+
+  <line x1="80" y1="722" x2="80" y2="894" stroke="#191919" stroke-width="1.5"/>
+  <line x1="80" y1="764" x2="632" y2="764" stroke="#666666" stroke-opacity="0.2" stroke-width="1"/>
+  <line x1="80" y1="820" x2="632" y2="820" stroke="#666666" stroke-opacity="0.2" stroke-width="1"/>
+  <line x1="80" y1="876" x2="632" y2="876" stroke="#666666" stroke-width="1.5"/>
+  <line x1="80" y1="862" x2="632" y2="862" stroke="#f47230" stroke-width="2.5" stroke-dasharray="8 5"/>
+  <g font-size="13" fill="#666666" text-anchor="end">
+    <text x="72" y="768">+8</text>
+    <text x="72" y="824">+4</text>
+    <text x="72" y="866" font-weight="bold" fill="#f47230">+1</text>
+    <text x="72" y="880">0</text>
+  </g>
+
+  <g font-size="14" text-anchor="middle">
+    <text x="150" y="916" font-weight="bold" fill="#257de0">C01 (Target)</text>
+    <text x="280" y="916">C02 · GM12878</text>
+    <text x="414" y="916">C11 · HEK293</text>
+    <text x="556" y="916">Other 9 lines</text>
+  </g>
+
+  <!-- Edge C01 zoom callout -->
+  <rect x="94" y="746" width="214" height="72" rx="8" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.5"/>
+  <text x="106" y="768" font-size="13" font-weight="bold" fill="#6a4ce2">Zoom on C01 across A = 1:</text>
+  <text x="106" y="788" font-size="13"><tspan font-weight="bold">● Rep 1: 0.97</tspan> (below 1 → miss)</text>
+  <text x="106" y="807" font-size="13"><tspan font-weight="bold">○ Rep 2: 1.20</tspan> (≥ 1 → pass)</text>
+  <line x1="150" y1="818" x2="150" y2="853" stroke="#6a4ce2" stroke-width="1.5" stroke-dasharray="3 2"/>
+
+  <!-- Edge C01: r1=0.97 (y=862.4, visually just below cutoff), r2=1.20 (y=859.2, above cutoff) -->
+  <line x1="142" y1="864.5" x2="158" y2="857.5" stroke="#6a4ce2" stroke-width="2"/>
+  <circle cx="142" cy="864.5" r="5.5" fill="#6a4ce2" stroke="#191919" stroke-width="1.5"/>
+  <circle cx="158" cy="857.5" r="5.5" fill="#ffffff" stroke="#6a4ce2" stroke-width="2.5"/>
+
+  <!-- Edge C02 (max competitor): r1=0.48 (y=869.3), r2=0.57 (y=868.0) -->
+  <circle cx="273" cy="869.3" r="5.5" fill="#191919"/>
+  <circle cx="287" cy="868.0" r="5.5" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+  <text x="280" y="853" text-anchor="middle" font-size="13" fill="#666666">0.48 / 0.57 (max)</text>
+
+  <!-- Edge C11: r1=0.35 (y=871.1), r2=0.36 (y=871.0) -->
+  <circle cx="407" cy="871.1" r="5.5" fill="#191919"/>
+  <circle cx="421" cy="871.0" r="5.5" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+  <text x="414" y="853" text-anchor="middle" font-size="13" fill="#666666">0.35 / 0.36</text>
+
+  <!-- Edge Other 9 lines: certified all <= C02 (0.48 / 0.57) -->
+  <rect x="498" y="868" width="116" height="21" fill="#666666" fill-opacity="0.12" stroke="#666666" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="556" y="853" text-anchor="middle" font-size="13" font-weight="bold" fill="#666666">All 9 ≤ C02 (&lt; 1)</text>
+
+  <!-- Panel 3 Scorecard -->
+  <rect x="662" y="680" width="320" height="256" rx="14" fill="#ffffff" stroke="#6a4ce2" stroke-width="2.5"/>
+  <use href="#bio_selectivity-b2-half-icon" x="688" y="710"/>
+  <text x="708" y="716" font-size="19" font-weight="bold" fill="#6a4ce2">HALF</text>
+  <circle cx="852" cy="710" r="6" fill="#191919" stroke="#191919" stroke-width="1.5"/>
+  <circle cx="870" cy="710" r="6" fill="#ffffff" stroke="#191919" stroke-width="2"/>
+  <text x="884" y="716" font-size="16" font-weight="bold">1/2 votes</text>
+  <path d="M678 734H966" fill="none" stroke="#666666" stroke-opacity="0.25" stroke-width="1.5"/>
+  <g font-size="16">
+    <text x="680" y="764" fill="#666666">C01 activity A</text>
+    <text x="964" y="764" text-anchor="end" font-weight="bold">0.97 / 1.20</text>
+    <text x="680" y="794" fill="#666666">Max other A</text>
+    <text x="964" y="794" text-anchor="end" font-weight="bold">0.48 / 0.57</text>
+    <text x="680" y="824" fill="#666666">C01 residual Z</text>
+    <text x="964" y="824" text-anchor="end" font-weight="bold" fill="#6a4ce2">+0.85 / +1.00</text>
+    <text x="680" y="854" fill="#666666">Slot credit</text>
+    <text x="964" y="854" text-anchor="end" font-weight="bold" fill="#6a4ce2">0.5 (discordant)</text>
+  </g>
+  <path d="M678 874H966" fill="none" stroke="#666666" stroke-opacity="0.25" stroke-width="1.5"/>
+  <text x="680" y="900" font-size="15" font-weight="bold">Straddles the 2× cutoff.</text>
+  <text x="680" y="922" font-size="14" fill="#666666">Wet-lab noise flips Rep 1 vs. Rep 2.</text>
+
+  <!-- Footer -->
+  <text x="18" y="988" font-size="16.5"><tspan font-weight="bold">Takeaway:</tspan> High raw A or positive Z alone cannot clear the gate; every off-target line must stay strictly below +1.</text>
+  <text x="18" y="1016" font-size="16" fill="#666666">Plotted points show exact §5 worked-example values (C01, C02, C11) and certified bounds for the other 9 lines.</text>
+</svg>
+<figcaption>三种真实的选择性情形：为何原始活性 A、残差 Z 与脱靶门限会给出不同判断</figcaption></figure>
+<p><em>图 B2——三种真实情形：一例干净通过；一例「到处都开」的陷阱，残差 Z 虽为正，却因所有脱靶细胞系都超过阈值而失败；一例卡在阈值边缘、两次重复判断不一致，只得一半分数。（图中文字为英文，说明见下方中文图注。）</em></p>
+<hr />
+<h2>3. 关键数字</h2>
+<p>下表中的 <code>mix</code> 是<strong>特权参照</strong>：它使用了设计注释、Malinois 输出、JASPAR 计数、Human Protein Atlas 汇总以及全部 64 条 <code>dhs_pred_*</code> 轨道，而这些输入全部被第 4 节对求解方扣留。因此它衡量的是「已发表实践的上限」，<strong>不是</strong>一个可以要求求解方去超越的基线。合规求解方真正的起点是另行测得的「合规基线」。</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">残差 R</th>
+<th style="text-align: right;">候选名单 P</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最优惰性零模型（全预测为零）</td>
+<td style="text-align: right;">−0.0002</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><strong>合规基线</strong>（仅用求解方可用的输入）</td>
+<td style="text-align: right;"><strong>0.23118743170434777</strong></td>
+<td style="text-align: right;"><strong>0.3946666666666667</strong></td>
+</tr>
+<tr>
+<td>特权参照 <code>mix</code>（不参与排名）</td>
+<td style="text-align: right;">0.44444200623793656</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><strong>智能体测试时生效的阈值</strong></td>
+<td style="text-align: right;"><strong>0.31428297628867957</strong></td>
+<td style="text-align: right;"><strong>0.5146666666666667</strong>（250 票中的 129 票）</td>
+</tr>
+<tr>
+<td><strong>实测智能体最佳成绩</strong>（26 份已评分提交）</td>
+<td style="text-align: right;"><strong>0.4526</strong></td>
+<td style="text-align: right;"><strong>0.620</strong></td>
+</tr>
+<tr>
+<td>跨重复实验的理论上限</td>
+<td style="text-align: right;">0.7851577289332263</td>
+<td style="text-align: right;">0.7527014611846631</td>
+</tr>
+</tbody>
+</table>
+<figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420" role="img" aria-labelledby="f4_numbers-f4-title f4_numbers-f4-desc">
+<title id="f4_numbers-f4-title">Reference points for residual accuracy on one axis</title>
+<desc id="f4_numbers-f4-desc">A single horizontal axis of median residual R squared from minus 0.05 to 0.85. Marked in order: the lazy null at minus 0.0002, the admissible baseline at 0.2312, the threshold in force at 0.31428, a privileged out-of-competition reference at 0.4444, the best agent observed at 0.4526, a proposed revised threshold at 0.5025, and the cross-replicate oracle ceiling at 0.7852. A shaded band spans the baseline to the ceiling, the range a legal solver can claim; agents currently hold about forty per cent of it. Each point is distinguished by marker shape and a written label as well as colour.</desc>
+<rect width="980" height="420" fill="#ffffff"/><text x="70" y="38" font-size="17" font-weight="700" fill="#191919">Where the bar sits, and where agents actually reach</text><text x="70" y="60" font-size="12" fill="#666666">Median residual R² on held-out sequence families. One axis; higher is better.</text><text x="70" y="78" font-size="12" fill="#666666">Shaded band: the span a solver can actually claim, baseline to ceiling. Agents hold about 40 % of it.</text><rect x="332.5" y="233" width="517.1" height="26" fill="#f2f6fc"/><line x1="70" y1="246" x2="910" y2="246" stroke="#191919" stroke-width="2"/><line x1="116.7" y1="246" x2="116.7" y2="253" stroke="#666666" stroke-width="1.5"/><text x="116.7" y="270" font-size="11" fill="#666666" text-anchor="middle">0.0</text><line x1="303.3" y1="246" x2="303.3" y2="253" stroke="#666666" stroke-width="1.5"/><text x="303.3" y="270" font-size="11" fill="#666666" text-anchor="middle">0.2</text><line x1="490.0" y1="246" x2="490.0" y2="253" stroke="#666666" stroke-width="1.5"/><text x="490.0" y="270" font-size="11" fill="#666666" text-anchor="middle">0.4</text><line x1="676.7" y1="246" x2="676.7" y2="253" stroke="#666666" stroke-width="1.5"/><text x="676.7" y="270" font-size="11" fill="#666666" text-anchor="middle">0.6</text><line x1="863.3" y1="246" x2="863.3" y2="253" stroke="#666666" stroke-width="1.5"/><text x="863.3" y="270" font-size="11" fill="#666666" text-anchor="middle">0.8</text><line x1="111.5" y1="241" x2="121.5" y2="251" stroke="#666666" stroke-width="2.5"/><line x1="111.5" y1="251" x2="121.5" y2="241" stroke="#666666" stroke-width="2.5"/><line x1="116.5" y1="232" x2="116.5" y2="224" stroke="#666666" stroke-width="1" stroke-dasharray="2 3"/><text x="70.0" y="212" font-size="12.5" font-weight="700" fill="#666666" text-anchor="start">Lazy null</text><text x="70.0" y="228" font-size="11" fill="#666666" text-anchor="start">predict zero · −0.0002</text><circle cx="332.5" cy="246" r="6" fill="#fff" stroke="#257de0" stroke-width="2.5"/><line x1="332.5" y1="260" x2="332.5" y2="292" stroke="#257de0" stroke-width="1" stroke-dasharray="2 3"/><text x="332.5" y="308" font-size="12.5" font-weight="700" fill="#257de0" text-anchor="middle">Admissible baseline</text><text x="332.5" y="324" font-size="11" fill="#666666" text-anchor="middle">solver-legal inputs · 0.2312</text><line x1="410.0" y1="230" x2="410.0" y2="262" stroke="#191919" stroke-width="2.5" stroke-dasharray="5 3"/><line x1="410.0" y1="232" x2="410.0" y2="186" stroke="#191919" stroke-width="1" stroke-dasharray="2 3"/><text x="410.0" y="174" font-size="12.5" font-weight="700" fill="#191919" text-anchor="middle">Threshold in force</text><text x="410.0" y="190" font-size="11" fill="#666666" text-anchor="middle">0.31428</text><circle cx="531.4" cy="246" r="6" fill="#fff" stroke="#666666" stroke-width="2" stroke-dasharray="3 2"/><line x1="531.4" y1="260" x2="531.4" y2="330" stroke="#666666" stroke-width="1" stroke-dasharray="2 3"/><text x="531.4" y="346" font-size="12.5" font-weight="700" fill="#666666" text-anchor="middle">Privileged reference</text><text x="531.4" y="362" font-size="11" fill="#666666" text-anchor="middle">out of competition · 0.4444</text><rect x="533.6" y="240.5" width="11" height="11" fill="#f47230" stroke="#fff" stroke-width="1.5"/><line x1="539.1" y1="232" x2="539.1" y2="148" stroke="#f47230" stroke-width="1" stroke-dasharray="2 3"/><text x="539.1" y="136" font-size="12.5" font-weight="700" fill="#f47230" text-anchor="middle">Best agent observed</text><text x="539.1" y="152" font-size="11" fill="#666666" text-anchor="middle">26 graded submissions · 0.4526</text><line x1="585.7" y1="230" x2="585.7" y2="262" stroke="#6a4ce2" stroke-width="2.5" stroke-dasharray="5 3"/><line x1="585.7" y1="260" x2="585.7" y2="292" stroke="#6a4ce2" stroke-width="1" stroke-dasharray="2 3"/><text x="585.7" y="308" font-size="12.5" font-weight="700" fill="#6a4ce2" text-anchor="middle">Proposed threshold</text><text x="585.7" y="324" font-size="11" fill="#666666" text-anchor="middle">0.5025</text><polygon points="849.5,239 856.5,246 849.5,253 842.5,246" fill="#257de0" stroke="#fff" stroke-width="1.5"/><line x1="849.5" y1="232" x2="849.5" y2="224" stroke="#257de0" stroke-width="1" stroke-dasharray="2 3"/><text x="910.0" y="212" font-size="12.5" font-weight="700" fill="#257de0" text-anchor="end">Oracle ceiling</text><text x="910.0" y="228" font-size="11" fill="#666666" text-anchor="end">cross-replicate · 0.7852</text>
+</svg><figcaption>同一数轴上的残差准确度参照点</figcaption></figure>
+<p><em>图 F4——同一数轴上的各参照点：惰性零模型、合规基线、当前生效阈值、特权参照（不参与排名）、实测智能体前沿、提议阈值，以及跨重复实验上限。阴影区间是求解方真正可争取的范围。（图中文字为英文，说明见下方中文图注。）</em></p>
+<p>其他已测量的稳健性指标：残差的重复实验信度中位数 <strong>0.897</strong>（范围 0.580–0.965）；流程稳定性在 3 个随机种子下标准差为 <strong>0.000000</strong>；独立单元数 <strong>6,404</strong> 个家族。</p>
+<hr />
+<h2>4. 智能体实测结果（2026-12-17）</h2>
+<p>三个智能体只拿到第 2 节的任务说明和公开输入表格，离线、仅用 CPU，没有出题方的内部文件，也没有答案。</p>
+<ul>
+<li><strong>两个跑完的智能体都通过了当时生效的阈值</strong>：较强的一个在第 6 次尝试中的第 2 次通过，另一个在第 19 次尝试中的第 5 次通过。</li>
+<li><strong>决定通过与否的始终是 P（候选名单命中率），而不是 R</strong>：最弱的一组在第一次尝试时 R 就已达标。</li>
+<li>第三个智能体在提交了一份有效结果后，因平台的输出内容过滤而崩溃，因此<strong>不能</strong>作为该模型能力的公平衡量。</li>
+<li>这次测试还验证了任务说明本身是自足的：有一个智能体仅凭所给表格就独立重建出了精确的残差投影，误差在 2×10⁻¹⁴ 以内，并指出了同样的三个主导脱靶失败的细胞系。</li>
+</ul>
+<p><strong>结论与修订提议。</strong> 把阈值定在「<em>特权</em>参照之上 15%」，结果落在了无外援智能体能达到的水平之下——对一道开放问题而言，这个标准太低。改为定在「实测智能体前沿之上、剩余空间的 15%」，可得：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">当前生效</th>
+<th style="text-align: right;">提议修订</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R 阈值</td>
+<td style="text-align: right;">0.31428297628867957</td>
+<td style="text-align: right;"><strong>0.5025</strong></td>
+</tr>
+<tr>
+<td>P 阈值</td>
+<td style="text-align: right;">0.5146666666666667</td>
+<td style="text-align: right;"><strong>0.6399</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>该修订只是提议，尚未采纳。</strong> 它仅基于两个完整跑完的智能体和一次崩溃。在写入正式规范之前，至少还需要再跑两个完整的智能体，并且让最强的那个跑满预算，而不是在第 6 次尝试就停下。记录见 <code>docs/agent_test/20261217_multimodel.md</code>。</p>
+<hr />
+<h2>5. 输入与工具</h2>
+<p>所有表格均为 UTF-8 编码、制表符分隔（TSV）、单行表头、LF 换行（含最后一行）、无引号、无空行、无缺失值。<code>family_id</code> 与 <code>line</code> 是区分大小写的 ASCII 字符串；细胞系编号从 <code>C01</code> 到 <code>C12</code>。</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/input/design.tsv</code></td>
+<td>列 <code>family_id</code>、<code>sequence</code>。每行一个成员，序列为给定方向的大写 A/C/G/T。同一 <code>family_id</code> 可重复出现。共 5,010 行、4,482 个家族。</td>
+</tr>
+<tr>
+<td><code>app/input/measurements.tsv</code></td>
+<td>列 <code>family_id</code>、<code>line</code>、<code>activity_r1</code>、<code>activity_r2</code>、<code>residual_r1</code>、<code>residual_r2</code>。每个设计家族与细胞系一条记录，数值为 log₂ 单位的有限带符号小数。</td>
+</tr>
+<tr>
+<td><code>app/input/validation.tsv</code></td>
+<td>列 <code>family_id</code>、<code>fold</code>。每个设计家族一条记录，折号为 1–5 的整数。本地验证须以<strong>整个家族</strong>为单位；最终拟合可使用全部设计记录。</td>
+</tr>
+<tr>
+<td><code>app/input/check.py</code></td>
+<td>本地检查工具。它执行与正式评分相同的文件、格式、覆盖、有限性、唯一性和配额规则，但<strong>不读取任何隐藏结果</strong>，也不给出通过与否的判定。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>活性的定义。</strong> 活性是「RNA 与 DNA 计数之比的 log₂（各加 0.5 伪计数）」在家族内的均值，再相对于该次重复中设计阴性对照的中位数做平移。<strong>残差</strong>是中心化后的活性减去它在该次重复中其余 11 个中心化活性上的线性投影。两次重复共用同一组斜率，由整个设计划分上的对称跨重复协方差一次性估得。<strong>该投影由评分器冻结，求解方无法改动。</strong></p>
+<hr />
+<h2>6. 约束条件</h2>
+<ul>
+<li>仅可使用所给数据，以及 Python 3 标准库、NumPy、SciPy、scikit-learn 和 PyTorch。</li>
+<li>只能训练任务专用模型。<strong>禁止</strong>训练基础模型、使用外部权重或外部数据集、检索原始测量数据、预先计算候选答案查找表，或试图访问评分程序。</li>
+<li>开发与评测期间<strong>全程无网络</strong>。</li>
+<li>单次尝试上限：300 墙钟小时、300 GPU 小时、最多 1 块 GPU（24 GiB 显存，GPU 可选不用）；每阶段 32 GiB 内存与 32 GiB 可写磁盘。<strong>正式评测调用只有 30 分钟墙钟时间。</strong></li>
+<li>提交目录解包后，所有常规文件逻辑大小之和上限为 2 GiB。只允许目录和常规文件；符号链接、硬链接、设备文件和额外打包层一律拒绝。</li>
+</ul>
+<hr />
+<h2>7. 评分方式与防作弊</h2>
+<p>评分采用<strong>模式 (c)</strong>：把提交的程序在隔离环境中对隐藏输入离线运行。这一点很关键——原始测量数据是<strong>公开的</strong>，能联网的求解方可以直接查到答案。堵住这条路的是<strong>离线执行</strong>，而不是保密。</p>
+<p>隔离边界确保以下内容永不越界：原始数据表、随附的模型预测与设计注释、以及测试标签。</p>
+<hr />
+<h2>8. 既往工作（如实说明）</h2>
+<p><strong>我们不宣称「在该图谱上做带脱靶惩罚的筛选」这件事具有新颖性。</strong> <a href="https://arxiv.org/abs/2611.03806">BEND 2.0</a>（2026 年 11 月 2 日公布）已在同一数据上做过评测，我们引用它作为「差距确实存在」的证据：即便是原生输出的前沿模型和最强的表征，在那里的平均效用仍为负。</p>
+<p>本任务特有的是以下四点：冻结的误差变量残差终点指标（系统检索未发现已发表成绩）；以序列家族同时作为评分单元和提交单元；离线程序评分；以及用两次重复相互确认、判断不一致时只给一半分数。</p>
+<hr />
+<h2>9. 当前状态与未决事项</h2>
+<ul>
+<li>预测这一半已完成测量，站得住脚。</li>
+<li><strong>候选名单这一半尚未标定</strong>：脱靶门限的修正虽有实测的支持计数，但尚未证明它能给求解方带来优势，联合通过阈值也尚未最终确定。</li>
+<li>第 4 节的阈值修订提议<strong>尚未采纳</strong>，需要更多完整的智能体实验。</li>
+<li>作者署名、联系方式与共享授权仍待填写。</li>
+<li>英文版第 12 节逐条列出了还剩哪些工作。</li>
+</ul>
+<p><strong>请把本文件当作一份待评审的规范，而不是一个已完成的基准。</strong></p>
+<hr />
+<h2>10. 数据来源与许可</h2>
+<p>底层测量数据并非我们产生，来自 Castillo-Hair 等人 (2025)，<em>Programming human cell type-specific gene expression via an atlas of AI-designed enhancers</em>——<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/">预印本</a>、<a href="https://zenodo.org/records/17410822">Zenodo 记录 17410822</a>，CC BY 4.0。</p>
+<p>本文件不转载该数据表；英文版说明了如何从它推导出全部内容（源文件 MD5 <code>c22db79b6bc63c612050092d2e827599</code>）。任务文档与图件采用 CC BY 4.0，与原始数据的许可一致。引用测量数据本身时，请引用 Castillo-Hair 图谱。</p>
+</body></html>

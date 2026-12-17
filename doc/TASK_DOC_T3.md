@@ -18,12 +18,38 @@ Reviewers can start with the evidence and decision in §§1–3a. Engineers will
 
 **In one sentence.** From two-repeat lab measurements of short DNA switches across 12 human cell types, build a fixed program that accurately predicts each unseen string’s cell-type-specific effect and chooses a shortlist confirmed in both repeats to turn on only in its target cell type.
 
+**How the task works, step by step.** Six steps, no biology needed to follow them.
+
+1. **You get the data.** About 4,500 *sequence families*. A family is a group of near-identical 145-letter DNA strings, counted as one unit. For every family you get its measured activity in all 12 cell lines, measured twice in two independent lab repeats.
+2. **You write one program, then freeze it.** It runs offline: no network, no downloads, no access to anything but the files you submit with it.
+3. **The grader runs it once**, on a hidden set of families your program has never seen.
+4. **Your program writes two files.**
+   - `predictions.tsv` — for every family and every cell line, the predicted *selectivity residual*: how much that family favours that line beyond what the other 11 lines already explain.
+   - `portfolio.tsv` — exactly 25 families committed to each of 5 target lines. 125 commitments, no family used twice.
+5. **Two scores come back, and both must pass.**
+   - **R** — how accurate the residual predictions are (R² per line, then the median across lines).
+   - **P** — how many commitments actually work. A commitment works only if the target line is at or above the activity cutoff **and** all 11 other lines are strictly below it. Both lab repeats agreeing earns full credit, one earns half, neither earns nothing.
+6. **Passing means clearing both thresholds in the same submission.** Being excellent at prediction and careless at selection scores zero, and so does the reverse.
+
+**任务流程（分步说明）** — 六个步骤，不需要生物学背景即可读懂。
+
+1. **拿到数据。** 约 4,500 个*序列家族*。一个家族是一组几乎相同的 145 个字母的 DNA 序列，整组算作一个单元。每个家族都配有它在 12 种细胞系中的实测活性，并且做了两次独立的重复实验。
+2. **写一个程序，然后冻结它。** 程序必须离线运行：没有网络、不能下载，除了随它一起提交的文件以外什么都访问不到。
+3. **评分程序只跑一次**，输入是你的程序从未见过的一批隐藏家族。
+4. **程序输出两个文件。**
+   - `predictions.tsv` — 对每个家族、每个细胞系，给出预测的*选择性残差*：在其余 11 个细胞系已能解释的部分之外，该家族额外偏好这个细胞系多少。
+   - `portfolio.tsv` — 为 5 个目标细胞系各提交恰好 25 个家族，共 125 个承诺，同一家族不得重复使用。
+5. **返回两个分数，且两个都必须达标。**
+   - **R** — 残差预测的准确度（每个细胞系算 R²，再取跨细胞系的中位数）。
+   - **P** — 提交的承诺有多少真的成立。一个承诺成立的条件是：目标细胞系达到或超过活性阈值，**并且**其余 11 个细胞系全部严格低于阈值。两次重复实验都支持得满分，只有一次得一半，都不支持得零。
+6. **通过的条件是：同一份提交里 R 和 P 同时越过各自的阈值。** 预测很准但选择随意，得零分；反过来也一样。
+
 **Plain-language biology primer.** Every human cell stores the same instruction manual in **DNA**, a string of four chemical letters (A, C, G and T) containing **genes**—recipes for building the **proteins** that make cells work. Sitting outside the genes themselves are short DNA stretches called **enhancers**, which act like dimmer switches controlling how strongly a nearby gene turns on; they work because helper proteins inside a cell bind short letter patterns in that DNA stretch. A **synthetic enhancer** is an artificially designed 145-letter DNA string built to act as one of these dimmer switches rather than copied from nature. Although liver, brain, blood and skin cells share the same DNA, each **cell type** makes a different mix of helper proteins, so the same enhancer can turn a gene on in one cell type and stay quiet in another. Scientists model tissues in the lab using **cell lines**—lineages of human cells taken from different organs and grown indefinitely in dishes. An enhancer is **cell-type-specific** (or "off-target-safe" in this assay's narrow sense) when it turns on in one intended (**target**) cell line while staying below an activity cutoff in all 11 other (**off-target**) lines; **counter-screening** tests candidates against those 11 other lines to reject switches that fire broadly. In a **reporter assay**, each candidate DNA string is wired next to a standardized dummy **reporter gene** inside cells so **reporter activity** measures how strongly that string turns the dummy gene on. Here, a **sequence family** is a cluster of near-duplicate 145-letter candidate strings linked at ≥70% character match (including opposite-strand matches) and treated as one unit to prevent train–test leakage, and **replicates** are two independent physical runs of the wet-lab experiment in each cell line.
 
 - **Statement.** Can a fixed program predict the part of reporter activity specific to each of 12 human cell lines in unseen sequence families and select a limited portfolio whose intended activation survives counter-screening in all 11 other lines? Evaluate its commitments against existing replicate measurements.
 - **Where it comes from in practice.** A reporter-assay team must decide which families merit follow-up when a screen produces more candidates than available slots. A pooled reporter screen tests thousands of short sequences cheaply in lab dishes, whereas follow-up means slow, expensive one-by-one validation in individual assays, primary cells or animal models with strictly limited capacity; this benchmark simulates using a sequence model to triage unseen candidates into those scarce slots before measuring them, evaluated retrospectively against held-out screen measurements. The [Castillo-Hair study, Fig. 2D](https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/)—the source study that generated an "atlas" of thousands of AI-designed synthetic enhancers measured across human cell lines—evaluated specificity against the strongest competing line. A large relative advantage can coexist with substantial activity elsewhere (that is, in unintended cell lines): in targeted genetic studies or future genetic medicines, switching on a gene in the wrong cell type (**off-target activation**) can harm healthy tissues or invalidate an expensive follow-up, and an enhancer can still fire strongly in a competing cell line even when the target line is stronger.
 - **Why it matters.** A false claim of selectivity consumes a slot and advances a family that also activates a reporter elsewhere. Missing a selective family displaces a useful follow-up. In the measured test panel, 776 families cross the activity cutoff in at least 4 lines using mean log activity [E]. Here, the **panel** is the fixed set of 12 tested cell lines, and activity is measured in log₂ units relative to inactive negative controls, where +1 equals a twofold (2×) increase over baseline—the benchmark's active cutoff—so 776 families active across at least 4 lines shows how common non-selective activation is. This task measures retrospective screening decisions. It cannot establish clinical safety, tissue specificity in vivo or the behavior of an individual member of a multi-sequence family. Dish-grown human cell lines (mostly cancer-derived) behave differently from intact organs inside a living body (*in vivo*) and omit hundreds of human cell types; furthermore, enhancer activity is biologically discontinuous—changing even one or two letters inside a protein-binding site can flip a switch from active to inactive—so a family's mean score can hide a divergent member.
-- **Where the difficulty lies.** A solver must distinguish shared activity from line-specific deviations, then decide whether absolute activity supports a commitment. Many enhancers bind general helper proteins shared across nearly all human cells, driving strong correlated "turn-on-everywhere" activity across all 12 lines; subtracting the activity predicted from the other 11 lines isolates each cell line's unique deviation instead of rewarding generic loudness. Residual R² measures how much squared error the predictor removes relative to a constant evaluation mean. The best lazy predictor reaches median residual R² = −0.0002 [E]. Against the privileged prediction reference `mix`, the raw replicate oracle leads by **0.1658** for the median of paired line differences and **0.1064** for pooled ΔR² [I]. Taking the difference of the two medians gives a larger gap (§6). On the three weakest lines (GM12878, 786_O and SKNSH), `mix` beats the noisy raw copy in point estimates. Those three cell lines—immune B-cell (`GM12878`), kidney cancer (`786_O`) and neuroblastoma (`SKNSH`)—have the noisiest wet-lab replicate measurements, so a fitted model can beat copying raw replicate 1 by smoothing out single-run noise. The headroom rule compares metric scores. Current agent difficulty remains unmeasured.
+- **Where the difficulty lies.** A solver must distinguish shared activity from line-specific deviations, then decide whether absolute activity supports a commitment. Many enhancers bind general helper proteins shared across nearly all human cells, driving strong correlated "turn-on-everywhere" activity across all 12 lines; subtracting the activity predicted from the other 11 lines isolates each cell line's unique deviation instead of rewarding generic loudness. Residual R² measures how much squared error the predictor removes relative to a constant evaluation mean. The best lazy predictor reaches median residual R² = −0.0002 [E]. Against the privileged prediction reference `mix`, the raw replicate oracle leads by **0.1658** for the median of paired line differences and **0.1064** for pooled ΔR² [I]. Taking the difference of the two medians gives a larger gap (§6). On the three weakest lines (GM12878, 786_O and SKNSH), `mix` beats the noisy raw copy in point estimates. Those three cell lines—immune B-cell (`GM12878`), kidney cancer (`786_O`) and neuroblastoma (`SKNSH`)—have the noisiest wet-lab replicate measurements, so a fitted model can beat copying raw replicate 1 by smoothing out single-run noise. The headroom rule compares metric scores. **Agent difficulty has now been measured** (§3a, agent test): of three agents given only this statement and the public inputs, two cleared both current thresholds, the better of them at its second attempt. The best observed scores were median residual R² **0.4526** and portfolio yield **0.620**, against an admissible baseline of **0.2312** and an oracle ceiling of **0.7852**, so agents claimed about **40 %** of the available span. The problem is far from solved, but the thresholds in force during that test were set from the privileged reference and are too low; a revision is proposed in §6.
 - **What a good result is.** A reproducible improvement on both residual prediction and replicate-supported portfolio yield, with false claims charged against the same finite capacity as missed hits.
 - **Current practice and distance to need.** The study measures the minimum gap (MinGap, written *mingap* in the paper) between the target and its competitors. Subtract the largest non-target activity from target activity (see Fig. 2D and [Supplementary Fig. 6A](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=21)). The authors adapted a DNase I hypersensitive site (DHS) model to predict massively parallel reporter assay (MPRA) measurements. A DHS is a stretch of chromosomal DNA that is physically unpacked and open—making it easy for the DNase I cutting enzyme to cleave—which marks active regulatory regions, and an MPRA tests thousands of candidate DNA sequences simultaneously inside living cells by measuring reporter RNA produced from each sequence. They call the fitted predictor DHS64-MPRA ([Supplementary Fig. 13A–B](https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=31)), fine-tuned from a pretrained model predicting DNA openness across 64 human cell and tissue types. Training overlap prevents a clean rescore on the frozen split (§3a). The strongest observed prediction by median R², `mix`, reaches **0.4444** against the raw oracle’s **0.7852** [I]. It uses inputs withheld from solvers. The [Malinois study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11525185/)—a published deep-learning enhancer predictor—uses another library [B], meaning a different physical pool of synthesized DNA molecules measured in another lab's MPRA. Transfer here failed at 0.0064 median R² [I].
 - **Best existing result and source (open problems).** The literature search found no published score on the frozen errors-in-variables (EIV) residual and split [I]. [BEND 2.0](https://arxiv.org/abs/2611.03806) (listed 2 November 2026) already evaluates off-target-penalised selection on [Zenodo 17410822](https://zenodo.org/records/17410822).
@@ -583,6 +609,43 @@ U[m] = max(
 
 Report each term for each applicable index, including losing methods. The last two terms are the measurement uncertainties for separation. U is a conservative decision convention. The earlier acquisition experiment in §10 and the privileged refits estimate different quantities.
 
+#### 3c. Measured calibration and the proposed revision (2026-12-17)
+
+The `mix` reference used below is **privileged**: it reads design annotations, Malinois
+outputs, JASPAR counts, Human Protein Atlas summaries and all 64 `dhs_pred_*` tracks,
+every one of which §4 withholds from solvers. It is a ceiling on *published practice*,
+not a baseline a solver can be asked to beat. The baseline a legal solver actually starts
+from was measured separately, and the thresholds that follow from each differ sharply.
+
+| Quantity | Residual R | Portfolio P |
+|---|---:|---:|
+| Admissible baseline, solver-legal inputs only | **0.23118743170434777** | **0.3946666666666667** |
+| Privileged `mix` reference, out of competition | 0.44444200623793656 | — |
+| Threshold in force during the agent test | **0.31428297628867957** | **0.5146666666666667** (129 of 250 votes) |
+| Best agent observed, 26 graded submissions | **0.4526** | **0.620** |
+| Cross-replicate oracle ceiling | 0.7851577289332263 | 0.7527014611846631 |
+
+**What the agent test showed.** Three agents received only §4 and the public input tables,
+offline, CPU only. Two completed; both cleared both thresholds, the better of them at its
+second attempt of six and the other at its fifth of nineteen. Portfolio yield, not residual
+accuracy, decided every pass boundary — the weakest arm already cleared R on its first
+attempt. The third arm crashed on a platform output filter after one valid submission and
+is not a fair measurement of that model.
+
+**Consequence.** A threshold set at 15 % of the span above a *privileged* reference lands
+below what unaided agents reach, which is the wrong bar for an open problem. Setting it
+instead at 15 % of the span remaining above the measured agent frontier gives:
+
+| | In force | Proposed |
+|---|---:|---:|
+| R threshold | 0.31428297628867957 | **0.5025** |
+| P threshold | 0.5146666666666667 | **0.6399** |
+
+**This revision is proposed, not adopted.** It rests on two complete arms and one crash.
+Before it is fixed in the specification, at least two further complete arms must be run,
+and the strongest arm must run to its full budget rather than stopping at six attempts.
+Record: `docs/agent_test/20261217_multimodel.md`.
+
 #### 4. Derive the calibration ceilings
 
 **Prediction [H, L].** Sort the 12 oracle R² values in the private audit below. Freeze their median. The exact decimal arithmetic is `C[R] = (0.7796061014388044 + 0.7907093564276483)/2 = 0.78515772893322635`. In the pinned binary64 runtime the median serializes as `0.7851577289332263`. The six-decimal figure `0.785158` is for reading only. Replacing the rounded input lowers the headroom branch of T[R] by `0.15 × (0.785158 − 0.78515772893322635) = 4.06600160475e−8` in decimal arithmetic. T[R] changes by that amount if headroom governs before and after. The uncertainty branch is unchanged. At a branch switch the decrease can be smaller.
@@ -617,7 +680,7 @@ Require **B[m] < T[m] ≤ C[m]** and **T[m] − B[m] > U[m]** separately for bot
 
 <a id="f4"></a>
 
-![Four residual scores and the paired headroom interval on one scale](svg/f4_numbers.svg)
+![Reference points for residual accuracy on one axis: lazy null, admissible baseline, threshold in force, privileged out-of-competition reference, best agent observed, proposed threshold and the replicate ceiling](svg/f4_numbers.svg)
 
 **F4.** The bracket gives the paired gap’s 95% interval, while the target uses a difference of medians.
 
