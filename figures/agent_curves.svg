@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 836" width="980" height="836" role="img" aria-labelledby="c-title c-desc">
+<title id="c-title">Agent score against attempt number on the hidden candidate batch</title>
+<desc id="c-desc">Two panels sharing an attempt-number axis. The upper panel plots residual accuracy R squared, the lower plots portfolio yield P. A dashed black line marks each pass threshold and a dotted grey line the admissible baseline. An attempt passes only when both quantities clear their threshold in the same submission. Series are distinguished by line style and marker shape as well as colour: Sol 6.2 is a solid line with circles, Neon a dashed line with squares, Opus 5.5 a dotted line with a triangle.</desc>
+<rect width="980" height="836" fill="#ffffff"/>
+<text x="72" y="40" font-size="17" font-weight="700" fill="#191919">Both halves must pass together: score against attempt number</text>
+<text x="72" y="62" font-size="12" fill="#666666">Graded by the private verifier on withheld candidate families. Higher is better in both panels.</text>
+<text x="72" y="84" font-size="12" fill="#666666">Sol 6.2 first passes at attempt 5 of 19; Neon at attempt 2 of 6. Both clear the current thresholds comfortably.</text>
+<text x="72" y="120" font-size="13" font-weight="600" fill="#191919">Residual accuracy R² on the hidden candidate batch</text>
+<line x1="72" y1="306.4" x2="892" y2="306.4" stroke="#e8e8e8" stroke-width="1"/>
+<text x="64" y="310.4" font-size="10.5" fill="#666666" text-anchor="end">0.300</text>
+<line x1="72" y1="212.3" x2="892" y2="212.3" stroke="#e8e8e8" stroke-width="1"/>
+<text x="64" y="216.3" font-size="10.5" fill="#666666" text-anchor="end">0.400</text>
+<line x1="72" y1="371.2" x2="892" y2="371.2" stroke="#666666" stroke-width="1.5" stroke-dasharray="1 4"/>
+<text x="138" y="363.2" font-size="10.5" fill="#666666" text-anchor="start">admissible baseline 0.2312</text>
+<line x1="72" y1="293.0" x2="892" y2="293.0" stroke="#191919" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="138" y="285.0" font-size="10.5" font-weight="600" fill="#191919" text-anchor="start">pass threshold 0.3143</text>
+<line x1="72" y1="392" x2="892" y2="392" stroke="#191919" stroke-width="1.5"/>
+<text x="72.0" y="409" font-size="10.5" fill="#666666" text-anchor="middle">1</text>
+<text x="163.1" y="409" font-size="10.5" fill="#666666" text-anchor="middle">3</text>
+<text x="299.8" y="409" font-size="10.5" fill="#666666" text-anchor="middle">6</text>
+<text x="436.4" y="409" font-size="10.5" fill="#666666" text-anchor="middle">9</text>
+<text x="573.1" y="409" font-size="10.5" fill="#666666" text-anchor="middle">12</text>
+<text x="709.8" y="409" font-size="10.5" fill="#666666" text-anchor="middle">15</text>
+<text x="846.4" y="409" font-size="10.5" fill="#666666" text-anchor="middle">18</text>
+<text x="892.0" y="409" font-size="10.5" fill="#666666" text-anchor="middle">19</text>
+<text x="482" y="430" font-size="11" fill="#666666" text-anchor="middle">attempt number</text>
+<path d="M72.0,251.2 L117.6,216.1 L163.1,206.8 L208.7,199.3 L254.2,191.9 L299.8,188.8 L345.3,186.9 L390.9,179.6 L436.4,179.3 L482.0,174.8 L527.6,172.1 L573.1,172.1 L618.7,170.7 L664.2,170.7 L709.8,172.1 L755.3,171.3 L800.9,171.3 L846.4,171.3 L892.0,171.3" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="72.0" cy="251.2" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="117.6" cy="216.1" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="163.1" cy="206.8" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="208.7" cy="199.3" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="254.2" cy="191.9" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="299.8" cy="188.8" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="345.3" cy="186.9" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="390.9" cy="179.6" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="436.4" cy="179.3" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="482.0" cy="174.8" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="527.6" cy="172.1" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="573.1" cy="172.1" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="618.7" cy="170.7" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="664.2" cy="170.7" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="709.8" cy="172.1" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="755.3" cy="171.3" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="800.9" cy="171.3" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="846.4" cy="171.3" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="892.0" cy="171.3" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="882.0" y="159.3" font-size="11.5" font-weight="600" fill="#257de0" text-anchor="end">Sol 6.2</text>
+<path d="M72.0,284.6 L117.6,239.3 L163.1,180.1 L208.7,177.6 L254.2,163.7 L299.8,162.8" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 3"/>
+<rect x="68.0" y="280.6" width="8" height="8" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<rect x="113.6" y="235.3" width="8" height="8" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<rect x="159.1" y="176.1" width="8" height="8" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<rect x="204.7" y="173.6" width="8" height="8" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<rect x="250.2" y="159.7" width="8" height="8" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<rect x="295.8" y="158.8" width="8" height="8" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<text x="309.8" y="150.8" font-size="11.5" font-weight="600" fill="#f47230" text-anchor="start">Neon</text>
+<polygon points="72.0,304.9 76.5,313.4 67.5,313.4" fill="#ffffff" stroke="#6a4ce2" stroke-width="2"/>
+<text x="83.0" y="325.9" font-size="11.5" font-weight="600" fill="#6a4ce2" text-anchor="start">Opus 5.5 (agy)</text>
+<text x="72" y="490" font-size="13" font-weight="600" fill="#191919">Portfolio yield P on the hidden candidate batch</text>
+<line x1="72" y1="721.2" x2="892" y2="721.2" stroke="#e8e8e8" stroke-width="1"/>
+<text x="64" y="725.2" font-size="10.5" fill="#666666" text-anchor="end">0.450</text>
+<line x1="72" y1="665.8" x2="892" y2="665.8" stroke="#e8e8e8" stroke-width="1"/>
+<text x="64" y="669.8" font-size="10.5" fill="#666666" text-anchor="end">0.500</text>
+<line x1="72" y1="610.4" x2="892" y2="610.4" stroke="#e8e8e8" stroke-width="1"/>
+<text x="64" y="614.4" font-size="10.5" fill="#666666" text-anchor="end">0.550</text>
+<line x1="72" y1="555.0" x2="892" y2="555.0" stroke="#e8e8e8" stroke-width="1"/>
+<text x="64" y="559.0" font-size="10.5" fill="#666666" text-anchor="end">0.600</text>
+<line x1="72" y1="649.6" x2="892" y2="649.6" stroke="#191919" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="138" y="665.6" font-size="10.5" font-weight="600" fill="#191919" text-anchor="start">pass threshold 0.5147</text>
+<line x1="72" y1="762" x2="892" y2="762" stroke="#191919" stroke-width="1.5"/>
+<text x="72.0" y="779" font-size="10.5" fill="#666666" text-anchor="middle">1</text>
+<text x="163.1" y="779" font-size="10.5" fill="#666666" text-anchor="middle">3</text>
+<text x="299.8" y="779" font-size="10.5" fill="#666666" text-anchor="middle">6</text>
+<text x="436.4" y="779" font-size="10.5" fill="#666666" text-anchor="middle">9</text>
+<text x="573.1" y="779" font-size="10.5" fill="#666666" text-anchor="middle">12</text>
+<text x="709.8" y="779" font-size="10.5" fill="#666666" text-anchor="middle">15</text>
+<text x="846.4" y="779" font-size="10.5" fill="#666666" text-anchor="middle">18</text>
+<text x="892.0" y="779" font-size="10.5" fill="#666666" text-anchor="middle">19</text>
+<text x="482" y="800" font-size="11" fill="#666666" text-anchor="middle">attempt number</text>
+<path d="M72.0,688.0 L117.6,674.7 L163.1,670.2 L208.7,656.9 L254.2,634.8 L299.8,634.8 L345.3,634.8 L390.9,625.9 L436.4,634.8 L482.0,634.8 L527.6,634.8 L573.1,648.1 L618.7,643.6 L664.2,643.6 L709.8,625.9 L755.3,617.1 L800.9,648.1 L846.4,648.1 L892.0,648.1" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="72.0" cy="688.0" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="117.6" cy="674.7" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="163.1" cy="670.2" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="208.7" cy="656.9" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="254.2" cy="634.8" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="299.8" cy="634.8" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="345.3" cy="634.8" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="390.9" cy="625.9" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="436.4" cy="634.8" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="482.0" cy="634.8" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="527.6" cy="634.8" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="573.1" cy="648.1" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="618.7" cy="643.6" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="664.2" cy="643.6" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="709.8" cy="625.9" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="755.3" cy="617.1" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="800.9" cy="648.1" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="846.4" cy="648.1" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<circle cx="892.0" cy="648.1" r="4.5" fill="#ffffff" stroke="#257de0" stroke-width="2"/>
+<text x="882.0" y="636.1" font-size="11.5" font-weight="600" fill="#257de0" text-anchor="end">Sol 6.2</text>
+<path d="M72.0,741.2 L117.6,625.9 L163.1,563.9 L208.7,532.8 L254.2,559.4 L299.8,541.7" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 3"/>
+<rect x="68.0" y="737.2" width="8" height="8" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<rect x="113.6" y="621.9" width="8" height="8" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<rect x="159.1" y="559.9" width="8" height="8" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<rect x="204.7" y="528.8" width="8" height="8" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<rect x="250.2" y="555.4" width="8" height="8" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<rect x="295.8" y="537.7" width="8" height="8" fill="#ffffff" stroke="#f47230" stroke-width="2"/>
+<text x="309.8" y="529.7" font-size="11.5" font-weight="600" fill="#f47230" text-anchor="start">Neon</text>
+<polygon points="72.0,718.4 76.5,726.9 67.5,726.9" fill="#ffffff" stroke="#6a4ce2" stroke-width="2"/>
+<text x="83.0" y="739.4" font-size="11.5" font-weight="600" fill="#6a4ce2" text-anchor="start">Opus 5.5 (agy)</text>
+</svg>

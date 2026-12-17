@@ -54,16 +54,24 @@
 <table>
 <tr><th>Quantity</th><th>Value</th></tr>
 <tr><td>Best lazy null (predict zero)</td><td class="n">−0.0002</td></tr>
-<tr><td>Off-the-shelf pass (default ridge + gradient boosting)</td><td class="n">0.4444</td></tr>
-<tr><td>Proposed target</td><td class="n">0.49555</td></tr>
+<tr><td>Admissible baseline (solver-legal inputs only)</td><td class="n">0.2312</td></tr>
+<tr><td>Privileged reference, out of competition (uses withheld annotations)</td><td class="n">0.4444</td></tr>
+<tr><td>Current pass threshold</td><td class="n">0.31428</td></tr>
+<tr><td><strong>Measured agent frontier</strong> (best of 26 graded submissions, Dec 2026)</td><td class="n"><strong>0.4526</strong></td></tr>
 <tr><td>Cross-replicate oracle (ceiling)</td><td class="n">0.7852</td></tr>
-<tr><td><strong>Headroom above competent practice</strong></td><td class="n"><strong>0.1658</strong> [0.1496, 0.1920]</td></tr>
+<tr><td><strong>Headroom still unclaimed above the agent frontier</strong></td><td class="n"><strong>60%</strong> of the baseline-to-ceiling span</td></tr>
 <tr><td>Residual replicate reliability</td><td class="n">0.897 (0.580–0.965)</td></tr>
 <tr><td>Pipeline reliability, 3 seeds</td><td class="n">SD 0.000000</td></tr>
 <tr><td>Independent units</td><td class="n">6,404 families</td></tr>
 </table>
 <figure><img src="figures/f4_numbers.png" alt="The four reference points on a single axis: null at minus 0.0002, off-the-shelf at 0.4444, proposed target at 0.49555, oracle ceiling at 0.7852, with the paired headroom of 0.1658 and its interval marked.">
 <figcaption>F4 — the four reference points on one axis. <code>mix</code> is a privileged comparator using inputs withheld from solvers.</figcaption></figure>
+
+<h2>Does the task work? We ran agents on it</h2>
+<p>Three agents received only the task statement and the public input tables &mdash; no organizer files, no answer key, no network. Every submission each one produced was graded afterwards by the private verifier on withheld candidate families.</p>
+<p><img src="figures/agent_curves.svg" alt="Score against attempt number for each agent, in two panels: residual accuracy and portfolio yield, each with its pass threshold" style="max-width:100%;height:auto"></p>
+<p><strong>Both complete arms pass the current thresholds</strong> &mdash; one at its fifth attempt of nineteen, the other at its second of six. Portfolio yield, not residual accuracy, decided every pass boundary. The best agent reached 40% of the span between the admissible baseline and the replicate ceiling, which leaves most of the problem unsolved but means the <em>current</em> target is set too low for a signature open problem. A revised target measured from the agent frontier rather than from a privileged proxy is proposed in the <a href="doc/agent_test.md">agent-test record</a>.</p>
+<p>The test also confirmed the statement is self-sufficient: one agent independently reconstructed the exact residual projection from the supplied tables to within 2&times;10<sup>&minus;14</sup>, and identified the same three cell lines that dominate off-target failures.</p>
 
 <h2>How this task was selected</h2>
 <p>Six framings and four substrates were screened. <strong>Eight died on measurement.</strong> Each was killed by one of four cheap checks: replicate reliability of the <em>contrast</em> with no shared denominator, independent units at the level of the claim, a bootstrap interval on the gap over competent practice rather than a lazy null, and a hand search for existing benchmarks.</p>
