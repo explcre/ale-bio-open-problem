@@ -33,83 +33,108 @@
   .dead{color:var(--crit);font-weight:700}
   .live{color:var(--good);font-weight:700}
   footer{border-top:1px solid var(--rule);margin:64px 0 0;padding:24px 0 64px;font-size:14px;color:var(--ink2)}
+  [lang="zh"]{display:none}
+  body.zh [lang="zh"]{display:revert}
+  body.zh [lang="en"]{display:none}
+  body.zh{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+  body.zh p,body.zh li{max-width:40em}
+  .langbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--rule);backdrop-filter:blur(4px)}
+  .langbar .wrap{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding-top:8px;padding-bottom:8px}
+  .langbtn{font:600 13px/1 inherit;padding:7px 13px;border:1px solid #9fc3e8;background:#fff;color:#105b91;border-radius:6px;cursor:pointer}
+  .langbtn[aria-pressed="true"]{background:var(--s1);color:#fff;border-color:var(--s1)}
 </style>
 </head>
 <body>
+<div class="langbar"><div class="wrap">
+  <span lang="en" style="font-size:13px;color:#666;margin-right:auto">Language</span>
+  <span lang="zh" style="font-size:13px;color:#666;margin-right:auto">语言</span>
+  <button class="langbtn" id="btn-en" aria-pressed="true" onclick="setLang('en')">English</button>
+  <button class="langbtn" id="btn-zh" aria-pressed="false" onclick="setLang('zh')">中文</button>
+</div></div>
 <header><div class="wrap">
-<p class="kicker">Open problem · biology track · proposed, under review</p>
-<h1>Off-target-safe synthetic enhancer selection across 12 human cell lines</h1>
-<p class="lede">An AI agent is given a library of designed DNA sequences measured in twelve human cell lines. It must predict which sequences are active in <em>one</em> line and silent in the rest, then commit a limited portfolio of candidates — and it is charged for every false claim of selectivity.</p>
+<p class="kicker" lang="en">Open problem · biology track · proposed, under review</p><p class="kicker" lang="zh">开放问题 · 生物学赛道 · 提案中，待评审</p>
+<h1 lang="en">Off-target-safe synthetic enhancer selection across 12 human cell lines</h1><h1 lang="zh">跨 12 种人类细胞系的脱靶安全型合成增强子筛选</h1>
+<p class="lede" lang="en">An AI agent is given a library of designed DNA sequences measured in twelve human cell lines. It must predict which sequences are active in <em>one</em> line and silent in the rest, then commit a limited portfolio of candidates — and it is charged for every false claim of selectivity.</p><p class="lede" lang="zh">智能体拿到一个人工设计的 DNA 序列文库，这些序列已在 12 种人类细胞系中完成测量。它需要预测哪些序列只在<em>某一种</em>细胞系中有活性、在其余细胞系中保持沉默，然后提交一份数量受限的候选名单——每一次错误的选择性判断都要付出代价。</p>
 <div class="btns">
-  <a class="btn" href="doc/">Read the task document</a>
-  <a class="btn alt" href="https://huggingface.co/datasets/explcre/ale-bio-open-problem-t3-evidence">Evidence pack &amp; scoring code</a>
-  <a class="btn alt" href="https://zenodo.org/records/17410822">Source data (CC BY 4.0)</a>
+  <a class="btn" href="doc/"><span lang="en">Read the task document</span><span lang="zh">阅读任务文档（英文）</span></a>
+  <a class="btn alt" href="https://huggingface.co/datasets/explcre/ale-bio-open-problem-t3-evidence"><span lang="en">Evidence pack &amp; scoring code</span><span lang="zh">证据包与评分代码</span></a>
+  <a class="btn alt" href="https://zenodo.org/records/17410822"><span lang="en">Source data (CC BY 4.0)</span><span lang="zh">原始数据（CC BY 4.0）</span></a>
 </div>
 </div></header>
 
 <div class="wrap">
 
-<h2>The four numbers</h2>
-<p>Measured on held-out sequence families, with the subtracted projection fitted on a disjoint design split. The headroom is the median of <em>paired per-line differences</em>, which is not the difference of the two medians.</p>
+<h2><span lang="en">The four numbers</span><span lang="zh">四个关键数字</span></h2>
+<p lang="en">Measured on held-out sequence families, with the subtracted projection fitted on a disjoint design split. The headroom is the median of <em>paired per-line differences</em>, which is not the difference of the two medians.</p><p lang="zh">以上在留出的序列家族上测得，所减去的投影在互不重叠的设计划分上拟合。提升空间取的是<em>按细胞系配对求差后的中位数</em>，而不是两个中位数之差。</p>
 <table>
-<tr><th>Quantity</th><th>Value</th></tr>
-<tr><td>Best lazy null (predict zero)</td><td class="n">−0.0002</td></tr>
-<tr><td>Admissible baseline (solver-legal inputs only)</td><td class="n">0.2312</td></tr>
-<tr><td>Privileged reference, out of competition (uses withheld annotations)</td><td class="n">0.4444</td></tr>
-<tr><td>Current pass threshold</td><td class="n">0.31428</td></tr>
-<tr><td><strong>Measured agent frontier</strong> (best of 26 graded submissions, Dec 2026)</td><td class="n"><strong>0.4526</strong></td></tr>
-<tr><td>Cross-replicate oracle (ceiling)</td><td class="n">0.7852</td></tr>
-<tr><td><strong>Headroom still unclaimed above the agent frontier</strong></td><td class="n"><strong>60%</strong> of the baseline-to-ceiling span</td></tr>
-<tr><td>Residual replicate reliability</td><td class="n">0.897 (0.580–0.965)</td></tr>
-<tr><td>Pipeline reliability, 3 seeds</td><td class="n">SD 0.000000</td></tr>
-<tr><td>Independent units</td><td class="n">6,404 families</td></tr>
+<tr><th><span lang="en">Quantity</span><span lang="zh">指标</span></th><th><span lang="en">Value</span><span lang="zh">数值</span></th></tr>
+<tr><td><span lang="en">Best lazy null (predict zero)</span><span lang="zh">最优惰性零模型（全部预测为零）</span></td><td class="n">−0.0002</td></tr>
+<tr><td><span lang="en">Admissible baseline (solver-legal inputs only)</span><span lang="zh">合规基线（仅用求解方可用的输入）</span></td><td class="n">0.2312</td></tr>
+<tr><td><span lang="en">Privileged reference, out of competition (uses withheld annotations)</span><span lang="zh">特权参照，不参与排名（使用了被扣留的注释）</span></td><td class="n">0.4444</td></tr>
+<tr><td><span lang="en">Current pass threshold</span><span lang="zh">当前通过阈值</span></td><td class="n">0.31428</td></tr>
+<tr><td><span lang="en"><strong>Measured agent frontier</strong> (best of 26 graded submissions, Dec 2026)</span><span lang="zh"><strong>实测智能体前沿</strong>（26 份已评分提交中的最好成绩，2026 年 12 月）</span></td><td class="n"><strong>0.4526</strong></td></tr>
+<tr><td><span lang="en">Cross-replicate oracle (ceiling)</span><span lang="zh">跨重复实验的理论上限</span></td><td class="n">0.7852</td></tr>
+<tr><td><span lang="en"><strong>Headroom still unclaimed above the agent frontier</strong></span><span lang="zh"><strong>智能体前沿之上尚未被占据的提升空间</strong></span></td><td class="n"><strong>60%</strong><span lang="en"> of the baseline-to-ceiling span</span><span lang="zh">（基线到上限区间的占比）</span></td></tr>
+<tr><td><span lang="en">Residual replicate reliability</span><span lang="zh">残差的重复实验信度</span></td><td class="n">0.897 (0.580–0.965)</td></tr>
+<tr><td><span lang="en">Pipeline reliability, 3 seeds</span><span lang="zh">流程稳定性（3 个随机种子）</span></td><td class="n">SD 0.000000</td></tr>
+<tr><td><span lang="en">Independent units</span><span lang="zh">独立单元数</span></td><td class="n">6,404<span lang="en"> families</span><span lang="zh"> 个家族</span></td></tr>
 </table>
 <figure><img src="figures/f4_numbers.png" alt="The four reference points on a single axis: null at minus 0.0002, off-the-shelf at 0.4444, proposed target at 0.49555, oracle ceiling at 0.7852, with the paired headroom of 0.1658 and its interval marked.">
-<figcaption>F4 — the four reference points on one axis. <code>mix</code> is a privileged comparator using inputs withheld from solvers.</figcaption></figure>
+<figcaption><span lang="en">F4 — the four reference points on one axis. <code>mix</code> is a privileged comparator using inputs withheld from solvers. <strong>This figure predates the December 2026 recalibration</strong> and still shows the superseded target 0.49555; the table above is current.</span><span lang="zh">图 F4——同一数轴上的四个参照点。<code>mix</code> 是使用了对求解方扣留的输入的特权对照。<strong>本图绘制于 2026 年 12 月重新标定之前</strong>，其中的目标值 0.49555 已被取代；请以上方表格为准。</span></figcaption></figure>
 
-<h2>Does the task work? We ran agents on it</h2>
-<p>Three agents received only the task statement and the public input tables &mdash; no organizer files, no answer key, no network. Every submission each one produced was graded afterwards by the private verifier on withheld candidate families.</p>
+<h2><span lang="en">Does the task work? We ran agents on it</span><span lang="zh">这个任务成立吗？我们让智能体真跑了一遍</span></h2>
+<p lang="en">Three agents received only the task statement and the public input tables &mdash; no organizer files, no answer key, no network. Every submission each one produced was graded afterwards by the private verifier on withheld candidate families.</p><p lang="zh">三个智能体只拿到任务说明和公开的输入表格——没有出题方的内部文件，没有答案，也没有网络。它们产出的每一份提交，事后都由私有评分程序在扣留的候选家族上统一评分。</p>
 <p><img src="figures/agent_curves.svg" alt="Score against attempt number for each agent, in two panels: residual accuracy and portfolio yield, each with its pass threshold" style="max-width:100%;height:auto"></p>
-<p><strong>Both complete arms pass the current thresholds</strong> &mdash; one at its fifth attempt of nineteen, the other at its second of six. Portfolio yield, not residual accuracy, decided every pass boundary. The best agent reached 40% of the span between the admissible baseline and the replicate ceiling, which leaves most of the problem unsolved but means the <em>current</em> target is set too low for a signature open problem. A revised target measured from the agent frontier rather than from a privileged proxy is proposed in the <a href="doc/agent_test.md">agent-test record</a>.</p>
-<p>The test also confirmed the statement is self-sufficient: one agent independently reconstructed the exact residual projection from the supplied tables to within 2&times;10<sup>&minus;14</sup>, and identified the same three cell lines that dominate off-target failures.</p>
+<p lang="en"><strong>Both complete arms pass the current thresholds</strong> &mdash; one at its fifth attempt of nineteen, the other at its second of six. Portfolio yield, not residual accuracy, decided every pass boundary. The best agent reached 40% of the span between the admissible baseline and the replicate ceiling, which leaves most of the problem unsolved but means the <em>current</em> target is set too low for a signature open problem. A revised target measured from the agent frontier rather than from a privileged proxy is proposed in the <a href="doc/agent_test.md">agent-test record</a>.</p><p lang="zh"><strong>两个完整跑完的智能体都通过了当前阈值</strong>——一个在第 19 次尝试中的第 5 次通过，另一个在第 6 次尝试中的第 2 次通过。决定通过与否的始终是候选名单命中率，而不是残差预测精度。最好的智能体达到了合规基线与重复实验上限之间区间的 40%：这说明问题本身远未被解决，但也说明<em>当前</em>的目标值对一道签名级开放问题而言定得太低。以智能体实测前沿（而非特权对照）为准的修订目标，记录在<a href="doc/agent_test.md">智能体测试记录</a>中（英文）。</p>
+<p lang="en">The test also confirmed the statement is self-sufficient: one agent independently reconstructed the exact residual projection from the supplied tables to within 2&times;10<sup>&minus;14</sup>, and identified the same three cell lines that dominate off-target failures.</p><p lang="zh">这次测试还验证了任务说明本身是自足的：有一个智能体仅凭所给表格，就独立重建出了精确的残差投影，误差在 2&times;10<sup>&minus;14</sup> 以内，并且指出了同样的三种主导脱靶失败的细胞系。</p>
 
-<h2>How this task was selected</h2>
-<p>Six framings and four substrates were screened. <strong>Eight died on measurement.</strong> Each was killed by one of four cheap checks: replicate reliability of the <em>contrast</em> with no shared denominator, independent units at the level of the claim, a bootstrap interval on the gap over competent practice rather than a lazy null, and a hand search for existing benchmarks.</p>
+<h2><span lang="en">How this task was selected</span><span lang="zh">这道题是怎么选出来的</span></h2>
+<p lang="en">Six framings and four substrates were screened. <strong>Eight died on measurement.</strong> Each was killed by one of four cheap checks: replicate reliability of the <em>contrast</em> with no shared denominator, independent units at the level of the claim, a bootstrap interval on the gap over competent practice rather than a lazy null, and a hand search for existing benchmarks.</p><p lang="zh">我们筛查了六种问题设定和四种数据来源，<strong>其中八个倒在了实测上</strong>。淘汰它们的是四项成本很低的检查：在不共享分母的前提下，<em>对比量</em>本身的重复实验信度；与结论同一层级的独立单元数；相对于合格做法（而非惰性零模型）的差距的自助法区间；以及人工检索是否已有同类基准。</p>
 <figure><img src="figures/f1_gates.png" alt="A six-gate decision chain. Candidates drop out at each gate with the number that killed them; T3 reaches the bottom and advances to review.">
-<figcaption>F1 — the validity screen, and what each candidate failed on.</figcaption></figure>
+<figcaption><span lang="en">F1 — the validity screen, and what each candidate failed on.</span><span lang="zh">图 F1——有效性筛查，以及每个候选设定栽在哪一关。</span></figcaption></figure>
 <table>
-<tr><th>Attempt</th><th>Outcome</th><th>Deciding number</th></tr>
-<tr><td>Zero-shot cell-type transfer</td><td class="dead">dead</td><td>a public model already predicts held-out-cell activity</td></tr>
-<tr><td>Allelic residual, 13 primary cell types</td><td class="dead">dead</td><td>residual replicate reliability 0.008</td></tr>
-<tr><td>Enhancer × promoter interaction</td><td class="dead">dead</td><td>0.847 → 0.267 on disjoint barcodes; window negative</td></tr>
-<tr><td>Adaptive measurement budget</td><td class="dead">dropped</td><td>50 random queries reach 82% of full performance</td></tr>
-<tr><td>PARM promoter context</td><td class="dead">dead</td><td>headroom 0.1649, interval [−0.2092, 0.4089] on 66 units</td></tr>
-<tr><td>Perturb-seq cross-background transfer</td><td class="dead">dead</td><td>contrast reliability 0.102</td></tr>
-<tr><td>Compound × cell-line selectivity</td><td class="dead">dead</td><td>contrast reliability 0.266</td></tr>
-<tr><td>Saturation mutagenesis / joint designed library</td><td class="dead">rejected</td><td>already benchmarked, or duplicates this task</td></tr>
-<tr><td><strong>This task</strong></td><td class="live">survived</td><td>see the four numbers above</td></tr>
+<tr><th><span lang="en">Attempt</span><span lang="zh">候选设定</span></th><th><span lang="en">Outcome</span><span lang="zh">结果</span></th><th><span lang="en">Deciding number</span><span lang="zh">决定性数字</span></th></tr>
+<tr><td><span lang="en">Zero-shot cell-type transfer</span><span lang="zh">零样本跨细胞类型迁移</span></td><td class="dead"><span lang="en">dead</span><span lang="zh">淘汰</span></td><td><span lang="en">a public model already predicts held-out-cell activity</span><span lang="zh">已有公开模型能预测留出细胞系的活性</span></td></tr>
+<tr><td><span lang="en">Allelic residual, 13 primary cell types</span><span lang="zh">13 种原代细胞的等位基因残差</span></td><td class="dead"><span lang="en">dead</span><span lang="zh">淘汰</span></td><td><span lang="en">residual replicate reliability 0.008</span><span lang="zh">残差的重复实验信度仅 0.008</span></td></tr>
+<tr><td><span lang="en">Enhancer × promoter interaction</span><span lang="zh">增强子 × 启动子交互作用</span></td><td class="dead"><span lang="en">dead</span><span lang="zh">淘汰</span></td><td><span lang="en">0.847 → 0.267 on disjoint barcodes; window negative</span><span lang="zh">在不相交条形码上由 0.847 降至 0.267；区间为负</span></td></tr>
+<tr><td><span lang="en">Adaptive measurement budget</span><span lang="zh">自适应测量预算</span></td><td class="dead"><span lang="en">dropped</span><span lang="zh">放弃</span></td><td><span lang="en">50 random queries reach 82% of full performance</span><span lang="zh">50 次随机查询即达到完整性能的 82%</span></td></tr>
+<tr><td><span lang="en">PARM promoter context</span><span lang="zh">PARM 启动子上下文</span></td><td class="dead"><span lang="en">dead</span><span lang="zh">淘汰</span></td><td><span lang="en">headroom 0.1649, interval [−0.2092, 0.4089] on 66 units</span><span lang="zh">提升空间 0.1649，66 个单元上区间为 [−0.2092, 0.4089]</span></td></tr>
+<tr><td><span lang="en">Perturb-seq cross-background transfer</span><span lang="zh">Perturb-seq 跨背景迁移</span></td><td class="dead"><span lang="en">dead</span><span lang="zh">淘汰</span></td><td><span lang="en">contrast reliability 0.102</span><span lang="zh">对比量信度 0.102</span></td></tr>
+<tr><td><span lang="en">Compound × cell-line selectivity</span><span lang="zh">化合物 × 细胞系选择性</span></td><td class="dead"><span lang="en">dead</span><span lang="zh">淘汰</span></td><td><span lang="en">contrast reliability 0.266</span><span lang="zh">对比量信度 0.266</span></td></tr>
+<tr><td><span lang="en">Saturation mutagenesis / joint designed library</span><span lang="zh">饱和突变 / 联合设计文库</span></td><td class="dead"><span lang="en">rejected</span><span lang="zh">排除</span></td><td><span lang="en">already benchmarked, or duplicates this task</span><span lang="zh">已被基准覆盖，或与本任务重复</span></td></tr>
+<tr><td><span lang="en"><strong>This task</strong></span><span lang="zh"><strong>本任务</strong></span></td><td class="live"><span lang="en">survived</span><span lang="zh">入选</span></td><td><span lang="en">see the four numbers above</span><span lang="zh">见上方的四个关键数字</span></td></tr>
 </table>
-<p>The PARM result is the instructive one: <strong>the same headroom as the survivor</strong> — 0.1649 against 0.1658 — but on <strong>66 independent units instead of 1,922</strong>, so its interval spans zero. Effect size alone decides nothing.</p>
+<p lang="en">The PARM result is the instructive one: <strong>the same headroom as the survivor</strong> — 0.1649 against 0.1658 — but on <strong>66 independent units instead of 1,922</strong>, so its interval spans zero. Effect size alone decides nothing.</p><p lang="zh">PARM 这一例最有教益：它的<strong>提升空间与最终入选者几乎相同</strong>——0.1649 对 0.1658——但只建立在 <strong>66 个独立单元上，而不是 1,922 个</strong>，因此其置信区间跨过了零。单看效应量什么也说明不了。</p>
 
-<h2>What the agent does, and how it is graded</h2>
+<h2><span lang="en">What the agent does, and how it is graded</span><span lang="zh">智能体要做什么，以及如何评分</span></h2>
 <figure><img src="figures/f2_solver.png" alt="The solver's decision flow for one family: predict the residual, decide whether to commit, pass the off-target gate, then receive full, half or no credit.">
-<figcaption>F2 — one family's path. The projection is frozen by the grader; the solver cannot move it.</figcaption></figure>
-<p>Grading is <strong>mode (c)</strong>: a submitted program is run offline on hidden inputs. That matters because the source measurements are public, so a solver that could reach them could look the answers up. Offline execution, not secrecy, is what closes that route.</p>
+<figcaption><span lang="en">F2 — one family's path. The projection is frozen by the grader; the solver cannot move it.</span><span lang="zh">图 F2——单个序列家族的流程。投影由评分器冻结，求解方无法改动。</span></figcaption></figure>
+<p lang="en">Grading is <strong>mode (c)</strong>: a submitted program is run offline on hidden inputs. That matters because the source measurements are public, so a solver that could reach them could look the answers up. Offline execution, not secrecy, is what closes that route.</p><p lang="zh">评分采用<strong>模式 (c)</strong>：把提交的程序在隔离环境中对隐藏输入离线运行。这一点很关键，因为原始测量数据是公开的——能联网的求解方可以直接查到答案。堵住这条路的是离线执行，而不是保密。</p>
 <figure><img src="figures/f3_isolation.png" alt="The isolation boundary: files available to the solver on one side, grader-held files on the other, with withheld items visibly stopped at the boundary.">
-<figcaption>F3 — the isolation boundary. Dashed arrows are stopped: the source table, the bundled model predictions and design annotations, and the test labels never cross.</figcaption></figure>
+<figcaption><span lang="en">F3 — the isolation boundary. Dashed arrows are stopped: the source table, the bundled model predictions and design annotations, and the test labels never cross.</span><span lang="zh">图 F3——隔离边界。虚线箭头表示被拦截：原始数据表、随附的模型预测与设计注释、以及测试标签，都不会越过边界。</span></figcaption></figure>
 
-<h2>Prior art, stated plainly</h2>
-<div class="note"><strong>No novelty is claimed for off-target-penalised selection on this atlas.</strong> <a href="https://arxiv.org/abs/2611.03806">BEND 2.0</a> (listed 2 November 2026) already evaluates it on the same data, and we cite it as the demonstrated-gap evidence: frontier models with native outputs and the strongest embeddings still reach negative average utility there. What is specific to this task is the frozen errors-in-variables residual endpoint, for which a systematic search found no published score; the family as the unit of both scoring and commitment; offline program grading; and replicate confirmation with half credit for discordant calls.</div>
+<h2><span lang="en">Prior art, stated plainly</span><span lang="zh">既往工作，如实说明</span></h2>
+<div class="note"><span lang="zh"><strong>我们不宣称「在该图谱上做带脱靶惩罚的筛选」这件事具有新颖性。</strong><a href="https://arxiv.org/abs/2611.03806">BEND 2.0</a>（2026 年 11 月 2 日公布）已在同一数据上做过评测，我们引用它作为「差距确实存在」的证据：即便是原生输出的前沿模型和最强的表征，在那里的平均效用仍为负。本任务特有的是：冻结的误差变量残差终点指标（系统检索未发现已发表成绩）；以序列家族同时作为评分单元和提交单元；离线程序评分；以及用重复实验相互确认、判断不一致时只给一半分数。</span><span lang="en"><strong>No novelty is claimed for off-target-penalised selection on this atlas.</strong> <a href="https://arxiv.org/abs/2611.03806">BEND 2.0</a> (listed 2 November 2026) already evaluates it on the same data, and we cite it as the demonstrated-gap evidence: frontier models with native outputs and the strongest embeddings still reach negative average utility there. What is specific to this task is the frozen errors-in-variables residual endpoint, for which a systematic search found no published score; the family as the unit of both scoring and commitment; offline program grading; and replicate confirmation with half credit for discordant calls.</span></div>
 
-<h2>Status</h2>
-<p>The prediction half is measured and defensible. <strong>The portfolio half is not yet calibrated</strong>: the off-target gate's repair has measured support counts but no demonstrated solver advantage, and the joint pass threshold is unset. Section 12 of the task document lists exactly what remains. Read this as a specification under review, not a finished benchmark.</p>
+<h2><span lang="en">Status</span><span lang="zh">当前状态</span></h2>
+<p lang="en">The prediction half is measured and defensible. <strong>The portfolio half is not yet calibrated</strong>: the off-target gate's repair has measured support counts but no demonstrated solver advantage, and the joint pass threshold is unset. Section 12 of the task document lists exactly what remains. Read this as a specification under review, not a finished benchmark.</p><p lang="zh">预测这一半已经完成测量，站得住脚。<strong>候选名单这一半尚未标定</strong>：脱靶门限的修正虽有实测的支持计数，但还没有证明它能给求解方带来优势，联合通过阈值也尚未确定。任务文档第 12 节逐条列出了还剩哪些工作。请把本页当作一份待评审的规范，而不是一个已完成的基准。</p>
 
-<h2>Source and attribution</h2>
-<p>The underlying measurements are not ours. They come from Castillo-Hair et al. (2025), <em>Programming human cell type-specific gene expression via an atlas of AI-designed enhancers</em> — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/">preprint</a>, <a href="https://zenodo.org/records/17410822">Zenodo record 17410822</a>, CC BY 4.0. No copy of that table is redistributed here; the task document specifies how to derive everything from it (file MD5 <code>c22db79b6bc63c612050092d2e827599</code>).</p>
+<h2><span lang="en">Source and attribution</span><span lang="zh">数据来源与署名</span></h2>
+<p lang="en">The underlying measurements are not ours. They come from Castillo-Hair et al. (2025), <em>Programming human cell type-specific gene expression via an atlas of AI-designed enhancers</em> — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/">preprint</a>, <a href="https://zenodo.org/records/17410822">Zenodo record 17410822</a>, CC BY 4.0. No copy of that table is redistributed here; the task document specifies how to derive everything from it (file MD5 <code>c22db79b6bc63c612050092d2e827599</code>).</p><p lang="zh">底层测量数据并非我们产生，来自 Castillo-Hair 等人 (2025)，<em>Programming human cell type-specific gene expression via an atlas of AI-designed enhancers</em>——<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/">预印本</a>、<a href="https://zenodo.org/records/17410822">Zenodo 记录 17410822</a>，CC BY 4.0。本页不转载该数据表；任务文档说明了如何从它推导出全部内容（文件 MD5 <code>c22db79b6bc63c612050092d2e827599</code>）。</p>
 
 <footer><div class="wrap">
-Task document and figures CC BY 4.0, matching the source release. Cite the Castillo-Hair atlas for the measurements themselves.
+<span lang="en">Task document and figures CC BY 4.0, matching the source release. Cite the Castillo-Hair atlas for the measurements themselves. The English text is authoritative; the Chinese is a convenience translation.</span><span lang="zh">任务文档与图件采用 CC BY 4.0，与原始数据的许可一致。引用测量数据本身时请引用 Castillo-Hair 图谱。英文为准，中文为便利翻译。</span>
 </div></footer>
 </div>
+<script>
+function setLang(l){
+  document.body.classList.toggle('zh', l === 'zh');
+  document.documentElement.lang = (l === 'zh') ? 'zh-Hans' : 'en';
+  document.getElementById('btn-en').setAttribute('aria-pressed', String(l !== 'zh'));
+  document.getElementById('btn-zh').setAttribute('aria-pressed', String(l === 'zh'));
+  try { localStorage.setItem('aleLang', l); } catch (e) {}
+}
+try { if (localStorage.getItem('aleLang') === 'zh') setLang('zh'); } catch (e) {}
+</script>
 </body>
 </html>
