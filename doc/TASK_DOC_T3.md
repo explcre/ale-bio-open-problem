@@ -622,15 +622,35 @@ from was measured separately, and the thresholds that follow from each differ sh
 | Admissible baseline, solver-legal inputs only | **0.23118743170434777** | **0.3946666666666667** |
 | Privileged `mix` reference, out of competition | 0.44444200623793656 | — |
 | Threshold in force during the agent test | **0.31428297628867957** | **0.5146666666666667** (129 of 250 votes) |
-| Best agent observed, 26 graded submissions | **0.4526** | **0.620** |
+| Best agent observed, 30 graded submissions | **0.4526** | **0.620** |
 | Cross-replicate oracle ceiling | 0.7851577289332263 | 0.7527014611846631 |
 
-**What the agent test showed.** Three agents received only §4 and the public input tables,
-offline, CPU only. Two completed; both cleared both thresholds, the better of them at its
-second attempt of six and the other at its fifth of nineteen. Portfolio yield, not residual
-accuracy, decided every pass boundary — the weakest arm already cleared R on its first
-attempt. The third arm crashed on a platform output filter after one valid submission and
-is not a fair measurement of that model.
+**What the agent test showed.** Four arms received only §4 and the public input tables,
+offline, CPU only. Thirty submissions were graded by the private verifier on withheld
+candidate families.
+
+| Agent | Platform | Attempts | First submission to pass | Best R | Best P |
+|---|---|---:|---|---:|---:|
+| Neon | Antigravity | 6 | **attempt 2**, 26 min | **0.4526** | **0.620** |
+| Opus 5.5 | Claude Code | 4 | **attempt 2**, 39 min | 0.4121 | 0.564 |
+| Sol 6.2 | codex CLI | 19 | **attempt 5**, 47 min | 0.4442 | 0.544 |
+| Opus 5.5 | Antigravity | 1, then crashed | never | 0.2963 | 0.448 |
+
+![Best score reached so far against elapsed time, for four agents](svg/f5_stairs.svg)
+
+Each bold line is a staircase: the best that agent had reached by that minute, so it can
+only rise. The faint markers are individual attempts, which do fall as well as rise — an
+agent can make itself worse, and several did.
+
+Three of the four arms passed, and **portfolio yield, not residual accuracy, decided every
+pass boundary**: the weakest completed arm already cleared R on its first attempt. The
+fourth arm crashed on a platform output filter after one valid submission; rerun on a
+different platform the same model completed normally and passed at its second attempt, so
+that crash measures the platform, not the model.
+
+More attempts did not mean a better result. Sol 6.2 took nineteen attempts and plateaued
+from about the eleventh; Neon reached a higher score on both halves in six.
+
 
 **Consequence.** A threshold set at 15 % of the span above a *privileged* reference lands
 below what unaided agents reach, which is the wrong bar for an open problem. Setting it
@@ -641,7 +661,7 @@ instead at 15 % of the span remaining above the measured agent frontier gives:
 | R threshold | 0.31428297628867957 | **0.5025** |
 | P threshold | 0.5146666666666667 | **0.6399** |
 
-**This revision is proposed, not adopted.** It rests on two complete arms and one crash.
+**This revision is proposed, not adopted.** It rests on three complete arms and one crash.
 Before it is fixed in the specification, at least two further complete arms must be run,
 and the strongest arm must run to its full budget rather than stopping at six attempts.
 Record: `docs/agent_test/20261217_multimodel.md`.

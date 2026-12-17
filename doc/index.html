@@ -1959,7 +1959,7 @@ from was measured separately, and the thresholds that follow from each differ sh
 <td style="text-align: right;"><strong>0.5146666666666667</strong> (129 of 250 votes)</td>
 </tr>
 <tr>
-<td>Best agent observed, 26 graded submissions</td>
+<td>Best agent observed, 30 graded submissions</td>
 <td style="text-align: right;"><strong>0.4526</strong></td>
 <td style="text-align: right;"><strong>0.620</strong></td>
 </tr>
@@ -1970,12 +1970,201 @@ from was measured separately, and the thresholds that follow from each differ sh
 </tr>
 </tbody>
 </table>
-<p><strong>What the agent test showed.</strong> Three agents received only §4 and the public input tables,
-offline, CPU only. Two completed; both cleared both thresholds, the better of them at its
-second attempt of six and the other at its fifth of nineteen. Portfolio yield, not residual
-accuracy, decided every pass boundary — the weakest arm already cleared R on its first
-attempt. The third arm crashed on a platform output filter after one valid submission and
-is not a fair measurement of that model.</p>
+<p><strong>What the agent test showed.</strong> Four arms received only §4 and the public input tables,
+offline, CPU only. Thirty submissions were graded by the private verifier on withheld
+candidate families.</p>
+<table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Platform</th>
+<th style="text-align: right;">Attempts</th>
+<th>First submission to pass</th>
+<th style="text-align: right;">Best R</th>
+<th style="text-align: right;">Best P</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Neon</td>
+<td>Antigravity</td>
+<td style="text-align: right;">6</td>
+<td><strong>attempt 2</strong>, 26 min</td>
+<td style="text-align: right;"><strong>0.4526</strong></td>
+<td style="text-align: right;"><strong>0.620</strong></td>
+</tr>
+<tr>
+<td>Opus 5.5</td>
+<td>Claude Code</td>
+<td style="text-align: right;">4</td>
+<td><strong>attempt 2</strong>, 39 min</td>
+<td style="text-align: right;">0.4121</td>
+<td style="text-align: right;">0.564</td>
+</tr>
+<tr>
+<td>Sol 6.2</td>
+<td>codex CLI</td>
+<td style="text-align: right;">19</td>
+<td><strong>attempt 5</strong>, 47 min</td>
+<td style="text-align: right;">0.4442</td>
+<td style="text-align: right;">0.544</td>
+</tr>
+<tr>
+<td>Opus 5.5</td>
+<td>Antigravity</td>
+<td style="text-align: right;">1, then crashed</td>
+<td>never</td>
+<td style="text-align: right;">0.2963</td>
+<td style="text-align: right;">0.448</td>
+</tr>
+</tbody>
+</table>
+<figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 915" width="1020" height="915" role="img" aria-labelledby="f5_stairs-st-title f5_stairs-st-desc">
+<title id="f5_stairs-st-title">Best score reached so far against elapsed time, for three agents</title>
+<desc id="f5_stairs-st-desc">Two panels. The upper panel plots residual accuracy R squared, the lower portfolio yield P, both against minutes since the agent started. Each bold line is a staircase: the best value that agent had reached by that moment, so it never falls. Faint markers show individual attempts, which do move up and down. A dashed line marks each pass threshold, and a ringed marker the first submission that cleared both halves at once. Neon reaches the pass line at twenty-six minutes on its second attempt, Sol at forty-seven minutes on its fifth; Opus produced one attempt at seven minutes and then crashed. Series are distinguished by line style and marker shape as well as colour.</desc>
+<rect width="1020" height="915" fill="#ffffff"/>
+<text x="74" y="40" font-size="17" font-weight="700" fill="#191919">How the agents climbed: best score reached, against time</text>
+<text x="74" y="62" font-size="12" fill="#666666">Each bold line is a staircase — the best that agent had achieved by that minute, so it can only rise. Individual attempts (faint) rise and fall.</text>
+<text x="74" y="80" font-size="12" fill="#666666">Graded by the private verifier on withheld candidates. An attempt passes only when BOTH panels clear their threshold in one submission.</text>
+<line x1="74" y1="117" x2="100" y2="117" stroke="#257de0" stroke-width="2.6"/><circle cx="87.0" cy="117.0" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/><text x="107" y="121" font-size="12" font-weight="600" fill="#257de0">Sol 6.2</text><line x1="194.2" y1="117" x2="220.2" y2="117" stroke="#f47230" stroke-width="2.6" stroke-dasharray="7 4"/><rect x="203.6" y="113.4" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/><text x="227.2" y="121" font-size="12" font-weight="600" fill="#f47230">Neon</text><line x1="291.6" y1="117" x2="317.6" y2="117" stroke="#6a4ce2" stroke-width="2.6" stroke-dasharray="2 4"/><polygon points="304.6,112.4 308.6,120.2 300.6,120.2" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.8"/><text x="324.6" y="121" font-size="12" font-weight="600" fill="#6a4ce2">Opus 5.5</text><line x1="419.40000000000003" y1="117" x2="445.40000000000003" y2="117" stroke="#999999" stroke-width="2.6" stroke-dasharray="1 3"/><polygon points="432.4,112.4 436.4,120.2 428.4,120.2" fill="#ffffff" stroke="#999999" stroke-width="1.8"/><text x="452.40000000000003" y="121" font-size="12" font-weight="600" fill="#999999">Opus 5.5 (crashed)</text><text x="74" y="150" font-size="11" fill="#666666">faint marker = one attempt · ringed marker = the first submission that passed both halves at once</text>
+<text x="74" y="176" font-size="13.5" font-weight="700" fill="#191919">Residual accuracy R² — best reached so far</text>
+<line x1="74" y1="409.0" x2="912" y2="409.0" stroke="#ededed" stroke-width="1"/>
+<text x="66" y="413.0" font-size="10.5" fill="#666666" text-anchor="end">0.25</text>
+<line x1="74" y1="362.7" x2="912" y2="362.7" stroke="#ededed" stroke-width="1"/>
+<text x="66" y="366.7" font-size="10.5" fill="#666666" text-anchor="end">0.30</text>
+<line x1="74" y1="316.4" x2="912" y2="316.4" stroke="#ededed" stroke-width="1"/>
+<text x="66" y="320.4" font-size="10.5" fill="#666666" text-anchor="end">0.35</text>
+<line x1="74" y1="270.1" x2="912" y2="270.1" stroke="#ededed" stroke-width="1"/>
+<text x="66" y="274.1" font-size="10.5" fill="#666666" text-anchor="end">0.40</text>
+<line x1="74" y1="223.8" x2="912" y2="223.8" stroke="#ededed" stroke-width="1"/>
+<text x="66" y="227.8" font-size="10.5" fill="#666666" text-anchor="end">0.45</text>
+<line x1="74" y1="426.4" x2="912" y2="426.4" stroke="#666666" stroke-width="1.4" stroke-dasharray="1 4"/>
+<text x="426" y="419.4" font-size="10.5" fill="#666666">admissible baseline 0.2312</text>
+<line x1="74" y1="349.4" x2="912" y2="349.4" stroke="#191919" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="426" y="342.4" font-size="10.5" font-weight="700" fill="#191919">pass threshold 0.3143</text>
+<line x1="74" y1="446" x2="912" y2="446" stroke="#191919" stroke-width="1.6"/>
+<text x="74.0" y="463" font-size="10.5" fill="#666666" text-anchor="middle">0</text>
+<text x="189.6" y="463" font-size="10.5" fill="#666666" text-anchor="middle">20</text>
+<text x="305.2" y="463" font-size="10.5" fill="#666666" text-anchor="middle">40</text>
+<text x="420.8" y="463" font-size="10.5" fill="#666666" text-anchor="middle">60</text>
+<text x="536.3" y="463" font-size="10.5" fill="#666666" text-anchor="middle">80</text>
+<text x="651.9" y="463" font-size="10.5" fill="#666666" text-anchor="middle">100</text>
+<text x="767.5" y="463" font-size="10.5" fill="#666666" text-anchor="middle">120</text>
+<text x="883.1" y="463" font-size="10.5" fill="#666666" text-anchor="middle">140</text>
+<text x="493" y="482" font-size="11.5" fill="#666666" text-anchor="middle">minutes since the agent started</text>
+<g opacity="0.33"><circle cx="89.6" cy="308.4" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="152.6" cy="273.8" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="227.6" cy="264.6" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="294.8" cy="257.3" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="343.5" cy="250.0" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="393.2" cy="246.9" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="411.6" cy="245.1" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="480.5" cy="237.9" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="498.2" cy="237.6" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="505.1" cy="233.2" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="539.1" cy="230.5" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="568.8" cy="230.5" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="575.2" cy="229.2" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="587.8" cy="229.2" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="608.2" cy="230.5" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="624.6" cy="229.7" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="632.3" cy="229.7" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="668.8" cy="229.7" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="709.7" cy="229.7" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<path d="M89.6,308.4L152.6,308.4L152.6,273.8L227.6,273.8L227.6,264.6L294.8,264.6L294.8,257.3L343.5,257.3L343.5,250.0L393.2,250.0L393.2,246.9L411.6,246.9L411.6,245.1L480.5,245.1L480.5,237.9L498.2,237.9L498.2,237.6L505.1,237.6L505.1,233.2L539.1,233.2L539.1,230.5L568.8,230.5L568.8,230.5L575.2,230.5L575.2,229.2L587.8,229.2L587.8,229.2L608.2,229.2L608.2,229.2L624.6,229.2L624.6,229.2L632.3,229.2L632.3,229.2L668.8,229.2L668.8,229.2L709.7,229.2L709.7,229.2L912.0,229.2" fill="none" stroke="#257de0" stroke-width="2.6" stroke-linejoin="miter"/>
+<circle cx="343.5" cy="250.0" r="4" fill="#257de0" stroke="#257de0" stroke-width="1.8"/>
+<circle cx="343.5" cy="250.0" r="9.5" fill="none" stroke="#257de0" stroke-width="1.4"/>
+<g opacity="0.33"><rect x="142.1" y="337.6" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/></g>
+<g opacity="0.33"><rect x="218.2" y="293.1" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/></g>
+<g opacity="0.33"><rect x="315.4" y="234.8" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/></g>
+<g opacity="0.33"><rect x="597.9" y="232.3" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/></g>
+<g opacity="0.33"><rect x="779.4" y="218.7" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/></g>
+<g opacity="0.33"><rect x="861.6" y="217.8" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/></g>
+<path d="M145.7,341.2L221.8,341.2L221.8,296.7L319.0,296.7L319.0,238.4L601.5,238.4L601.5,235.9L783.0,235.9L783.0,222.3L865.2,222.3L865.2,221.4L912.0,221.4" fill="none" stroke="#f47230" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="7 4"/>
+<rect x="218.2" y="293.1" width="7.2" height="7.2" fill="#f47230" stroke="#f47230" stroke-width="1.8"/>
+<circle cx="221.8" cy="296.7" r="9.5" fill="none" stroke="#f47230" stroke-width="1.4"/>
+<g opacity="0.33"><polygon points="140.3,345.5 144.3,353.3 136.3,353.3" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="299.8,273.4 303.8,281.2 295.8,281.2" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="320.6,258.3 324.6,266.1 316.6,266.1" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="386.2,254.2 390.2,262.0 382.2,262.0" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.8"/></g>
+<path d="M140.3,350.1L299.8,350.1L299.8,278.0L320.6,278.0L320.6,262.9L386.2,262.9L386.2,258.8L912.0,258.8" fill="none" stroke="#6a4ce2" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="2 4"/>
+<polygon points="299.8,273.4 303.8,281.2 295.8,281.2" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.8"/>
+<circle cx="299.8" cy="278.0" r="9.5" fill="none" stroke="#6a4ce2" stroke-width="1.4"/>
+<g opacity="0.33"><polygon points="114.7,361.5 118.7,369.3 110.7,369.3" fill="#ffffff" stroke="#999999" stroke-width="1.8"/></g>
+<path d="M114.7,366.1L132.0,366.1" fill="none" stroke="#999999" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="1 3"/>
+<text x="74" y="570" font-size="13.5" font-weight="700" fill="#191919">Portfolio yield P — best reached so far</text>
+<line x1="74" y1="805.9" x2="912" y2="805.9" stroke="#ededed" stroke-width="1"/>
+<text x="66" y="809.9" font-size="10.5" fill="#666666" text-anchor="end">0.45</text>
+<line x1="74" y1="749.1" x2="912" y2="749.1" stroke="#ededed" stroke-width="1"/>
+<text x="66" y="753.1" font-size="10.5" fill="#666666" text-anchor="end">0.50</text>
+<line x1="74" y1="692.3" x2="912" y2="692.3" stroke="#ededed" stroke-width="1"/>
+<text x="66" y="696.3" font-size="10.5" fill="#666666" text-anchor="end">0.55</text>
+<line x1="74" y1="635.5" x2="912" y2="635.5" stroke="#ededed" stroke-width="1"/>
+<text x="66" y="639.5" font-size="10.5" fill="#666666" text-anchor="end">0.60</text>
+<line x1="74" y1="732.4" x2="912" y2="732.4" stroke="#191919" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="426" y="725.4" font-size="10.5" font-weight="700" fill="#191919">pass threshold 0.5147</text>
+<line x1="74" y1="840" x2="912" y2="840" stroke="#191919" stroke-width="1.6"/>
+<text x="74.0" y="857" font-size="10.5" fill="#666666" text-anchor="middle">0</text>
+<text x="189.6" y="857" font-size="10.5" fill="#666666" text-anchor="middle">20</text>
+<text x="305.2" y="857" font-size="10.5" fill="#666666" text-anchor="middle">40</text>
+<text x="420.8" y="857" font-size="10.5" fill="#666666" text-anchor="middle">60</text>
+<text x="536.3" y="857" font-size="10.5" fill="#666666" text-anchor="middle">80</text>
+<text x="651.9" y="857" font-size="10.5" fill="#666666" text-anchor="middle">100</text>
+<text x="767.5" y="857" font-size="10.5" fill="#666666" text-anchor="middle">120</text>
+<text x="883.1" y="857" font-size="10.5" fill="#666666" text-anchor="middle">140</text>
+<text x="493" y="876" font-size="11.5" fill="#666666" text-anchor="middle">minutes since the agent started</text>
+<g opacity="0.33"><circle cx="89.6" cy="771.8" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="152.6" cy="758.2" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="227.6" cy="753.6" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="294.8" cy="740.0" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="343.5" cy="717.3" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="393.2" cy="717.3" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="411.6" cy="717.3" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="480.5" cy="708.2" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="498.2" cy="717.3" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="505.1" cy="717.3" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="539.1" cy="717.3" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="568.8" cy="730.9" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="575.2" cy="726.4" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="587.8" cy="726.4" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="608.2" cy="708.2" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="624.6" cy="699.1" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="632.3" cy="730.9" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="668.8" cy="730.9" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<g opacity="0.33"><circle cx="709.7" cy="730.9" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/></g>
+<path d="M89.6,771.8L152.6,771.8L152.6,758.2L227.6,758.2L227.6,753.6L294.8,753.6L294.8,740.0L343.5,740.0L343.5,717.3L393.2,717.3L393.2,717.3L411.6,717.3L411.6,717.3L480.5,717.3L480.5,708.2L498.2,708.2L498.2,708.2L505.1,708.2L505.1,708.2L539.1,708.2L539.1,708.2L568.8,708.2L568.8,708.2L575.2,708.2L575.2,708.2L587.8,708.2L587.8,708.2L608.2,708.2L608.2,708.2L624.6,708.2L624.6,699.1L632.3,699.1L632.3,699.1L668.8,699.1L668.8,699.1L709.7,699.1L709.7,699.1L912.0,699.1" fill="none" stroke="#257de0" stroke-width="2.6" stroke-linejoin="miter"/>
+<circle cx="343.5" cy="717.3" r="4" fill="#257de0" stroke="#257de0" stroke-width="1.8"/>
+<circle cx="343.5" cy="717.3" r="9.5" fill="none" stroke="#257de0" stroke-width="1.4"/>
+<g opacity="0.33"><rect x="142.1" y="822.8" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/></g>
+<g opacity="0.33"><rect x="218.2" y="704.6" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/></g>
+<g opacity="0.33"><rect x="315.4" y="640.9" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/></g>
+<g opacity="0.33"><rect x="597.9" y="609.1" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/></g>
+<g opacity="0.33"><rect x="779.4" y="636.4" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/></g>
+<g opacity="0.33"><rect x="861.6" y="618.2" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/></g>
+<path d="M145.7,826.4L221.8,826.4L221.8,708.2L319.0,708.2L319.0,644.5L601.5,644.5L601.5,612.7L783.0,612.7L783.0,612.7L865.2,612.7L865.2,612.7L912.0,612.7" fill="none" stroke="#f47230" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="7 4"/>
+<rect x="218.2" y="704.6" width="7.2" height="7.2" fill="#f47230" stroke="#f47230" stroke-width="1.8"/>
+<circle cx="221.8" cy="708.2" r="9.5" fill="none" stroke="#f47230" stroke-width="1.4"/>
+<g opacity="0.33"><polygon points="140.3,808.1 144.3,815.9 136.3,815.9" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="299.8,708.1 303.8,715.9 295.8,715.9" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="320.6,712.7 324.6,720.5 316.6,720.5" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="386.2,671.8 390.2,679.6 382.2,679.6" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.8"/></g>
+<path d="M140.3,812.7L299.8,812.7L299.8,712.7L320.6,712.7L320.6,712.7L386.2,712.7L386.2,676.4L912.0,676.4" fill="none" stroke="#6a4ce2" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="2 4"/>
+<polygon points="299.8,708.1 303.8,715.9 295.8,715.9" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.8"/>
+<circle cx="299.8" cy="712.7" r="9.5" fill="none" stroke="#6a4ce2" stroke-width="1.4"/>
+<g opacity="0.33"><polygon points="114.7,803.6 118.7,811.4 110.7,811.4" fill="#ffffff" stroke="#999999" stroke-width="1.8"/></g>
+<path d="M114.7,808.2L132.0,808.2" fill="none" stroke="#999999" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="1 3"/>
+<text x="212.0" y="322.6" font-size="11" font-weight="700" fill="#f47230" text-anchor="middle">passes, 26 min</text><text x="300.0" y="308.0" font-size="11" font-weight="700" fill="#6a4ce2" text-anchor="middle">passes, 39 min</text><text x="395.3" y="234.1" font-size="11" font-weight="700" fill="#257de0" text-anchor="middle">passes, 47 min</text>
+</svg><figcaption>Best score reached so far against elapsed time, for four agents</figcaption></figure>
+<p>Each bold line is a staircase: the best that agent had reached by that minute, so it can
+only rise. The faint markers are individual attempts, which do fall as well as rise — an
+agent can make itself worse, and several did.</p>
+<p>Three of the four arms passed, and <strong>portfolio yield, not residual accuracy, decided every
+pass boundary</strong>: the weakest completed arm already cleared R on its first attempt. The
+fourth arm crashed on a platform output filter after one valid submission; rerun on a
+different platform the same model completed normally and passed at its second attempt, so
+that crash measures the platform, not the model.</p>
+<p>More attempts did not mean a better result. Sol 6.2 took nineteen attempts and plateaued
+from about the eleventh; Neon reached a higher score on both halves in six.</p>
 <p><strong>Consequence.</strong> A threshold set at 15 % of the span above a <em>privileged</em> reference lands
 below what unaided agents reach, which is the wrong bar for an open problem. Setting it
 instead at 15 % of the span remaining above the measured agent frontier gives:</p>
@@ -2000,7 +2189,7 @@ instead at 15 % of the span remaining above the measured agent frontier gives:</
 </tr>
 </tbody>
 </table>
-<p><strong>This revision is proposed, not adopted.</strong> It rests on two complete arms and one crash.
+<p><strong>This revision is proposed, not adopted.</strong> It rests on three complete arms and one crash.
 Before it is fixed in the specification, at least two further complete arms must be run,
 and the strongest arm must run to its full budget rather than stopping at six attempts.
 Record: <code>docs/agent_test/20261217_multimodel.md</code>.</p>
@@ -2077,7 +2266,7 @@ Record: <code>docs/agent_test/20261217_multimodel.md</code>.</p>
 <figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420" role="img" aria-labelledby="f4_numbers-f4-title f4_numbers-f4-desc">
 <title id="f4_numbers-f4-title">Reference points for residual accuracy on one axis</title>
 <desc id="f4_numbers-f4-desc">A single horizontal axis of median residual R squared from minus 0.05 to 0.85. Marked in order: the lazy null at minus 0.0002, the admissible baseline at 0.2312, the threshold in force at 0.31428, a privileged out-of-competition reference at 0.4444, the best agent observed at 0.4526, a proposed revised threshold at 0.5025, and the cross-replicate oracle ceiling at 0.7852. A shaded band spans the baseline to the ceiling, the range a legal solver can claim; agents currently hold about forty per cent of it. Each point is distinguished by marker shape and a written label as well as colour.</desc>
-<rect width="980" height="420" fill="#ffffff"/><text x="70" y="38" font-size="17" font-weight="700" fill="#191919">Where the bar sits, and where agents actually reach</text><text x="70" y="60" font-size="12" fill="#666666">Median residual R² on held-out sequence families. One axis; higher is better.</text><text x="70" y="78" font-size="12" fill="#666666">Shaded band: the span a solver can actually claim, baseline to ceiling. Agents hold about 40 % of it.</text><rect x="332.5" y="233" width="517.1" height="26" fill="#f2f6fc"/><line x1="70" y1="246" x2="910" y2="246" stroke="#191919" stroke-width="2"/><line x1="116.7" y1="246" x2="116.7" y2="253" stroke="#666666" stroke-width="1.5"/><text x="116.7" y="270" font-size="11" fill="#666666" text-anchor="middle">0.0</text><line x1="303.3" y1="246" x2="303.3" y2="253" stroke="#666666" stroke-width="1.5"/><text x="303.3" y="270" font-size="11" fill="#666666" text-anchor="middle">0.2</text><line x1="490.0" y1="246" x2="490.0" y2="253" stroke="#666666" stroke-width="1.5"/><text x="490.0" y="270" font-size="11" fill="#666666" text-anchor="middle">0.4</text><line x1="676.7" y1="246" x2="676.7" y2="253" stroke="#666666" stroke-width="1.5"/><text x="676.7" y="270" font-size="11" fill="#666666" text-anchor="middle">0.6</text><line x1="863.3" y1="246" x2="863.3" y2="253" stroke="#666666" stroke-width="1.5"/><text x="863.3" y="270" font-size="11" fill="#666666" text-anchor="middle">0.8</text><line x1="111.5" y1="241" x2="121.5" y2="251" stroke="#666666" stroke-width="2.5"/><line x1="111.5" y1="251" x2="121.5" y2="241" stroke="#666666" stroke-width="2.5"/><line x1="116.5" y1="232" x2="116.5" y2="224" stroke="#666666" stroke-width="1" stroke-dasharray="2 3"/><text x="70.0" y="212" font-size="12.5" font-weight="700" fill="#666666" text-anchor="start">Lazy null</text><text x="70.0" y="228" font-size="11" fill="#666666" text-anchor="start">predict zero · −0.0002</text><circle cx="332.5" cy="246" r="6" fill="#fff" stroke="#257de0" stroke-width="2.5"/><line x1="332.5" y1="260" x2="332.5" y2="292" stroke="#257de0" stroke-width="1" stroke-dasharray="2 3"/><text x="332.5" y="308" font-size="12.5" font-weight="700" fill="#257de0" text-anchor="middle">Admissible baseline</text><text x="332.5" y="324" font-size="11" fill="#666666" text-anchor="middle">solver-legal inputs · 0.2312</text><line x1="410.0" y1="230" x2="410.0" y2="262" stroke="#191919" stroke-width="2.5" stroke-dasharray="5 3"/><line x1="410.0" y1="232" x2="410.0" y2="186" stroke="#191919" stroke-width="1" stroke-dasharray="2 3"/><text x="410.0" y="174" font-size="12.5" font-weight="700" fill="#191919" text-anchor="middle">Threshold in force</text><text x="410.0" y="190" font-size="11" fill="#666666" text-anchor="middle">0.31428</text><circle cx="531.4" cy="246" r="6" fill="#fff" stroke="#666666" stroke-width="2" stroke-dasharray="3 2"/><line x1="531.4" y1="260" x2="531.4" y2="330" stroke="#666666" stroke-width="1" stroke-dasharray="2 3"/><text x="531.4" y="346" font-size="12.5" font-weight="700" fill="#666666" text-anchor="middle">Privileged reference</text><text x="531.4" y="362" font-size="11" fill="#666666" text-anchor="middle">out of competition · 0.4444</text><rect x="533.6" y="240.5" width="11" height="11" fill="#f47230" stroke="#fff" stroke-width="1.5"/><line x1="539.1" y1="232" x2="539.1" y2="148" stroke="#f47230" stroke-width="1" stroke-dasharray="2 3"/><text x="539.1" y="136" font-size="12.5" font-weight="700" fill="#f47230" text-anchor="middle">Best agent observed</text><text x="539.1" y="152" font-size="11" fill="#666666" text-anchor="middle">26 graded submissions · 0.4526</text><line x1="585.7" y1="230" x2="585.7" y2="262" stroke="#6a4ce2" stroke-width="2.5" stroke-dasharray="5 3"/><line x1="585.7" y1="260" x2="585.7" y2="292" stroke="#6a4ce2" stroke-width="1" stroke-dasharray="2 3"/><text x="585.7" y="308" font-size="12.5" font-weight="700" fill="#6a4ce2" text-anchor="middle">Proposed threshold</text><text x="585.7" y="324" font-size="11" fill="#666666" text-anchor="middle">0.5025</text><polygon points="849.5,239 856.5,246 849.5,253 842.5,246" fill="#257de0" stroke="#fff" stroke-width="1.5"/><line x1="849.5" y1="232" x2="849.5" y2="224" stroke="#257de0" stroke-width="1" stroke-dasharray="2 3"/><text x="910.0" y="212" font-size="12.5" font-weight="700" fill="#257de0" text-anchor="end">Oracle ceiling</text><text x="910.0" y="228" font-size="11" fill="#666666" text-anchor="end">cross-replicate · 0.7852</text>
+<rect width="980" height="420" fill="#ffffff"/><text x="70" y="38" font-size="17" font-weight="700" fill="#191919">Where the bar sits, and where agents actually reach</text><text x="70" y="60" font-size="12" fill="#666666">Median residual R² on held-out sequence families. One axis; higher is better.</text><text x="70" y="78" font-size="12" fill="#666666">Shaded band: the span a solver can actually claim, baseline to ceiling. Agents hold about 40 % of it.</text><rect x="332.5" y="233" width="517.1" height="26" fill="#f2f6fc"/><line x1="70" y1="246" x2="910" y2="246" stroke="#191919" stroke-width="2"/><line x1="116.7" y1="246" x2="116.7" y2="253" stroke="#666666" stroke-width="1.5"/><text x="116.7" y="270" font-size="11" fill="#666666" text-anchor="middle">0.0</text><line x1="303.3" y1="246" x2="303.3" y2="253" stroke="#666666" stroke-width="1.5"/><text x="303.3" y="270" font-size="11" fill="#666666" text-anchor="middle">0.2</text><line x1="490.0" y1="246" x2="490.0" y2="253" stroke="#666666" stroke-width="1.5"/><text x="490.0" y="270" font-size="11" fill="#666666" text-anchor="middle">0.4</text><line x1="676.7" y1="246" x2="676.7" y2="253" stroke="#666666" stroke-width="1.5"/><text x="676.7" y="270" font-size="11" fill="#666666" text-anchor="middle">0.6</text><line x1="863.3" y1="246" x2="863.3" y2="253" stroke="#666666" stroke-width="1.5"/><text x="863.3" y="270" font-size="11" fill="#666666" text-anchor="middle">0.8</text><line x1="111.5" y1="241" x2="121.5" y2="251" stroke="#666666" stroke-width="2.5"/><line x1="111.5" y1="251" x2="121.5" y2="241" stroke="#666666" stroke-width="2.5"/><line x1="116.5" y1="232" x2="116.5" y2="224" stroke="#666666" stroke-width="1" stroke-dasharray="2 3"/><text x="70.0" y="212" font-size="12.5" font-weight="700" fill="#666666" text-anchor="start">Lazy null</text><text x="70.0" y="228" font-size="11" fill="#666666" text-anchor="start">predict zero · −0.0002</text><circle cx="332.5" cy="246" r="6" fill="#fff" stroke="#257de0" stroke-width="2.5"/><line x1="332.5" y1="260" x2="332.5" y2="292" stroke="#257de0" stroke-width="1" stroke-dasharray="2 3"/><text x="332.5" y="308" font-size="12.5" font-weight="700" fill="#257de0" text-anchor="middle">Admissible baseline</text><text x="332.5" y="324" font-size="11" fill="#666666" text-anchor="middle">solver-legal inputs · 0.2312</text><line x1="410.0" y1="230" x2="410.0" y2="262" stroke="#191919" stroke-width="2.5" stroke-dasharray="5 3"/><line x1="410.0" y1="232" x2="410.0" y2="186" stroke="#191919" stroke-width="1" stroke-dasharray="2 3"/><text x="410.0" y="174" font-size="12.5" font-weight="700" fill="#191919" text-anchor="middle">Threshold in force</text><text x="410.0" y="190" font-size="11" fill="#666666" text-anchor="middle">0.31428</text><circle cx="531.4" cy="246" r="6" fill="#fff" stroke="#666666" stroke-width="2" stroke-dasharray="3 2"/><line x1="531.4" y1="260" x2="531.4" y2="330" stroke="#666666" stroke-width="1" stroke-dasharray="2 3"/><text x="531.4" y="346" font-size="12.5" font-weight="700" fill="#666666" text-anchor="middle">Privileged reference</text><text x="531.4" y="362" font-size="11" fill="#666666" text-anchor="middle">out of competition · 0.4444</text><rect x="533.6" y="240.5" width="11" height="11" fill="#f47230" stroke="#fff" stroke-width="1.5"/><line x1="539.1" y1="232" x2="539.1" y2="148" stroke="#f47230" stroke-width="1" stroke-dasharray="2 3"/><text x="539.1" y="136" font-size="12.5" font-weight="700" fill="#f47230" text-anchor="middle">Best agent observed</text><text x="539.1" y="152" font-size="11" fill="#666666" text-anchor="middle">30 graded submissions · 0.4526</text><line x1="585.7" y1="230" x2="585.7" y2="262" stroke="#6a4ce2" stroke-width="2.5" stroke-dasharray="5 3"/><line x1="585.7" y1="260" x2="585.7" y2="292" stroke="#6a4ce2" stroke-width="1" stroke-dasharray="2 3"/><text x="585.7" y="308" font-size="12.5" font-weight="700" fill="#6a4ce2" text-anchor="middle">Proposed threshold</text><text x="585.7" y="324" font-size="11" fill="#666666" text-anchor="middle">0.5025</text><polygon points="849.5,239 856.5,246 849.5,253 842.5,246" fill="#257de0" stroke="#fff" stroke-width="1.5"/><line x1="849.5" y1="232" x2="849.5" y2="224" stroke="#257de0" stroke-width="1" stroke-dasharray="2 3"/><text x="910.0" y="212" font-size="12.5" font-weight="700" fill="#257de0" text-anchor="end">Oracle ceiling</text><text x="910.0" y="228" font-size="11" fill="#666666" text-anchor="end">cross-replicate · 0.7852</text>
 </svg><figcaption>Reference points for residual accuracy on one axis: lazy null, admissible baseline, threshold in force, privileged out-of-competition reference, best agent observed, proposed threshold and the replicate ceiling</figcaption></figure>
 <p><strong>F4.</strong> The bracket gives the paired gap’s 95% interval, while the target uses a difference of medians.</p>
 <h4>6. Freeze only a successful calibration</h4>
