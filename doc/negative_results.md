@@ -22,7 +22,7 @@ Measurement code and inputs: `runs/measure/` (lane E, candidates T1–T3), `lane
 | 8 | CRISPRi response transfer (S3) | Replogle K562 -> RPE1 | Reliability | Destination r **0.102**; only **115** genes have two constructs in both backgrounds |
 | 9 | Compound selectivity (S4) | PRISM Corsello | Reliability | Contrast r **0.266**, every replicate pair below the 0.30 cutoff |
 
-One framing survived: **T3**, residual r 0.8965 on 6,404 sequence families, which is the shipped task.
+One framing survived: **T3**, median residual replicate reliability r **0.8965** measured on the **1,922 test** families (the library holds 6,404 families in all), which is the shipped task.
 
 ### The Bergman collapse, because it is the cleanest demonstration of one of the four checks
 

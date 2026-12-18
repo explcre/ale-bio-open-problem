@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 915" width="1020" height="915" role="img" aria-labelledby="st-title st-desc">
-<title id="st-title">Best score reached so far against elapsed time, for three agents</title>
-<desc id="st-desc">Two panels. The upper panel plots residual accuracy R squared, the lower portfolio yield P, both against minutes since the agent started. Each bold line is a staircase: the best value that agent had reached by that moment, so it never falls. Faint markers show individual attempts, which do move up and down. A dashed line marks each pass threshold, and a ringed marker the first submission that cleared both halves at once. Neon reaches the pass line at twenty-six minutes on its second attempt, Sol at forty-seven minutes on its fifth; Opus produced one attempt at seven minutes and then crashed. Series are distinguished by line style and marker shape as well as colour.</desc>
+<title id="st-title">Best score reached so far against elapsed time, for four agents</title>
+<desc id="st-desc">Two panels. The upper panel plots residual accuracy R squared, the lower portfolio yield P, both against minutes since the agent started. Each bold line is a staircase: the best value that agent had reached by that moment, so it never falls. Faint markers show individual attempts, which do move up and down. A dashed line marks each pass threshold, and a ringed marker the first submission that cleared both halves at once. Three arms reach the pass line: Neon at twenty-six minutes on its second attempt, Opus 5.5 on Claude Code at thirty-nine minutes on its second, and Sol at forty-seven minutes on its fifth. A fourth arm, the same Opus model on another platform, produced one attempt at seven minutes and then crashed without passing. Series are distinguished by line style and marker shape as well as colour.</desc>
 <rect width="1020" height="915" fill="#ffffff"/>
 <text x="74" y="40" font-size="17" font-weight="700" fill="#191919">How the agents climbed: best score reached, against time</text>
 <text x="74" y="62" font-size="12" fill="#666666">Each bold line is a staircase — the best that agent had achieved by that minute, so it can only rise. Individual attempts (faint) rise and fall.</text>
@@ -81,7 +81,7 @@
 <line x1="74" y1="635.5" x2="912" y2="635.5" stroke="#ededed" stroke-width="1"/>
 <text x="66" y="639.5" font-size="10.5" fill="#666666" text-anchor="end">0.60</text>
 <line x1="74" y1="732.4" x2="912" y2="732.4" stroke="#191919" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="426" y="725.4" font-size="10.5" font-weight="700" fill="#191919">pass threshold 0.5147</text>
+<text x="426" y="725.4" font-size="10.5" font-weight="700" fill="#191919">pass threshold 0.516</text>
 <line x1="74" y1="840" x2="912" y2="840" stroke="#191919" stroke-width="1.6"/>
 <text x="74.0" y="857" font-size="10.5" fill="#666666" text-anchor="middle">0</text>
 <text x="189.6" y="857" font-size="10.5" fill="#666666" text-anchor="middle">20</text>

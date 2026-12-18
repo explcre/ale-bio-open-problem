@@ -102,7 +102,7 @@ Reviewers can start with the evidence and decision in §§1–3a. Engineers will
 <li><strong>Statement.</strong> Can a fixed program predict the part of reporter activity specific to each of 12 human cell lines in unseen sequence families and select a limited portfolio whose intended activation survives counter-screening in all 11 other lines? Evaluate its commitments against existing replicate measurements.</li>
 <li><strong>Where it comes from in practice.</strong> A reporter-assay team must decide which families merit follow-up when a screen produces more candidates than available slots. A pooled reporter screen tests thousands of short sequences cheaply in lab dishes, whereas follow-up means slow, expensive one-by-one validation in individual assays, primary cells or animal models with strictly limited capacity; this benchmark simulates using a sequence model to triage unseen candidates into those scarce slots before measuring them, evaluated retrospectively against held-out screen measurements. The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12622110/">Castillo-Hair study, Fig. 2D</a>—the source study that generated an "atlas" of thousands of AI-designed synthetic enhancers measured across human cell lines—evaluated specificity against the strongest competing line. A large relative advantage can coexist with substantial activity elsewhere (that is, in unintended cell lines): in targeted genetic studies or future genetic medicines, switching on a gene in the wrong cell type (<strong>off-target activation</strong>) can harm healthy tissues or invalidate an expensive follow-up, and an enhancer can still fire strongly in a competing cell line even when the target line is stronger.</li>
 <li><strong>Why it matters.</strong> A false claim of selectivity consumes a slot and advances a family that also activates a reporter elsewhere. Missing a selective family displaces a useful follow-up. In the measured test panel, 776 families cross the activity cutoff in at least 4 lines using mean log activity [E]. Here, the <strong>panel</strong> is the fixed set of 12 tested cell lines, and activity is measured in log₂ units relative to inactive negative controls, where +1 equals a twofold (2×) increase over baseline—the benchmark's active cutoff—so 776 families active across at least 4 lines shows how common non-selective activation is. This task measures retrospective screening decisions. It cannot establish clinical safety, tissue specificity in vivo or the behavior of an individual member of a multi-sequence family. Dish-grown human cell lines (mostly cancer-derived) behave differently from intact organs inside a living body (<em>in vivo</em>) and omit hundreds of human cell types; furthermore, enhancer activity is biologically discontinuous—changing even one or two letters inside a protein-binding site can flip a switch from active to inactive—so a family's mean score can hide a divergent member.</li>
-<li><strong>Where the difficulty lies.</strong> A solver must distinguish shared activity from line-specific deviations, then decide whether absolute activity supports a commitment. Many enhancers bind general helper proteins shared across nearly all human cells, driving strong correlated "turn-on-everywhere" activity across all 12 lines; subtracting the activity predicted from the other 11 lines isolates each cell line's unique deviation instead of rewarding generic loudness. Residual R² measures how much squared error the predictor removes relative to a constant evaluation mean. The best lazy predictor reaches median residual R² = −0.0002 [E]. Against the privileged prediction reference <code>mix</code>, the raw replicate oracle leads by <strong>0.1658</strong> for the median of paired line differences and <strong>0.1064</strong> for pooled ΔR² [I]. Taking the difference of the two medians gives a larger gap (§6). On the three weakest lines (GM12878, 786_O and SKNSH), <code>mix</code> beats the noisy raw copy in point estimates. Those three cell lines—immune B-cell (<code>GM12878</code>), kidney cancer (<code>786_O</code>) and neuroblastoma (<code>SKNSH</code>)—have the noisiest wet-lab replicate measurements, so a fitted model can beat copying raw replicate 1 by smoothing out single-run noise. The headroom rule compares metric scores. <strong>Agent difficulty has now been measured</strong> (§3a, agent test): of three agents given only this statement and the public inputs, two cleared both current thresholds, the better of them at its second attempt. The best observed scores were median residual R² <strong>0.4526</strong> and portfolio yield <strong>0.620</strong>, against an admissible baseline of <strong>0.2312</strong> and an oracle ceiling of <strong>0.7852</strong>, so agents claimed about <strong>40 %</strong> of the available span. The problem is far from solved, but the thresholds in force during that test were set from the privileged reference and are too low; a revision is proposed in §6.</li>
+<li><strong>Where the difficulty lies.</strong> A solver must distinguish shared activity from line-specific deviations, then decide whether absolute activity supports a commitment. Many enhancers bind general helper proteins shared across nearly all human cells, driving strong correlated "turn-on-everywhere" activity across all 12 lines; subtracting the activity predicted from the other 11 lines isolates each cell line's unique deviation instead of rewarding generic loudness. Residual R² measures how much squared error the predictor removes relative to a constant evaluation mean. The best lazy predictor reaches median residual R² = −0.0002 [E]. Against the privileged prediction reference <code>mix</code>, the raw replicate oracle leads by <strong>0.1658</strong> for the median of paired line differences and <strong>0.1064</strong> for pooled ΔR² [I]. Taking the difference of the two medians gives a larger gap (§6). On the three weakest lines (GM12878, 786_O and SKNSH), <code>mix</code> beats the noisy raw copy in point estimates. Those three cell lines—immune B-cell (<code>GM12878</code>), kidney cancer (<code>786_O</code>) and neuroblastoma (<code>SKNSH</code>)—have the noisiest wet-lab replicate measurements, so a fitted model can beat copying raw replicate 1 by smoothing out single-run noise. The headroom rule compares metric scores. <strong>Agent difficulty has now been measured</strong> (§6.3c): of <strong>four</strong> arms given only this statement and the public inputs, <strong>three</strong> cleared both thresholds then in force, the fastest of them at its second attempt after 26 minutes. The best observed scores were median residual R² <strong>0.4526</strong> and portfolio yield <strong>0.620</strong> — note that these come from <strong>two different submissions</strong>, not one — against an admissible baseline of <strong>0.2312</strong> and a cross-replicate oracle of <strong>0.7852</strong>, so agents reached about <strong>40 %</strong> of the R interval between the two (62.9 % of the P interval). That percentage is a position between two reference points, not a fraction of a bound: §3a and §6 both record that a denoised predictor can exceed raw repeatability, and on the three noisiest lines <code>mix</code> already does. The problem is far from solved. The thresholds then in force were set at 15 % of the span above the <strong>admissible</strong> baseline, which measurement has since shown to be a weak comparator — an agent beat it within half an hour — so the bar is too low for an open problem; a revision is proposed in §6.</li>
 <li><strong>What a good result is.</strong> A reproducible improvement on both residual prediction and replicate-supported portfolio yield, with false claims charged against the same finite capacity as missed hits.</li>
 <li><strong>Current practice and distance to need.</strong> The study measures the minimum gap (MinGap, written <em>mingap</em> in the paper) between the target and its competitors. Subtract the largest non-target activity from target activity (see Fig. 2D and <a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=21">Supplementary Fig. 6A</a>). The authors adapted a DNase I hypersensitive site (DHS) model to predict massively parallel reporter assay (MPRA) measurements. A DHS is a stretch of chromosomal DNA that is physically unpacked and open—making it easy for the DNase I cutting enzyme to cleave—which marks active regulatory regions, and an MPRA tests thousands of candidate DNA sequences simultaneously inside living cells by measuring reporter RNA produced from each sequence. They call the fitted predictor DHS64-MPRA (<a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC12622110.1/media-1.pdf#page=31">Supplementary Fig. 13A–B</a>), fine-tuned from a pretrained model predicting DNA openness across 64 human cell and tissue types. Training overlap prevents a clean rescore on the frozen split (§3a). The strongest observed prediction by median R², <code>mix</code>, reaches <strong>0.4444</strong> against the raw oracle’s <strong>0.7852</strong> [I]. It uses inputs withheld from solvers. The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11525185/">Malinois study</a>—a published deep-learning enhancer predictor—uses another library [B], meaning a different physical pool of synthesized DNA molecules measured in another lab's MPRA. Transfer here failed at 0.0064 median R² [I].</li>
 <li><strong>Best existing result and source (open problems).</strong> The literature search found no published score on the frozen errors-in-variables (EIV) residual and split [I]. <a href="https://arxiv.org/abs/2611.03806">BEND 2.0</a> (listed 2 November 2026) already evaluates off-target-penalised selection on <a href="https://zenodo.org/records/17410822">Zenodo 17410822</a>.</li>
@@ -820,8 +820,8 @@ Reviewers can start with the evidence and decision in §§1–3a. Engineers will
 <td>[E, H, L] Paired residuals on the same test families. Median r = 0.8891 with forward 15-mers (exact 15-letter substrings on the supplied DNA strand only, ignoring reverse complements), 0.9109 with ridge and 0.8965 without control shift. Restricted positive agreement ≈ 0.7462 by arithmetic below. Selection-dependent yield variability remains unmeasured.</td>
 </tr>
 <tr>
-<td>Reliability (pipeline) — standard deviation (SD) of the primary metric across 3+ seeds of the privileged reference</td>
-<td><code>mix</code> sample SD <strong>0.000000</strong> for median and pooled R² over three refits [I]. All three prediction arrays were identical.</td>
+<td>Reliability (pipeline) — standard deviation (SD) of the primary metric across 3+ seeds</td>
+<td><strong>Admissible comparator: U[R] = 0.012473038852874357, U[P] = 0.039999999999999994</strong> over three seeds — these are the values the §6 threshold formula uses, and the ones to read. For the privileged <code>mix</code>, sample SD is <strong>0.000000</strong> for median and pooled R² over three refits [I], because all three prediction arrays were identical. That zero is determinism, <strong>not</strong> precision, and must not be read as a reliability claim: it measures a deterministic pipeline re-run on identical data and tells you nothing about sampling uncertainty.</td>
 <td>Seeds 42, 43 and 44 changed the boosting estimator’s random seed. The authors recomputed the deterministic projection on the same design families and refit both components. Ridge is deterministic. Sequence features, controls, grouping and test outcomes stayed fixed. This measures run-to-run variation on these data.</td>
 </tr>
 <tr>
@@ -830,9 +830,14 @@ Reviewers can start with the evidence and decision in §§1–3a. Engineers will
 <td>We checked the paper, supplement and released folds, searched by file name, title, model and record number, and reviewed the <a href="https://api.openalex.org/works?filter=cites:W4414715301">OpenAlex citations to W4414715301</a>. No common leaderboard follows from these results.</td>
 </tr>
 <tr>
+<td><strong>Off-the-shelf pass, admissible</strong></td>
+<td>Median residual R² <strong>0.4526</strong>, portfolio yield <strong>0.620</strong>, measured — the frontier of four AI agents over 30 graded submissions on solver-legal inputs only (§6.3c).</td>
+<td>This is the number the skill asks for: the best a capable solver reaches from the public statement alone, measured rather than estimated. <strong>The 0.23118743170434777 called the “admissible baseline” elsewhere is not this number.</strong> It is the organizers' own bagged 4-mer ridge and functions as a reproducibility floor; an agent exceeded it within 26 minutes, and it is retained only as the origin of the reward map <code>g</code>. Treating it as the off-the-shelf pass is what set the thresholds too low.</td>
+</tr>
+<tr>
 <td>Open target</td>
-<td><strong>Provisional choice.</strong> Use the best admissible seed mean on each metric, subject to the null floor. §6 calculates the illustrative <code>mix</code> margin once, outside competition.</td>
-<td>The operational test is <code>B &lt; T ≤ C</code> with separation from measured uncertainties [N]. See §12 for the missing runs.</td>
+<td><strong>Provisional choice.</strong> The thresholds in force (R 0.31428297628867957, P 0.516) sit <strong>below</strong> the measured off-the-shelf pass above and are therefore not a valid open-problem target. §6.3c proposes R <strong>0.5025</strong> and P <strong>0.64</strong>, both above the frontier; that proposal is not adopted and its P branch is unresolved.</td>
+<td>The operational test is <code>B &lt; T ≤ C</code> with separation from measured uncertainties [N]. Until the revision is settled this row carries no adopted value, and the document should not be converted on the figures in force. See §12.</td>
 </tr>
 </tbody>
 </table>
@@ -1954,9 +1959,19 @@ from was measured separately, and the thresholds that follow from each differ sh
 <td style="text-align: right;">—</td>
 </tr>
 <tr>
-<td>Threshold in force during the agent test</td>
+<td>Seed uncertainty U of the admissible comparator</td>
+<td style="text-align: right;">0.012473038852874357</td>
+<td style="text-align: right;">0.039999999999999994</td>
+</tr>
+<tr>
+<td>Unrounded <code>Traw</code> from the §6 formula</td>
+<td style="text-align: right;">0.31428297628867957</td>
+<td style="text-align: right;">0.5146666666666667</td>
+</tr>
+<tr>
+<td><strong>Threshold in force</strong> during the agent test</td>
 <td style="text-align: right;"><strong>0.31428297628867957</strong></td>
-<td style="text-align: right;"><strong>0.5146666666666667</strong> (129 of 250 votes)</td>
+<td style="text-align: right;"><strong>0.516</strong> (<code>Vmin</code> = 129 of 250 votes)</td>
 </tr>
 <tr>
 <td>Best agent observed, 30 graded submissions</td>
@@ -1970,6 +1985,17 @@ from was measured separately, and the thresholds that follow from each differ sh
 </tr>
 </tbody>
 </table>
+<p>Two cautions on reading that table. <strong>P has two values because the vote grid is integral.</strong> §6 step 5
+computes an unrounded <code>Traw[P]</code> and then fixes the threshold at <code>Vmin/250</code> for an integer <code>Vmin</code>; 129 votes
+is 0.516, and it is 0.516 that the verifier enforces — <code>grade.py</code> rejects any calibration whose <code>T[P]</code> is not
+exactly <code>Vmin/250</code>. No pass verdict in the agent test turns on the difference, because no submission landed
+between the two, which is luck rather than design. <strong>And the two “best agent” figures are different
+submissions</strong>: R 0.4526 is Neon's sixth attempt (P 0.612) and P 0.620 is its fourth (R 0.4369). No single
+submission achieved both.</p>
+<p>The <code>U</code> row matters for reproducing the thresholds. Applying 15 % of the span to
+the admissible baseline gives the R threshold exactly, but for P it gives 0.4484; the value in force came from
+the other branch of <code>Traw = B + max(0.15 × (C − B), 3 × U)</code>, namely <code>3 × U[P]</code> = 0.12. Without <code>U</code> printed,
+a reader checking the arithmetic cannot reproduce it.</p>
 <p><strong>What the agent test showed.</strong> Four arms received only §4 and the public input tables,
 offline, CPU only. Thirty submissions were graded by the private verifier on withheld
 candidate families.</p>
@@ -2020,8 +2046,8 @@ candidate families.</p>
 </tbody>
 </table>
 <figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 915" width="1020" height="915" role="img" aria-labelledby="f5_stairs-st-title f5_stairs-st-desc">
-<title id="f5_stairs-st-title">Best score reached so far against elapsed time, for three agents</title>
-<desc id="f5_stairs-st-desc">Two panels. The upper panel plots residual accuracy R squared, the lower portfolio yield P, both against minutes since the agent started. Each bold line is a staircase: the best value that agent had reached by that moment, so it never falls. Faint markers show individual attempts, which do move up and down. A dashed line marks each pass threshold, and a ringed marker the first submission that cleared both halves at once. Neon reaches the pass line at twenty-six minutes on its second attempt, Sol at forty-seven minutes on its fifth; Opus produced one attempt at seven minutes and then crashed. Series are distinguished by line style and marker shape as well as colour.</desc>
+<title id="f5_stairs-st-title">Best score reached so far against elapsed time, for four agents</title>
+<desc id="f5_stairs-st-desc">Two panels. The upper panel plots residual accuracy R squared, the lower portfolio yield P, both against minutes since the agent started. Each bold line is a staircase: the best value that agent had reached by that moment, so it never falls. Faint markers show individual attempts, which do move up and down. A dashed line marks each pass threshold, and a ringed marker the first submission that cleared both halves at once. Three arms reach the pass line: Neon at twenty-six minutes on its second attempt, Opus 5.5 on Claude Code at thirty-nine minutes on its second, and Sol at forty-seven minutes on its fifth. A fourth arm, the same Opus model on another platform, produced one attempt at seven minutes and then crashed without passing. Series are distinguished by line style and marker shape as well as colour.</desc>
 <rect width="1020" height="915" fill="#ffffff"/>
 <text x="74" y="40" font-size="17" font-weight="700" fill="#191919">How the agents climbed: best score reached, against time</text>
 <text x="74" y="62" font-size="12" fill="#666666">Each bold line is a staircase — the best that agent had achieved by that minute, so it can only rise. Individual attempts (faint) rise and fall.</text>
@@ -2102,7 +2128,7 @@ candidate families.</p>
 <line x1="74" y1="635.5" x2="912" y2="635.5" stroke="#ededed" stroke-width="1"/>
 <text x="66" y="639.5" font-size="10.5" fill="#666666" text-anchor="end">0.60</text>
 <line x1="74" y1="732.4" x2="912" y2="732.4" stroke="#191919" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="426" y="725.4" font-size="10.5" font-weight="700" fill="#191919">pass threshold 0.5147</text>
+<text x="426" y="725.4" font-size="10.5" font-weight="700" fill="#191919">pass threshold 0.516</text>
 <line x1="74" y1="840" x2="912" y2="840" stroke="#191919" stroke-width="1.6"/>
 <text x="74.0" y="857" font-size="10.5" fill="#666666" text-anchor="middle">0</text>
 <text x="189.6" y="857" font-size="10.5" fill="#666666" text-anchor="middle">20</text>
@@ -2158,16 +2184,21 @@ candidate families.</p>
 <p>Each bold line is a staircase: the best that agent had reached by that minute, so it can
 only rise. The faint markers are individual attempts, which do fall as well as rise — an
 agent can make itself worse, and several did.</p>
-<p>Three of the four arms passed, and <strong>portfolio yield, not residual accuracy, decided every
-pass boundary</strong>: the weakest completed arm already cleared R on its first attempt. The
+<p>Three of the four arms passed. For the <strong>two arms that cleared R immediately</strong>, portfolio yield was the
+binding half: Sol and Neon both exceeded the R threshold on their first submission and waited on P. That is
+not true of every arm — the Claude Code arm's first attempt scored R 0.3135, just <strong>below</strong> the 0.31428
+threshold, and the crashed arm reached only 0.2963 — so R was binding where the arm was weakest. The
 fourth arm crashed on a platform output filter after one valid submission; rerun on a
 different platform the same model completed normally and passed at its second attempt, so
 that crash measures the platform, not the model.</p>
 <p>More attempts did not mean a better result. Sol 6.2 took nineteen attempts and plateaued
 from about the eleventh; Neon reached a higher score on both halves in six.</p>
-<p><strong>Consequence.</strong> A threshold set at 15 % of the span above a <em>privileged</em> reference lands
-below what unaided agents reach, which is the wrong bar for an open problem. Setting it
-instead at 15 % of the span remaining above the measured agent frontier gives:</p>
+<p><strong>Consequence.</strong> The thresholds in force were set at 15 % of the span above the <strong>admissible</strong> baseline, and
+that baseline is the problem: an agent beat it within half an hour, so the bar it implies is not a bar at all.
+(Had the threshold instead been anchored on the <em>privileged</em> <code>mix</code>, §6 step 5 would have given R 0.49554936464223004
+— <strong>above</strong> every score any agent reached. The privileged anchor was not the cause of the low bar; the weak
+admissible baseline was.) Setting the threshold instead at 15 % of the span remaining above the measured agent
+frontier gives:</p>
 <table>
 <thead>
 <tr>
@@ -2184,14 +2215,24 @@ instead at 15 % of the span remaining above the measured agent frontier gives:</
 </tr>
 <tr>
 <td>P threshold</td>
-<td style="text-align: right;">0.5146666666666667</td>
-<td style="text-align: right;"><strong>0.6399</strong></td>
+<td style="text-align: right;">0.516 (<code>Vmin</code> 129)</td>
+<td style="text-align: right;"><strong>0.64</strong> (<code>Vmin</code> <strong>160</strong>)</td>
 </tr>
 </tbody>
 </table>
+<p>The P figure is 0.64 and not the 0.6399 that 15 % of the remaining span returns, because <code>T[P]</code> must be
+<code>Vmin/250</code> for an integer <code>Vmin</code>: 0.6399 × 250 = 159.975, so <code>Vmin</code> = 160 and the legal threshold is 0.64.
+<strong>Under the proposed pair, none of the 30 graded submissions passes</strong> — not one reaches either threshold even
+on its own. That is the strongest argument for the revision and the clearest statement of what it costs.</p>
+<p>One caution the authors owe a reviewer: the proposed <strong>R</strong> threshold clears the measured frontier by 0.0499,
+about four times <code>U[R]</code>, which is comfortable. The proposed <strong>P</strong> threshold clears the frontier by only
+0.020, which is <em>inside</em> <code>U[P]</code> = 0.040. Applying §6's own <code>max(0.15 × span, 3 × U)</code> rule to P would give
+0.620 + 0.12 = <strong>0.74</strong>, still below the 0.7527 ceiling and therefore legal. The revision as tabled silently
+takes the span branch for P; either the uncertainty branch should be applied, or §6 must say why it is waived.</p>
 <p><strong>This revision is proposed, not adopted.</strong> It rests on three complete arms and one crash.
 Before it is fixed in the specification, at least two further complete arms must be run,
 and the strongest arm must run to its full budget rather than stopping at six attempts.
+The unresolved P-threshold branch above must also be settled.
 Record: <code>docs/agent_test/20261217_multimodel.md</code>.</p>
 <h4>4. Derive the calibration ceilings</h4>
 <p><strong>Prediction [H, L].</strong> Sort the 12 oracle R² values in the private audit below. Freeze their median. The exact decimal arithmetic is <code>C[R] = (0.7796061014388044 + 0.7907093564276483)/2 = 0.78515772893322635</code>. In the pinned binary64 runtime the median serializes as <code>0.7851577289332263</code>. The six-decimal figure <code>0.785158</code> is for reading only. Replacing the rounded input lowers the headroom branch of T[R] by <code>0.15 × (0.785158 − 0.78515772893322635) = 4.06600160475e−8</code> in decimal arithmetic. T[R] changes by that amount if headroom governs before and after. The uncertainty branch is unchanged. At a branch switch the decrease can be smaller.</p>
@@ -2771,7 +2812,7 @@ HMC3 0.8841980612805834 0.758323049756698 -0.0005436984435005
 <li><strong>Portfolio and joint calibration.</strong> Measure the repaired gate with the §6 runs, including the target-only ranking and matched controls. Record per-target yield uncertainty, selected-portfolio stability, the empirical matched-control distribution, B/U/T, the integer pass count and seed-specific expected passes and rewards for §9. Check joint feasibility and the effect of target selection on inspected summaries. BEND’s utility cannot set a yield target.</li>
 <li>Verify the historical non-ENCODE grouping against the original panel records before making any subgroup claim. Confirm C11 biological identity across the conflicting HEK293 and HEK293T descriptions. Reconcile the reported 0.897 with the audit median (§3a).</li>
 <li>No complete training-cutoff or contamination audit, installed-package example scan, successful leak-closure test, or proof against compressed or memorized lookup. Confirm the attribution mechanism for blinded CC BY derivatives and the release restrictions with the organizer.</li>
-<li>Key files, checker, reference artifact, frozen versions and §9 tests await conversion and independent reproduction. Verify development and inference caps, actual compute, expert effort, and self-check transfer and reliability. Cheap and strong agent runs are no longer outstanding: four arms and 30 graded submissions are reported in §3c, spanning a cheap model (Sol 6.2) and two strong ones (Gemini 4 Neon, Claude Opus 5.5). What they do <strong>not</strong> yet settle is the threshold revision, which needs at least one further complete arm and the strongest arm run to the full budget rather than stopped early. Estimates in §3 are unprofiled. Confirm the provisional GPU guarantee, package and archive policy, result contract, full fold quota and order of local aggregation.</li>
+<li>Key files, checker, reference artifact, frozen versions and §9 tests await conversion and independent reproduction. Verify development and inference caps, actual compute, expert effort, and self-check transfer and reliability. Cheap and strong agent runs are no longer outstanding: four arms and 30 graded submissions are reported in §3c, spanning a cheap model (Sol 6.2) and two strong ones (Gemini 4 Neon, Claude Opus 5.5). What they do <strong>not</strong> yet settle is the threshold revision, which needs at least <strong>two</strong> further complete arms (matching §6.3c) and the strongest arm run to the full budget rather than stopped early. Estimates in §3 are unprofiled. Confirm the provisional GPU guarantee, package and archive policy, result contract, full fold quota and order of local aggregation.</li>
 <li>Expert approval of the restricted panel, capacity, gate, uncertainty rule, thresholds, weights, comparator and expected checks is outstanding. Author identity for credit, sharing agreement and final confirmation remain open.</li>
 </ul>
 <h2>13. Readiness</h2>

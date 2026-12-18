@@ -1,7 +1,7 @@
 # Multi-model agent test on T3, graded on the hidden candidate batch
 
 **Date:** 2026-12-17 (runs started 2026-12-15 02:50Z). Graded with the private verifier
-(`tests/grade.py --dry-run`), one grading call per snapshot, 26 snapshots in total.
+(`tests/grade.py --dry-run`), one grading call per snapshot, 30 snapshots in total (19 + 6 + 4 + 1).
 
 ## What was run
 
@@ -70,7 +70,7 @@ markers are individual attempts, which fall as well as rise.
 
 ## The finding that matters
 
-**The task as currently thresholded is passed by both complete arms.**
+**The task as currently thresholded is passed by three of the four arms.**
 
 - Sol 6.2 first passes at **attempt 5 of 19**.
 - Neon first passes at **attempt 2 of 6**.
@@ -82,7 +82,7 @@ Measured frontier, against the four numbers in §3:
 | Quantity | R (residual accuracy) | P (portfolio yield) |
 |---|---|---|
 | Admissible baseline | 0.2312 | 0.3947 |
-| Current pass threshold | 0.31428 | 0.51467 |
+| Current pass threshold | 0.31428297628867957 | 0.516 (`Vmin` 129 of 250; 0.51467 is the unrounded `Traw`) |
 | **Best agent observed** | **0.4526** (Neon 06) | **0.620** (Neon 04) |
 | Cross-replicate oracle ceiling | 0.7852 | 0.7527 |
 | Share of headroom reached | **40.0 %** | **62.9 %** |
@@ -100,7 +100,7 @@ frontier, not above a privileged-feature proxy. Setting the target at the fronti
 | | Current | Proposed |
 |---|---:|---:|
 | R threshold | 0.31428 | **0.5025** |
-| P threshold | 0.51467 | **0.6399** |
+| P threshold | 0.516 (`Vmin` 129) | **0.64** (`Vmin` 160; 0.6399 is off the vote grid) |
 
 This is a **proposal, not a decision**, and it rests on three complete arms, one of
 which crashed. Before adopting it: run at least one more complete arm, and let the
