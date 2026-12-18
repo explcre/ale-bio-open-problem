@@ -116,6 +116,20 @@ strongest arm run to its full budget rather than stopping at six attempts.
 3. **The task is independently discoverable.** Neon reconstructed the exact residual
    projection from the supplied tables to 2e-14 and identified C02, C04 and C08 as the
    dominant off-target failure lines, without access to organizer material. Two agents
-   finding the same structure is evidence the statement is complete and unambiguous.
+   finding the same structure is evidence the statement carries enough to rebuild the endpoint.
+   It is **not** evidence that the statement is unambiguous — see point 5.
 4. **Compute stays trivial.** Every arm ran CPU-only. Grading one submission costs
    between 20 and 45 s.
+5. **One arm found a real defect in the handout.** The Claude Code arm reported that the
+   known-conditions paragraph said activity was *centered* without saying on what, so a
+   program could reasonably center the candidate partition on its own per-line means rather
+   than on the frozen design means. The two conventions differ by a per-line constant and
+   nothing in the solver's inputs distinguishes them, so a correct program could lose R2 on a
+   coin flip. The wording was fixed on 2026-12-17 in both the task document and
+   `package/instruction.md`.
+
+   **All 30 submissions below were graded against the pre-fix wording.** The arena copies under
+   `arena/*/instruction.md` are deliberately left as they were, because they are the record of
+   what each agent actually read. The fix removes a trap rather than changing the endpoint, the
+   thresholds or the scoring, so the scores stand; but a rerun after the fix should, if anything,
+   score slightly higher, and the measured agent frontier is therefore a mild **under**estimate.
