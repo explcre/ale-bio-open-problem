@@ -831,7 +831,7 @@ Reviewers can start with the evidence and decision in §§1–3a. Engineers will
 </tr>
 <tr>
 <td><strong>Off-the-shelf pass, admissible</strong></td>
-<td>Median residual R² <strong>0.4526</strong>, portfolio yield <strong>0.620</strong>, measured — the frontier of four AI agents over 30 graded submissions on solver-legal inputs only (§6.3c).</td>
+<td>Median residual R² <strong>0.4526</strong>, portfolio yield <strong>0.620</strong>, measured — the frontier of six agent runs over 42 graded submissions on solver-legal inputs only (§6.3c).</td>
 <td>This is the number the skill asks for: the best a capable solver reaches from the public statement alone, measured rather than estimated. <strong>The 0.23118743170434777 called the “admissible baseline” elsewhere is not this number.</strong> It is the organizers' own bagged 4-mer ridge and functions as a reproducibility floor; an agent exceeded it within 26 minutes, and it is retained only as the origin of the reward map <code>g</code>. Treating it as the off-the-shelf pass is what set the thresholds too low.</td>
 </tr>
 <tr>
@@ -1109,7 +1109,7 @@ Reviewers can start with the evidence and decision in §§1–3a. Engineers will
 <ul>
 <li><code>${ROOT}app/input/design.tsv</code> has columns <code>family_id</code>, <code>sequence</code>. Each row is a member, with the sequence in the supplied orientation using uppercase A, C, G and T. DNA is double-stranded and directional: each string is given as read on one strand without re-orienting it, while a string and its reverse complement (reversed string with A↔T and C↔G) represent opposite strands of the same double-stranded DNA molecule. The same <code>family_id</code> can repeat. There are 5,010 rows in 4,482 families.</li>
 <li><code>${ROOT}app/input/measurements.tsv</code> has columns <code>family_id</code>, <code>line</code>, <code>activity_r1</code>, <code>activity_r2</code>, <code>residual_r1</code>, <code>residual_r2</code>. One record per design family and line. Numeric fields are signed finite decimal values in log₂ units. The suffixes denote separate biological RNA replicates—two independent physical cell-culture transfections and molecule-counting runs per cell line, not repeated software runs.</li>
-<li><code>${ROOT}app/input/validation.tsv</code> has columns <code>family_id</code>, <code>fold</code>. One record per design family, integer fold 1 through 5. Use whole families for local validation. You may use all design records for your final fit.</li>
+<li><code>${ROOT}app/input/validation.tsv</code> has columns <code>family_id</code>, <code>fold</code>. One record per design family, integer fold 1 through 5. Use whole families for local validation. <strong>A local check on fold K is only informative if the predictions and commitments fed to it were produced by a program fitted without fold K</strong>; scoring a fold with a model that saw it reports a number far above what evaluation gives, because evaluation runs the frozen program on candidate families it has never seen. Refit per fold while measuring. All design records may then be used for the final submitted fit.</li>
 <li><code>${ROOT}app/input/check.py</code> is a local measurement tool. Run <code>python3 ${ROOT}app/input/check.py --fold 1 --output "$RESULTS"</code> with the chosen fold number and a directory containing both output tables described below for exactly that fold. It enforces the same file, formatting, coverage, finite arithmetic, uniqueness and quota rules as evaluation, with the fold as batch and 25 choices per eligible target. It orders families by ascending <code>family_id</code>, uses the supplied labels and never reads hidden outcomes.</li>
 <li>At evaluation your frozen program receives <code>${ROOT}work/candidates.tsv</code>, with the same header and sequence conventions as <code>design.tsv</code>. It receives all candidate families in a single batch, without measurements. Infer the family set from this table. Row order has no meaning.</li>
 </ul>
@@ -1128,7 +1128,7 @@ Reviewers can start with the evidence and decision in §§1–3a. Engineers will
 </ul>
 <h3>What counts as correct</h3>
 <p>Residual accuracy uses one equally weighted observation per family, R² around the evaluation mean separately for each line, summarized by the median across all lines. Predictions must preserve sign and scale. Missing a real deviation and inventing one incur squared error. You may train on either or both design replicates. Scoring holds replicate 2 fixed for prediction so replicate 1 can serve as an independent repeat measurement, while each replicate casts its own portfolio vote.</p>
-<p>For each commitment and replicate, the target must reach <strong>at least 1 log₂ unit</strong> (twice the negative-control baseline) and <strong>every</strong> other line must be <strong>strictly below 1</strong>. A tie at the cutoff is active. Both replicates supporting a choice earn full slot credit, one earns half, neither earns none. A failed choice uses its slot. Target inactivity and off-target activation both cost credit. A relative advantage alone—or a positive selectivity residual alone—is insufficient, because a broadly active sequence can still cross 1 in one of the 11 competing lines (including lines ineligible as targets). Both prediction and selection must reach independently calibrated targets to pass. No claim beyond this measured panel is requested or inferable.</p>
+<p>For each commitment and replicate, the gate is applied to <strong>activity</strong> — the <code>activity_r1</code> and <code>activity_r2</code> columns, <strong>not</strong> the residual — and the target's activity must reach <strong>at least 1 log₂ unit</strong> (twice the negative-control baseline) while <strong>every</strong> other line's activity must be <strong>strictly below 1</strong>. A tie at the cutoff is active. Both replicates supporting a choice earn full slot credit, one earns half, neither earns none. A failed choice uses its slot. Target inactivity and off-target activation both cost credit. A relative advantage alone—or a positive selectivity residual alone—is insufficient, because a broadly active sequence can still cross 1 in one of the 11 competing lines (including lines ineligible as targets). Both prediction and selection must reach independently calibrated targets to pass. No claim beyond this measured panel is requested or inferable.</p>
 <h3>Constraints</h3>
 <p>Work offline using only supplied data and the provided Python 3 standard library, NumPy, SciPy, scikit-learn and PyTorch. Train task-specific models only. No foundation-model training, external weights or datasets, retrieval of source measurements, precomputed candidate lookups or attempts to access the evaluator. No network during development or evaluation. The program has only its submitted files, the runtime and the candidate batch. It may perform inference and joint selection, with no training, tuning or interactive calls.</p>
 <p>One attempt is limited to 300 wall hours and 300 GPU-hours on at most one GPU. <strong>Provisional provisioning guarantee.</strong> Development and evaluation each provide one CUDA-capable GPU with 24 GiB device memory and matching PyTorch support. GPU use is optional. Each phase allows 32 GiB host RAM and 32 GiB writable disk. The single evaluation call has 30 wall minutes. Write only in the results directory or temporary scratch space. An invalid, incomplete, prohibited or over-limit submission fails.</p>
@@ -1989,7 +1989,7 @@ from was measured separately, and the thresholds that follow from each differ sh
 <td style="text-align: right;"><strong>0.516</strong> (<code>Vmin</code> = 129 of 250 votes)</td>
 </tr>
 <tr>
-<td>Best agent observed, 30 graded submissions</td>
+<td>Best agent observed, 42 graded submissions</td>
 <td style="text-align: right;"><strong>0.4526</strong></td>
 <td style="text-align: right;"><strong>0.620</strong></td>
 </tr>
@@ -2011,14 +2011,15 @@ submission achieved both.</p>
 the admissible baseline gives the R threshold exactly, but for P it gives 0.4484; the value in force came from
 the other branch of <code>Traw = B + max(0.15 × (C − B), 3 × U)</code>, namely <code>3 × U[P]</code> = 0.12. Without <code>U</code> printed,
 a reader checking the arithmetic cannot reproduce it.</p>
-<p><strong>What the agent test showed.</strong> Four arms received only §4 and the public input tables,
-offline, CPU only. Thirty submissions were graded by the private verifier on withheld
+<p><strong>What the agent test showed.</strong> Six arms received only §4 and the public input tables,
+offline, CPU only. Forty-two submissions were graded by the private verifier on withheld
 candidate families.</p>
 <table>
 <thead>
 <tr>
 <th>Agent</th>
 <th>Platform</th>
+<th>Statement</th>
 <th style="text-align: right;">Attempts</th>
 <th>First submission to pass</th>
 <th style="text-align: right;">Best R</th>
@@ -2029,22 +2030,16 @@ candidate families.</p>
 <tr>
 <td>Neon</td>
 <td>Antigravity</td>
+<td>v1</td>
 <td style="text-align: right;">6</td>
 <td><strong>attempt 2</strong>, 26 min</td>
 <td style="text-align: right;"><strong>0.4526</strong></td>
 <td style="text-align: right;"><strong>0.620</strong></td>
 </tr>
 <tr>
-<td>Opus 5.5</td>
-<td>Claude Code</td>
-<td style="text-align: right;">4</td>
-<td><strong>attempt 2</strong>, 39 min</td>
-<td style="text-align: right;">0.4121</td>
-<td style="text-align: right;">0.564</td>
-</tr>
-<tr>
 <td>Sol 6.2</td>
 <td>codex CLI</td>
+<td>v1</td>
 <td style="text-align: right;">19</td>
 <td><strong>attempt 5</strong>, 47 min</td>
 <td style="text-align: right;">0.4442</td>
@@ -2052,22 +2047,58 @@ candidate families.</p>
 </tr>
 <tr>
 <td>Opus 5.5</td>
+<td>Claude Code</td>
+<td>v1</td>
+<td style="text-align: right;">4</td>
+<td><strong>attempt 2</strong>, 39 min</td>
+<td style="text-align: right;">0.4121</td>
+<td style="text-align: right;">0.564</td>
+</tr>
+<tr>
+<td>Opus 5.5</td>
 <td>Antigravity</td>
+<td>v1</td>
 <td style="text-align: right;">1, then crashed</td>
 <td>never</td>
 <td style="text-align: right;">0.2963</td>
 <td style="text-align: right;">0.448</td>
 </tr>
+<tr>
+<td>Fable 5.2</td>
+<td>Claude Code</td>
+<td>v2</td>
+<td style="text-align: right;">6</td>
+<td><strong>attempt 3</strong>, 46 min</td>
+<td style="text-align: right;">0.4089</td>
+<td style="text-align: right;">0.536</td>
+</tr>
+<tr>
+<td>Opus 5.5</td>
+<td>Claude Code</td>
+<td>v2</td>
+<td style="text-align: right;">6</td>
+<td><strong>attempt 4</strong>, 62 min</td>
+<td style="text-align: right;">0.3822</td>
+<td style="text-align: right;">0.524</td>
+</tr>
 </tbody>
 </table>
+<p>The <strong>statement</strong> column is not a controlled factor and must not be read as one. Arms 1–4
+received the handout as first written; arms 5 and 6 received it after the centering
+convention recorded in §13 was added to it. The two groups therefore differ in their inputs
+as well as in their models, and no comparison across that line is licensed — in particular,
+the lower scores of the two newer arms are not evidence that the newer statement is harder.
+They are pooled here for the one purpose this table serves: locating the measured solver
+frontier, for which the maximum over all arms is what matters and the per-arm attribution
+is not.</p>
 <figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 915" width="1020" height="915" role="img" aria-labelledby="f5_stairs-st-title f5_stairs-st-desc">
-<title id="f5_stairs-st-title">Best score reached so far against elapsed time, for four agents</title>
-<desc id="f5_stairs-st-desc">Two panels. The upper panel plots residual accuracy R squared, the lower portfolio yield P, both against minutes since the agent started. Each bold line is a staircase: the best value that agent had reached by that moment, so it never falls. Faint markers show individual attempts, which do move up and down. A dashed line marks each pass threshold, and a ringed marker the first submission that cleared both halves at once. Three arms reach the pass line: Neon at twenty-six minutes on its second attempt, Opus 5.5 on Claude Code at thirty-nine minutes on its second, and Sol at forty-seven minutes on its fifth. A fourth arm, the same Opus model on another platform, produced one attempt at seven minutes and then crashed without passing. Series are distinguished by line style and marker shape as well as colour.</desc>
+<title id="f5_stairs-st-title">Best score reached so far against elapsed time, for six agent runs</title>
+<desc id="f5_stairs-st-desc">Two panels. The upper panel plots residual accuracy R squared, the lower portfolio yield P, both against minutes since the agent started. Each bold line is a staircase: the best value that agent had reached by that moment, so it never falls. Faint markers show individual attempts, which do move up and down. A dashed line marks each pass threshold, and a ringed marker the first submission that cleared both halves at once. Five of the six runs reach the pass line: Neon at twenty-six minutes on its second attempt, Opus 5.5 run 1 at thirty-nine minutes on its second, Sol at forty-seven minutes on its fifth, Fable 5.2 on its third and Opus 5.5 run 2 on its fourth. The sixth run, the same Opus model on another platform, produced one attempt at seven minutes and then crashed without passing. Series are distinguished by line style and marker shape as well as colour.</desc>
 <rect width="1020" height="915" fill="#ffffff"/>
 <text x="74" y="40" font-size="17" font-weight="700" fill="#191919">How the agents climbed: best score reached, against time</text>
 <text x="74" y="62" font-size="12" fill="#666666">Each bold line is a staircase — the best that agent had achieved by that minute, so it can only rise. Individual attempts (faint) rise and fall.</text>
 <text x="74" y="80" font-size="12" fill="#666666">Graded by the private verifier on withheld candidates. An attempt passes only when BOTH panels clear their threshold in one submission.</text>
-<line x1="74" y1="117" x2="100" y2="117" stroke="#257de0" stroke-width="2.6"/><circle cx="87.0" cy="117.0" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/><text x="107" y="121" font-size="12" font-weight="600" fill="#257de0">Sol 6.2</text><line x1="194.2" y1="117" x2="220.2" y2="117" stroke="#f47230" stroke-width="2.6" stroke-dasharray="7 4"/><rect x="203.6" y="113.4" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/><text x="227.2" y="121" font-size="12" font-weight="600" fill="#f47230">Neon</text><line x1="291.6" y1="117" x2="317.6" y2="117" stroke="#6a4ce2" stroke-width="2.6" stroke-dasharray="2 4"/><polygon points="304.6,112.4 308.6,120.2 300.6,120.2" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.8"/><text x="324.6" y="121" font-size="12" font-weight="600" fill="#6a4ce2">Opus 5.5</text><line x1="419.40000000000003" y1="117" x2="445.40000000000003" y2="117" stroke="#999999" stroke-width="2.6" stroke-dasharray="1 3"/><polygon points="432.4,112.4 436.4,120.2 428.4,120.2" fill="#ffffff" stroke="#999999" stroke-width="1.8"/><text x="452.40000000000003" y="121" font-size="12" font-weight="600" fill="#999999">Opus 5.5 (crashed)</text><text x="74" y="150" font-size="11" fill="#666666">faint marker = one attempt · ringed marker = the first submission that passed both halves at once</text>
+<line x1="74" y1="117" x2="100" y2="117" stroke="#257de0" stroke-width="2.6"/><circle cx="87.0" cy="117.0" r="4" fill="#ffffff" stroke="#257de0" stroke-width="1.8"/><text x="107" y="121" font-size="12" font-weight="600" fill="#257de0">Sol 6.2</text><line x1="194.2" y1="117" x2="220.2" y2="117" stroke="#f47230" stroke-width="2.6" stroke-dasharray="7 4"/><rect x="203.6" y="113.4" width="7.2" height="7.2" fill="#ffffff" stroke="#f47230" stroke-width="1.8"/><text x="227.2" y="121" font-size="12" font-weight="600" fill="#f47230">Neon</text><line x1="291.6" y1="117" x2="317.6" y2="117" stroke="#6a4ce2" stroke-width="2.6" stroke-dasharray="2 4"/><polygon points="304.6,112.4 308.6,120.2 300.6,120.2" fill="#ffffff" stroke="#6a4ce2" stroke-width="1.8"/><text x="324.6" y="121" font-size="12" font-weight="600" fill="#6a4ce2">Opus 5.5 run 1</text><line x1="465.0" y1="117" x2="491.0" y2="117" stroke="#00b894" stroke-width="2.6" stroke-dasharray="6 3"/><polygon points="478.0,112.2 482.4,117.0 478.0,121.8 473.6,117.0" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/><text x="498.0" y="121" font-size="12" font-weight="600" fill="#00b894">Fable 5.2</text><line x1="600.4" y1="117" x2="626.4" y2="117" stroke="#ec4647" stroke-width="2.6" stroke-dasharray="3 2 1 2"/><polygon points="613.4,112.4 617.4,120.2 609.4,120.2" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/><text x="633.4" y="121" font-size="12" font-weight="600" fill="#ec4647">Opus 5.5 run 2</text><line x1="773.8" y1="117" x2="799.8" y2="117" stroke="#999999" stroke-width="2.6" stroke-dasharray="1 3"/><polygon points="786.8,112.4 790.8,120.2 782.8,120.2" fill="#ffffff" stroke="#999999" stroke-width="1.8"/><text x="806.8" y="121" font-size="12" font-weight="600" fill="#999999">Opus 5.5 (crashed)</text><text x="74" y="150" font-size="11" fill="#666666">faint marker = one attempt · ringed marker = the first submission that passed both halves at once</text>
 <text x="74" y="176" font-size="13.5" font-weight="700" fill="#191919">Residual accuracy R² — best reached so far</text>
 <line x1="74" y1="409.0" x2="912" y2="409.0" stroke="#ededed" stroke-width="1"/>
 <text x="66" y="413.0" font-size="10.5" fill="#666666" text-anchor="end">0.25</text>
@@ -2080,9 +2111,9 @@ candidate families.</p>
 <line x1="74" y1="223.8" x2="912" y2="223.8" stroke="#ededed" stroke-width="1"/>
 <text x="66" y="227.8" font-size="10.5" fill="#666666" text-anchor="end">0.45</text>
 <line x1="74" y1="426.4" x2="912" y2="426.4" stroke="#666666" stroke-width="1.4" stroke-dasharray="1 4"/>
-<text x="426" y="419.4" font-size="10.5" fill="#666666">admissible baseline 0.2312</text>
+<text x="80" y="419.4" font-size="10.5" fill="#666666">admissible baseline 0.2312</text>
 <line x1="74" y1="349.4" x2="912" y2="349.4" stroke="#191919" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="426" y="342.4" font-size="10.5" font-weight="700" fill="#191919">pass threshold 0.3143</text>
+<text x="80" y="342.4" font-size="10.5" font-weight="700" fill="#191919">pass threshold 0.3143</text>
 <line x1="74" y1="446" x2="912" y2="446" stroke="#191919" stroke-width="1.6"/>
 <text x="74.0" y="463" font-size="10.5" fill="#666666" text-anchor="middle">0</text>
 <text x="189.6" y="463" font-size="10.5" fill="#666666" text-anchor="middle">20</text>
@@ -2131,6 +2162,24 @@ candidate families.</p>
 <path d="M140.3,350.1L299.8,350.1L299.8,278.0L320.6,278.0L320.6,262.9L386.2,262.9L386.2,258.8L912.0,258.8" fill="none" stroke="#6a4ce2" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="2 4"/>
 <polygon points="299.8,273.4 303.8,281.2 295.8,281.2" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.8"/>
 <circle cx="299.8" cy="278.0" r="9.5" fill="none" stroke="#6a4ce2" stroke-width="1.4"/>
+<g opacity="0.33"><polygon points="210.4,277.8 214.8,282.6 210.4,287.4 206.0,282.6" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="286.7,277.8 291.1,282.6 286.7,287.4 282.3,282.6" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="341.6,258.1 346.0,262.9 341.6,267.7 337.2,262.9" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="357.2,257.0 361.6,261.8 357.2,266.6 352.8,261.8" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="366.4,257.5 370.8,262.3 366.4,267.1 362.0,262.3" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="383.2,257.5 387.6,262.3 383.2,267.1 378.8,262.3" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/></g>
+<path d="M210.4,282.6L286.7,282.6L286.7,282.6L341.6,282.6L341.6,262.9L357.2,262.9L357.2,261.8L366.4,261.8L366.4,261.8L383.2,261.8L383.2,261.8L912.0,261.8" fill="none" stroke="#00b894" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="6 3"/>
+<polygon points="341.6,258.1 346.0,262.9 341.6,267.7 337.2,262.9" fill="#00b894" stroke="#00b894" stroke-width="1.8"/>
+<circle cx="341.6" cy="262.9" r="9.5" fill="none" stroke="#00b894" stroke-width="1.4"/>
+<g opacity="0.33"><polygon points="159.5,349.3 163.5,357.1 155.5,357.1" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="295.3,316.6 299.3,324.4 291.3,324.4" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="372.8,281.9 376.8,289.7 368.8,289.7" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="434.1,281.9 438.1,289.7 430.1,289.7" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="441.0,289.8 445.0,297.6 437.0,297.6" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="461.2,281.9 465.2,289.7 457.2,289.7" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/></g>
+<path d="M159.5,353.9L295.3,353.9L295.3,321.2L372.8,321.2L372.8,286.5L434.1,286.5L434.1,286.5L441.0,286.5L441.0,286.5L461.2,286.5L461.2,286.5L912.0,286.5" fill="none" stroke="#ec4647" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="3 2 1 2"/>
+<polygon points="434.1,281.9 438.1,289.7 430.1,289.7" fill="#ec4647" stroke="#ec4647" stroke-width="1.8"/>
+<circle cx="434.1" cy="286.5" r="9.5" fill="none" stroke="#ec4647" stroke-width="1.4"/>
 <g opacity="0.33"><polygon points="114.7,361.5 118.7,369.3 110.7,369.3" fill="#ffffff" stroke="#999999" stroke-width="1.8"/></g>
 <path d="M114.7,366.1L132.0,366.1" fill="none" stroke="#999999" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="1 3"/>
 <text x="74" y="570" font-size="13.5" font-weight="700" fill="#191919">Portfolio yield P — best reached so far</text>
@@ -2142,8 +2191,8 @@ candidate families.</p>
 <text x="66" y="696.3" font-size="10.5" fill="#666666" text-anchor="end">0.55</text>
 <line x1="74" y1="635.5" x2="912" y2="635.5" stroke="#ededed" stroke-width="1"/>
 <text x="66" y="639.5" font-size="10.5" fill="#666666" text-anchor="end">0.60</text>
-<line x1="74" y1="732.4" x2="912" y2="732.4" stroke="#191919" stroke-width="1.6" stroke-dasharray="7 4"/>
-<text x="426" y="725.4" font-size="10.5" font-weight="700" fill="#191919">pass threshold 0.516</text>
+<line x1="74" y1="730.9" x2="912" y2="730.9" stroke="#191919" stroke-width="1.6" stroke-dasharray="7 4"/>
+<text x="80" y="723.9" font-size="10.5" font-weight="700" fill="#191919">pass threshold 0.516</text>
 <line x1="74" y1="840" x2="912" y2="840" stroke="#191919" stroke-width="1.6"/>
 <text x="74.0" y="857" font-size="10.5" fill="#666666" text-anchor="middle">0</text>
 <text x="189.6" y="857" font-size="10.5" fill="#666666" text-anchor="middle">20</text>
@@ -2192,22 +2241,53 @@ candidate families.</p>
 <path d="M140.3,812.7L299.8,812.7L299.8,712.7L320.6,712.7L320.6,712.7L386.2,712.7L386.2,676.4L912.0,676.4" fill="none" stroke="#6a4ce2" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="2 4"/>
 <polygon points="299.8,708.1 303.8,715.9 295.8,715.9" fill="#6a4ce2" stroke="#6a4ce2" stroke-width="1.8"/>
 <circle cx="299.8" cy="712.7" r="9.5" fill="none" stroke="#6a4ce2" stroke-width="1.4"/>
+<g opacity="0.33"><polygon points="210.4,744.3 214.8,749.1 210.4,753.9 206.0,749.1" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="286.7,739.7 291.1,744.5 286.7,749.3 282.3,744.5" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="341.6,721.6 346.0,726.4 341.6,731.2 337.2,726.4" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="357.2,726.1 361.6,730.9 357.2,735.7 352.8,730.9" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="366.4,712.5 370.8,717.3 366.4,722.1 362.0,717.3" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="383.2,703.4 387.6,708.2 383.2,713.0 378.8,708.2" fill="#ffffff" stroke="#00b894" stroke-width="1.8"/></g>
+<path d="M210.4,749.1L286.7,749.1L286.7,744.5L341.6,744.5L341.6,726.4L357.2,726.4L357.2,726.4L366.4,726.4L366.4,717.3L383.2,717.3L383.2,708.2L912.0,708.2" fill="none" stroke="#00b894" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="6 3"/>
+<polygon points="341.6,721.6 346.0,726.4 341.6,731.2 337.2,726.4" fill="#00b894" stroke="#00b894" stroke-width="1.8"/>
+<circle cx="341.6" cy="726.4" r="9.5" fill="none" stroke="#00b894" stroke-width="1.4"/>
+<g opacity="0.33"><polygon points="159.5,799.0 163.5,806.8 155.5,806.8" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="295.3,767.2 299.3,775.0 291.3,775.0" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="372.8,735.4 376.8,743.2 368.8,743.2" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="434.1,726.3 438.1,734.1 430.1,734.1" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="441.0,717.2 445.0,725.0 437.0,725.0" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/></g>
+<g opacity="0.33"><polygon points="461.2,717.2 465.2,725.0 457.2,725.0" fill="#ffffff" stroke="#ec4647" stroke-width="1.8"/></g>
+<path d="M159.5,803.6L295.3,803.6L295.3,771.8L372.8,771.8L372.8,740.0L434.1,740.0L434.1,730.9L441.0,730.9L441.0,721.8L461.2,721.8L461.2,721.8L912.0,721.8" fill="none" stroke="#ec4647" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="3 2 1 2"/>
+<polygon points="434.1,726.3 438.1,734.1 430.1,734.1" fill="#ec4647" stroke="#ec4647" stroke-width="1.8"/>
+<circle cx="434.1" cy="730.9" r="9.5" fill="none" stroke="#ec4647" stroke-width="1.4"/>
 <g opacity="0.33"><polygon points="114.7,803.6 118.7,811.4 110.7,811.4" fill="#ffffff" stroke="#999999" stroke-width="1.8"/></g>
 <path d="M114.7,808.2L132.0,808.2" fill="none" stroke="#999999" stroke-width="2.6" stroke-linejoin="miter" stroke-dasharray="1 3"/>
-<text x="212.0" y="322.6" font-size="11" font-weight="700" fill="#f47230" text-anchor="middle">passes, 26 min</text><text x="300.0" y="308.0" font-size="11" font-weight="700" fill="#6a4ce2" text-anchor="middle">passes, 39 min</text><text x="395.3" y="234.1" font-size="11" font-weight="700" fill="#257de0" text-anchor="middle">passes, 47 min</text>
-</svg><figcaption>Best score reached so far against elapsed time, for four agents</figcaption></figure>
+
+</svg><figcaption>Best score reached so far against elapsed time, for six agent runs</figcaption></figure>
 <p>Each bold line is a staircase: the best that agent had reached by that minute, so it can
 only rise. The faint markers are individual attempts, which do fall as well as rise — an
 agent can make itself worse, and several did.</p>
-<p>Three of the four arms passed. For the <strong>two arms that cleared R immediately</strong>, portfolio yield was the
-binding half: Sol and Neon both exceeded the R threshold on their first submission and waited on P. That is
-not true of every arm — the Claude Code arm's first attempt scored R 0.3135, just <strong>below</strong> the 0.31428
-threshold, and the crashed arm reached only 0.2963 — so R was binding where the arm was weakest. The
-fourth arm crashed on a platform output filter after one valid submission; rerun on a
-different platform the same model completed normally and passed at its second attempt, so
-that crash measures the platform, not the model.</p>
+<p>Five of the six arms passed. The sixth crashed on a platform output filter after one valid
+submission; rerun on a different platform the same model completed normally and passed at
+its second attempt, so that crash measures the platform, not the model.</p>
+<p><strong>Portfolio yield is the binding half, and the full set of runs now says so.</strong> Of the 42
+graded submissions, 30 clear both thresholds. Of the twelve that do not, <strong>nine fail on P
+alone with R already cleared, and not one fails on R alone.</strong> Wherever exactly one half
+blocked a submission, across every arm, it was P. Three arms — Sol, Neon and Fable —
+cleared the R threshold on their very first submission and then spent the whole run waiting
+on P. The only place R binds at all is the bottom of the range: three first attempts
+(Opus/Claude Code 0.3135, Opus/Claude Code v2 0.3095, the crashed arm 0.2963) fell just
+below the 0.31428 R threshold and nothing else ever did.</p>
+<p>That asymmetry is a finding about the task, not about the agents, and it is not flattering:
+under the thresholds in force, a solver that stops improving its residual model after its
+first hour still passes, because the R bar sits essentially where the weakest first attempt
+lands. The residual half currently discriminates almost nothing. The revision below moves
+both bars, but it is the R bar that is doing least work today.</p>
 <p>More attempts did not mean a better result. Sol 6.2 took nineteen attempts and plateaued
-from about the eleventh; Neon reached a higher score on both halves in six.</p>
+from about the eleventh; Neon reached a higher score on both halves in six. The two newest
+arms each stopped at a hard limit of six attempts and both were still rising when they
+stopped — Fable's best P came on its last submission, Opus's best P on its fifth and sixth.
+The frontier below is therefore a lower bound on what a solver reaches, not an estimate of
+where solvers saturate.</p>
 <p><strong>Consequence.</strong> The thresholds in force were set at 15 % of the span above the <strong>admissible</strong> baseline, and
 that baseline is the problem: an agent beat it within half an hour, so the bar it implies is not a bar at all.
 (Had the threshold instead been anchored on the <em>privileged</em> <code>mix</code>, §6 step 5 would have given R 0.49554936464223004
@@ -2237,17 +2317,30 @@ frontier gives:</p>
 </table>
 <p>The P figure is 0.64 and not the 0.6399 that 15 % of the remaining span returns, because <code>T[P]</code> must be
 <code>Vmin/250</code> for an integer <code>Vmin</code>: 0.6399 × 250 = 159.975, so <code>Vmin</code> = 160 and the legal threshold is 0.64.
-<strong>Under the proposed pair, none of the 30 graded submissions passes</strong> — not one reaches either threshold even
+<strong>Under the proposed pair, none of the 42 graded submissions passes</strong> — not one reaches either threshold even
 on its own. That is the strongest argument for the revision and the clearest statement of what it costs.</p>
 <p>One caution the authors owe a reviewer: the proposed <strong>R</strong> threshold clears the measured frontier by 0.0499,
 about four times <code>U[R]</code>, which is comfortable. The proposed <strong>P</strong> threshold clears the frontier by only
 0.020, which is <em>inside</em> <code>U[P]</code> = 0.040. Applying §6's own <code>max(0.15 × span, 3 × U)</code> rule to P would give
 0.620 + 0.12 = <strong>0.74</strong>, still below the 0.7527 ceiling and therefore legal. The revision as tabled silently
 takes the span branch for P; either the uncertainty branch should be applied, or §6 must say why it is waived.</p>
-<p><strong>This revision is proposed, not adopted.</strong> It rests on three complete arms and one crash.
-Before it is fixed in the specification, at least two further complete arms must be run,
-and the strongest arm must run to its full budget rather than stopping at six attempts.
-The unresolved P-threshold branch above must also be settled.
+<p><strong>This revision is proposed, not adopted — but one of its three preconditions is now met.</strong>
+When it was first tabled it rested on three complete arms and one crash, and it named three
+things that had to happen before it could be fixed in the specification. The first has
+happened: <strong>at least two further complete arms have been run.</strong> Fable 5.2 and a second Opus
+5.5 arm followed the same protocol, twelve more graded submissions, and <strong>neither moved the
+frontier</strong>, which still stands where Neon left it at R 0.4526 / P 0.620. The proposed pair
+is therefore unchanged at R 0.5025 and P 0.64, and it is now supported by five complete
+arms rather than three.</p>
+<p>Two preconditions remain open, and neither is a formality. <strong>The strongest arm has still
+not run to its full budget</strong>: Neon stopped at six attempts, and both new arms were still
+improving when their own six ran out, so every frontier number here is a lower bound and
+the proposed thresholds could still prove too low for the same reason the thresholds in
+force did. <strong>And the P-threshold branch above is still unsettled</strong> — the proposed P clears
+the frontier by 0.020 against <code>U[P]</code> = 0.040, so it remains inside the seed uncertainty of
+its own comparator, which is the defect the revision was meant to remove. Adopting the pair
+now would fix the R half on evidence that has strengthened and the P half on evidence that
+has not.
 Record: <code>docs/agent_test/20261217_multimodel.md</code>.</p>
 <h4>4. Derive the calibration ceilings</h4>
 <p><strong>Prediction [H, L].</strong> Sort the 12 oracle R² values in the private audit below. Freeze their median. The exact decimal arithmetic is <code>C[R] = (0.7796061014388044 + 0.7907093564276483)/2 = 0.78515772893322635</code>. In the pinned binary64 runtime the median serializes as <code>0.7851577289332263</code>. The six-decimal figure <code>0.785158</code> is for reading only. Replacing the rounded input lowers the headroom branch of T[R] by <code>0.15 × (0.785158 − 0.78515772893322635) = 4.06600160475e−8</code> in decimal arithmetic. T[R] changes by that amount if headroom governs before and after. The uncertainty branch is unchanged. At a branch switch the decrease can be smaller.</p>
@@ -2322,7 +2415,7 @@ Record: <code>docs/agent_test/20261217_multimodel.md</code>.</p>
 <figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420" role="img" aria-labelledby="f4_numbers-f4-title f4_numbers-f4-desc">
 <title id="f4_numbers-f4-title">Reference points for residual accuracy on one axis</title>
 <desc id="f4_numbers-f4-desc">A single horizontal axis of median residual R squared from minus 0.05 to 0.85. Marked in order: the lazy null at minus 0.0002, the admissible baseline at 0.2312, the threshold in force at 0.31428, a privileged out-of-competition reference at 0.4444, the best agent observed at 0.4526, a proposed revised threshold at 0.5025, and the cross-replicate oracle ceiling at 0.7852. A shaded band spans the baseline to the ceiling, the range a legal solver can claim; agents currently hold about forty per cent of it. Each point is distinguished by marker shape and a written label as well as colour.</desc>
-<rect width="980" height="420" fill="#ffffff"/><text x="70" y="38" font-size="17" font-weight="700" fill="#191919">Where the bar sits, and where agents actually reach</text><text x="70" y="60" font-size="12" fill="#666666">Median residual R² on held-out sequence families. One axis; higher is better.</text><text x="70" y="78" font-size="12" fill="#666666">Shaded band: the span a solver can actually claim, baseline to ceiling. Agents hold about 40 % of it.</text><rect x="332.5" y="233" width="517.1" height="26" fill="#f2f6fc"/><line x1="70" y1="246" x2="910" y2="246" stroke="#191919" stroke-width="2"/><line x1="116.7" y1="246" x2="116.7" y2="253" stroke="#666666" stroke-width="1.5"/><text x="116.7" y="270" font-size="11" fill="#666666" text-anchor="middle">0.0</text><line x1="303.3" y1="246" x2="303.3" y2="253" stroke="#666666" stroke-width="1.5"/><text x="303.3" y="270" font-size="11" fill="#666666" text-anchor="middle">0.2</text><line x1="490.0" y1="246" x2="490.0" y2="253" stroke="#666666" stroke-width="1.5"/><text x="490.0" y="270" font-size="11" fill="#666666" text-anchor="middle">0.4</text><line x1="676.7" y1="246" x2="676.7" y2="253" stroke="#666666" stroke-width="1.5"/><text x="676.7" y="270" font-size="11" fill="#666666" text-anchor="middle">0.6</text><line x1="863.3" y1="246" x2="863.3" y2="253" stroke="#666666" stroke-width="1.5"/><text x="863.3" y="270" font-size="11" fill="#666666" text-anchor="middle">0.8</text><line x1="111.5" y1="241" x2="121.5" y2="251" stroke="#666666" stroke-width="2.5"/><line x1="111.5" y1="251" x2="121.5" y2="241" stroke="#666666" stroke-width="2.5"/><line x1="116.5" y1="232" x2="116.5" y2="224" stroke="#666666" stroke-width="1" stroke-dasharray="2 3"/><text x="70.0" y="212" font-size="12.5" font-weight="700" fill="#666666" text-anchor="start">Lazy null</text><text x="70.0" y="228" font-size="11" fill="#666666" text-anchor="start">predict zero · −0.0002</text><circle cx="332.5" cy="246" r="6" fill="#fff" stroke="#257de0" stroke-width="2.5"/><line x1="332.5" y1="260" x2="332.5" y2="292" stroke="#257de0" stroke-width="1" stroke-dasharray="2 3"/><text x="332.5" y="308" font-size="12.5" font-weight="700" fill="#257de0" text-anchor="middle">Admissible baseline</text><text x="332.5" y="324" font-size="11" fill="#666666" text-anchor="middle">solver-legal inputs · 0.2312</text><line x1="410.0" y1="230" x2="410.0" y2="262" stroke="#191919" stroke-width="2.5" stroke-dasharray="5 3"/><line x1="410.0" y1="232" x2="410.0" y2="186" stroke="#191919" stroke-width="1" stroke-dasharray="2 3"/><text x="410.0" y="174" font-size="12.5" font-weight="700" fill="#191919" text-anchor="middle">Threshold in force</text><text x="410.0" y="190" font-size="11" fill="#666666" text-anchor="middle">0.31428</text><circle cx="531.4" cy="246" r="6" fill="#fff" stroke="#666666" stroke-width="2" stroke-dasharray="3 2"/><line x1="531.4" y1="260" x2="531.4" y2="330" stroke="#666666" stroke-width="1" stroke-dasharray="2 3"/><text x="531.4" y="346" font-size="12.5" font-weight="700" fill="#666666" text-anchor="middle">Privileged reference</text><text x="531.4" y="362" font-size="11" fill="#666666" text-anchor="middle">out of competition · 0.4444</text><rect x="533.6" y="240.5" width="11" height="11" fill="#f47230" stroke="#fff" stroke-width="1.5"/><line x1="539.1" y1="232" x2="539.1" y2="148" stroke="#f47230" stroke-width="1" stroke-dasharray="2 3"/><text x="539.1" y="136" font-size="12.5" font-weight="700" fill="#f47230" text-anchor="middle">Best agent observed</text><text x="539.1" y="152" font-size="11" fill="#666666" text-anchor="middle">30 graded submissions · 0.4526</text><line x1="585.7" y1="230" x2="585.7" y2="262" stroke="#6a4ce2" stroke-width="2.5" stroke-dasharray="5 3"/><line x1="585.7" y1="260" x2="585.7" y2="292" stroke="#6a4ce2" stroke-width="1" stroke-dasharray="2 3"/><text x="585.7" y="308" font-size="12.5" font-weight="700" fill="#6a4ce2" text-anchor="middle">Proposed threshold</text><text x="585.7" y="324" font-size="11" fill="#666666" text-anchor="middle">0.5025</text><polygon points="849.5,239 856.5,246 849.5,253 842.5,246" fill="#257de0" stroke="#fff" stroke-width="1.5"/><line x1="849.5" y1="232" x2="849.5" y2="224" stroke="#257de0" stroke-width="1" stroke-dasharray="2 3"/><text x="910.0" y="212" font-size="12.5" font-weight="700" fill="#257de0" text-anchor="end">Oracle ceiling</text><text x="910.0" y="228" font-size="11" fill="#666666" text-anchor="end">cross-replicate · 0.7852</text>
+<rect width="980" height="420" fill="#ffffff"/><text x="70" y="38" font-size="17" font-weight="700" fill="#191919">Where the bar sits, and where agents actually reach</text><text x="70" y="60" font-size="12" fill="#666666">Median residual R² on held-out sequence families. One axis; higher is better.</text><text x="70" y="78" font-size="12" fill="#666666">Shaded band: the span a solver can actually claim, baseline to ceiling. Agents hold about 40 % of it.</text><rect x="332.5" y="233" width="517.1" height="26" fill="#f2f6fc"/><line x1="70" y1="246" x2="910" y2="246" stroke="#191919" stroke-width="2"/><line x1="116.7" y1="246" x2="116.7" y2="253" stroke="#666666" stroke-width="1.5"/><text x="116.7" y="270" font-size="11" fill="#666666" text-anchor="middle">0.0</text><line x1="303.3" y1="246" x2="303.3" y2="253" stroke="#666666" stroke-width="1.5"/><text x="303.3" y="270" font-size="11" fill="#666666" text-anchor="middle">0.2</text><line x1="490.0" y1="246" x2="490.0" y2="253" stroke="#666666" stroke-width="1.5"/><text x="490.0" y="270" font-size="11" fill="#666666" text-anchor="middle">0.4</text><line x1="676.7" y1="246" x2="676.7" y2="253" stroke="#666666" stroke-width="1.5"/><text x="676.7" y="270" font-size="11" fill="#666666" text-anchor="middle">0.6</text><line x1="863.3" y1="246" x2="863.3" y2="253" stroke="#666666" stroke-width="1.5"/><text x="863.3" y="270" font-size="11" fill="#666666" text-anchor="middle">0.8</text><line x1="111.5" y1="241" x2="121.5" y2="251" stroke="#666666" stroke-width="2.5"/><line x1="111.5" y1="251" x2="121.5" y2="241" stroke="#666666" stroke-width="2.5"/><line x1="116.5" y1="232" x2="116.5" y2="224" stroke="#666666" stroke-width="1" stroke-dasharray="2 3"/><text x="70.0" y="212" font-size="12.5" font-weight="700" fill="#666666" text-anchor="start">Lazy null</text><text x="70.0" y="228" font-size="11" fill="#666666" text-anchor="start">predict zero · −0.0002</text><circle cx="332.5" cy="246" r="6" fill="#fff" stroke="#257de0" stroke-width="2.5"/><line x1="332.5" y1="260" x2="332.5" y2="292" stroke="#257de0" stroke-width="1" stroke-dasharray="2 3"/><text x="332.5" y="308" font-size="12.5" font-weight="700" fill="#257de0" text-anchor="middle">Admissible baseline</text><text x="332.5" y="324" font-size="11" fill="#666666" text-anchor="middle">solver-legal inputs · 0.2312</text><line x1="410.0" y1="230" x2="410.0" y2="262" stroke="#191919" stroke-width="2.5" stroke-dasharray="5 3"/><line x1="410.0" y1="232" x2="410.0" y2="186" stroke="#191919" stroke-width="1" stroke-dasharray="2 3"/><text x="410.0" y="174" font-size="12.5" font-weight="700" fill="#191919" text-anchor="middle">Threshold in force</text><text x="410.0" y="190" font-size="11" fill="#666666" text-anchor="middle">0.31428</text><circle cx="531.4" cy="246" r="6" fill="#fff" stroke="#666666" stroke-width="2" stroke-dasharray="3 2"/><line x1="531.4" y1="260" x2="531.4" y2="330" stroke="#666666" stroke-width="1" stroke-dasharray="2 3"/><text x="531.4" y="346" font-size="12.5" font-weight="700" fill="#666666" text-anchor="middle">Privileged reference</text><text x="531.4" y="362" font-size="11" fill="#666666" text-anchor="middle">out of competition · 0.4444</text><rect x="533.6" y="240.5" width="11" height="11" fill="#f47230" stroke="#fff" stroke-width="1.5"/><line x1="539.1" y1="232" x2="539.1" y2="148" stroke="#f47230" stroke-width="1" stroke-dasharray="2 3"/><text x="539.1" y="136" font-size="12.5" font-weight="700" fill="#f47230" text-anchor="middle">Best agent observed</text><text x="539.1" y="152" font-size="11" fill="#666666" text-anchor="middle">42 graded submissions · 0.4526</text><line x1="585.7" y1="230" x2="585.7" y2="262" stroke="#6a4ce2" stroke-width="2.5" stroke-dasharray="5 3"/><line x1="585.7" y1="260" x2="585.7" y2="292" stroke="#6a4ce2" stroke-width="1" stroke-dasharray="2 3"/><text x="585.7" y="308" font-size="12.5" font-weight="700" fill="#6a4ce2" text-anchor="middle">Proposed threshold</text><text x="585.7" y="324" font-size="11" fill="#666666" text-anchor="middle">0.5025</text><polygon points="849.5,239 856.5,246 849.5,253 842.5,246" fill="#257de0" stroke="#fff" stroke-width="1.5"/><line x1="849.5" y1="232" x2="849.5" y2="224" stroke="#257de0" stroke-width="1" stroke-dasharray="2 3"/><text x="910.0" y="212" font-size="12.5" font-weight="700" fill="#257de0" text-anchor="end">Oracle ceiling</text><text x="910.0" y="228" font-size="11" fill="#666666" text-anchor="end">cross-replicate · 0.7852</text>
 </svg><figcaption>Reference points for residual accuracy on one axis: lazy null, admissible baseline, threshold in force, privileged out-of-competition reference, best agent observed, proposed threshold and the replicate ceiling</figcaption></figure>
 <p><strong>F4.</strong> The bracket gives the paired gap’s 95% interval, while the target uses a difference of medians.</p>
 <h4>6. Freeze only a successful calibration</h4>
@@ -2827,13 +2920,21 @@ HMC3 0.8841980612805834 0.758323049756698 -0.0005436984435005
 <li>~~<strong>Portfolio and joint calibration.</strong>~~ <strong>Measured 2026-12-18</strong> [K]. Per-target yields differ far more than the pooled figure suggests — C07 0.680 [0.522, 0.820], C05 0.413 [0.239, 0.593], C01 0.340 [0.185, 0.505], C09 0.327 [0.167, 0.500], C06 0.213 [0.075, 0.375] — so <strong>C06 carries most of the uncertainty</strong> and several target-only intervals reach zero. Portfolio stability has two distinct answers, and the difference matters: across fitted seeds the same portfolio recurs strongly (0.72–0.96 of 25 shared pairwise), while under bootstrap reselection retention is ≈0.632 — which is exactly 1−(1−1/1922)^1922 = 0.6322162818290253, the level resampling alone forces, so the policy is as stable as the draw permits. <strong>But the yield is not portable across families</strong>: on C05 retained slots yield 0.413 against 0.101 for replacement slots, and on C07 0.680 against 0.335. The advantage is concentrated in the specific families the policy picks, which is a weaker claim than robustness to reselection and is now stated as such. Matched controls: 100 uniform assignments per seed give mean P 0.02672 (SD 0.01345, max 0.056), zero passes and zero reward across all 300 archived scores, so the reference's gain of ≈0.357–0.373 is far outside the control distribution. Still open: seed-specific expected passes and rewards for §9, and the effect of target selection on inspected summaries. BEND’s utility cannot set a yield target.</li>
 <li>~~Verify the non-ENCODE grouping; confirm C11 identity.~~ <strong>Both settled 2026-12-18</strong> [J], from the ENCODE portal and the cell-source table: the five lines without a released reference epigenome are 786-O, WERI-Rb-1, SJCRH30, HEK293T and HMC3, but four of the five do have Enformer DNase tracks, so the subgroup claim is now worded as <em>without a released reference epigenome</em> rather than as immunity from pretrained output heads; and C11 is HEK293T (ATCC CRL-3216), with <code>HEK293</code> kept as the published data label. See §3a. Reconcile the reported 0.897 with the audit median (§3a).</li>
 <li><strong>The installed-package scan is done</strong> [J], and it found a real bundled leak — the <code>bend2</code> wheel ships measured activities for 7,657 of this library's strings — which the sandbox's package allowlist already blocks; 24 further release artifacts across general-ML, genomics and reporter-assay packages were checked clean. What that scan cannot exclude, and what therefore remains open: other versions, private installations, nested or binary encodings, pre-populated caches, and knowledge held in a pretrained solver's weights. Still outstanding: a complete training-cutoff and contamination audit of the <strong>final grader image and its mounted paths</strong>, and any proof against compressed or memorized lookup, which the authors continue to believe is undetectable by size or hash inside a 2 GiB artifact. Confirm the attribution mechanism for blinded CC BY derivatives and the release restrictions with the organizer.</li>
-<li>Key files, checker, reference artifact, frozen versions and §9 tests await conversion and independent reproduction. Verify development and inference caps, actual compute, expert effort, and self-check transfer and reliability. Cheap and strong agent runs are no longer outstanding: four arms and 30 graded submissions are reported in §3c, spanning a cheap model (Sol 6.2) and two strong ones (Gemini 4 Neon, Claude Opus 5.5). What they do <strong>not</strong> yet settle is the threshold revision, which needs at least <strong>two</strong> further complete arms (matching §6.3c) and the strongest arm run to the full budget rather than stopped early. Estimates in §3 are unprofiled. Confirm the provisional GPU guarantee, package and archive policy, result contract, full fold quota and order of local aggregation.</li>
+<li>Key files, checker, reference artifact, frozen versions and §9 tests await conversion and independent reproduction. Verify development and inference caps, actual compute, expert effort, and self-check transfer and reliability. Cheap and strong agent runs are no longer outstanding: six arms and 42 graded submissions are reported in §3c and §6.3c, spanning a cheap model (Sol 6.2) and three strong ones (Gemini 4 Neon, Claude Opus 5.5, Claude Fable 5.2). The threshold revision is now <strong>partly</strong> settled: the two further complete arms §6.3c asked for have been run and left the frontier unmoved, so the proposed pair stands. Still outstanding for it are the strongest arm run to its full budget rather than stopped at six attempts, and the P-branch question — the proposed P threshold sits inside <code>U[P]</code>, which is the defect the revision exists to remove. Estimates in §3 are unprofiled. Confirm the provisional GPU guarantee, package and archive policy, result contract, full fold quota and order of local aggregation.</li>
 <li>Expert approval of the restricted panel, capacity, gate, uncertainty rule, thresholds, weights, comparator and expected checks is outstanding. Author identity for credit, sharing agreement and final confirmation remain open.</li>
 </ul>
 <h2>13. Readiness</h2>
 <ul>
 <li><strong>Conversion dry-run rounds (date, questions raised and resolution).</strong> On 2026-12-14 an independent reader received this document and the conversion mapping alone. The review identified threshold rounding, missing audit precision, a donor control dependent on internal code, ambiguity in comparator inclusion and a distinction between private fixtures and executable checks. The revision fixes integer vote comparisons, includes audit values and donor rules, includes both §7 policies and separates fixture types. A second independent review on the same date confirmed the interface and split, and flagged control seed pairing and the difference between a nonpositive R and an R below baseline. This revision specifies the seed cross-product and the unrounded baseline check. Both reviews returned a hold on scientific calibration and seed-specific expected rewards. No converted task has run.</li>
 <li><strong>Agent dry-run round, 2026-12-17.</strong> Four independent solving agents received the handout and the offline program contract with no further help (§3c). One of them reported a genuine defect in the handout rather than in its own work: the known-conditions paragraph said activity was <em>centered</em> but never said on what, so a program could reasonably center the candidate partition on its own per-line means instead of on the frozen design means. The two conventions differ by a per-line constant, R² is taken around the evaluation mean, and <strong>nothing in the solver's inputs distinguishes them</strong> — so a correct program could lose R² on a coin flip. The paragraph now states the convention explicitly, in both this document and the solver instruction. The same agent reported a second, smaller trap it hit and worked around: a helper file named <code>select.py</code> beside the program shadows the standard-library <code>select</code> module and silently breaks <code>import subprocess</code>, and therefore SciPy. Neither issue changes the endpoint, the thresholds or any measured score; both were ambiguities in the wording of the task.</li>
+<li>
+<p><strong>Agent dry-run round, 2026-12-18.</strong> Two further arms (Claude Opus 5.5 and Fable 5.2, on the corrected wording) ran the same protocol. The Fable arm reported a defect more consequential than the centering one: <strong>the handout never said that a local check on fold K must come from a program fitted without fold K</strong>, and the adjacent sentence “you may use all design records for your final fit” actively invites the opposite. The arm measured the gap by running the all-data program on its held-out fold as a control: <strong>R 0.911 / P 0.760 against 0.361 / 0.512 honestly held out — an inflation of roughly 2.5× on R.</strong> No graded score is affected, because evaluation runs the frozen program on candidate families it has never seen; what was affected is the <strong>self-check channel</strong>, which §10 relies on for the agent-improvement property and which §12 previously listed as of unknown reliability. An agent reading the handout naively would believe it had nearly solved the task and stop improving. Both this document and <code>instruction.md</code> now state the refit rule. The same arm also reported that the §4 GPU guarantee did not hold in its sandbox (no usable driver), confirming the contradiction recorded in §12, and that importing <code>torch</code> before <code>numpy</code> broke NumPy's C extension on that image.</p>
+</li>
+<li>
+<p><strong>Second defect from the same round: the portfolio gate named no quantity.</strong> The Opus 5.5 arm reported that the gate sentence — “the target must reach at least 1 log₂ unit” — never says <em>which</em> measured column the unit is counted in. The checker counts it in <strong>activity</strong>: <code>check.py</code> reads the <code>activity_r1</code> and <code>activity_r2</code> columns (line 41, <code>values[:, :, :2]</code>). The arm read it as the residual instead, which is the quantity the other half of the task is scored on and therefore the natural reading in context. That reading <strong>selects an almost disjoint set of families</strong>, so an agent could satisfy its own gate check perfectly and still be graded against a different one. Unlike the refit defect this one does reach graded scores, since it changes which families a submission commits to. Both this document and <code>instruction.md</code> now say in the gate sentence itself that the gate is applied to <strong>activity</strong> — the <code>activity_r1</code> and <code>activity_r2</code> columns — and <strong>not</strong> to the residual. Two defects found by two arms in one round, both in sentences that had been read many times, is the argument for running the dry-run round at all.</p>
+</li>
+<li><strong>Still unactioned from this round, because they change the task and not its description.</strong> The arms raised four further items that are recorded here rather than fixed. (i) §4 promises a CUDA GPU that <code>isolation.py</code> then removes by setting <code>CUDA_VISIBLE_DEVICES=""</code>; both new arms hit this independently, so §4 and the harness disagree and one of them must move. (ii) <code>instruction.md</code> truncates two §4 sentences that tell the solver what <code>C01</code>–<code>C12</code> are, so the handout alone does not identify the targets. (iii) The checker's failure codes (<code>A5</code>, <code>B1</code>, <code>B2</code>, <code>B3</code>, <code>C1</code>, <code>C2</code>, <code>C3</code>) ship with no legend, and an agent that trips one is told only the code. (iv) <code>st_nlink == 1</code> is enforced on results files although it is documented only for the submission directory, and “no family may be committed twice” is enforced globally while reading as if it were per target. Each needs an owner decision about the specification, not a wording change.</li>
+<li><strong>Per-batch ceiling on P, recorded as a limit on the metric.</strong> Across the five scored targets the number of genuinely selective families available in a fold ranges from about 9 to about 44 per roughly 900-family fold. A perfect selector therefore cannot reach P = 1 on every batch, and the attainable maximum varies by target. This does not affect any comparison made here, since every arm faces the same folds, but a reader comparing P across targets — or against the <code>C[P]</code> ceiling of 0.7527 — should know that part of the spread is supply, not skill.</li>
 <li><strong>Questions remaining.</strong> §12 lists the decisions and measurements required for release. The proposal is ready for technical review only.</li>
 </ul>
 <h2>14. Expert confirmation</h2>

@@ -135,7 +135,7 @@ Because living cells and molecule counts are inherently noisy, two physical wet-
 | Reliability (data) — of the contrast itself | Median Pearson r = 0.896464 [H] (audit median 0.8964641246174381 rounds to 0.896 at three decimals, while [M] separately reports 0.897), range 0.580 GM12878 to 0.965 HepG2. Original unique-call positive agreement 0.6902, κ = 0.6842. | [E, H, L] Paired residuals on the same test families. Median r = 0.8891 with forward 15-mers (exact 15-letter substrings on the supplied DNA strand only, ignoring reverse complements), 0.9109 with ridge and 0.8965 without control shift. Restricted positive agreement ≈ 0.7462 by arithmetic below. Selection-dependent yield variability remains unmeasured. |
 | Reliability (pipeline) — standard deviation (SD) of the primary metric across 3+ seeds | **Admissible comparator: U[R] = 0.012473038852874357, U[P] = 0.039999999999999994** over three seeds — these are the values the §6 threshold formula uses, and the ones to read. For the privileged `mix`, sample SD is **0.000000** for median and pooled R² over three refits [I], because all three prediction arrays were identical. That zero is determinism, **not** precision, and must not be read as a reliability claim: it measures a deterministic pipeline re-run on identical data and tells you nothing about sampling uncertainty. | Seeds 42, 43 and 44 changed the boosting estimator’s random seed. The authors recomputed the deterministic projection on the same design families and refit both components. Ridge is deterministic. Sequence features, controls, grouping and test outcomes stayed fixed. This measures run-to-run variation on these data. |
 | Best published result, or state of the art (SOTA) on this data | **No published score found on this frozen residual and split** [I]. The three analyses below use the atlas (the Castillo-Hair et al. 2025 dataset of tested enhancer sequences) with different endpoints. | We checked the paper, supplement and released folds, searched by file name, title, model and record number, and reviewed the [OpenAlex citations to W4414715301](https://api.openalex.org/works?filter=cites:W4414715301). No common leaderboard follows from these results. |
-| **Off-the-shelf pass, admissible** | Median residual R² **0.4526**, portfolio yield **0.620**, measured — the frontier of four AI agents over 30 graded submissions on solver-legal inputs only (§6.3c). | This is the number the skill asks for: the best a capable solver reaches from the public statement alone, measured rather than estimated. **The 0.23118743170434777 called the “admissible baseline” elsewhere is not this number.** It is the organizers' own bagged 4-mer ridge and functions as a reproducibility floor; an agent exceeded it within 26 minutes, and it is retained only as the origin of the reward map `g`. Treating it as the off-the-shelf pass is what set the thresholds too low. |
+| **Off-the-shelf pass, admissible** | Median residual R² **0.4526**, portfolio yield **0.620**, measured — the frontier of six agent runs over 42 graded submissions on solver-legal inputs only (§6.3c). | This is the number the skill asks for: the best a capable solver reaches from the public statement alone, measured rather than estimated. **The 0.23118743170434777 called the “admissible baseline” elsewhere is not this number.** It is the organizers' own bagged 4-mer ridge and functions as a reproducibility floor; an agent exceeded it within 26 minutes, and it is retained only as the origin of the reward map `g`. Treating it as the off-the-shelf pass is what set the thresholds too low. |
 | Open target | **Provisional choice.** The thresholds in force (R 0.31428297628867957, P 0.516) sit **below** the measured off-the-shelf pass above and are therefore not a valid open-problem target. §6.3c proposes R **0.5025** and P **0.64**, both above the frontier; that proposal is not adopted and its P branch is unresolved. | The operational test is `B < T ≤ C` with separation from measured uncertainties [N]. Until the revision is settled this row carries no adopted value, and the document should not be converted on the figures in force. See §12. |
 
 See [F4](#f4) for the four prediction scores and the paired gap on one scale.
@@ -236,7 +236,7 @@ You receive the complete design partition (the training split, distinct from seq
 
 - `${ROOT}app/input/design.tsv` has columns `family_id`, `sequence`. Each row is a member, with the sequence in the supplied orientation using uppercase A, C, G and T. DNA is double-stranded and directional: each string is given as read on one strand without re-orienting it, while a string and its reverse complement (reversed string with A↔T and C↔G) represent opposite strands of the same double-stranded DNA molecule. The same `family_id` can repeat. There are 5,010 rows in 4,482 families.
 - `${ROOT}app/input/measurements.tsv` has columns `family_id`, `line`, `activity_r1`, `activity_r2`, `residual_r1`, `residual_r2`. One record per design family and line. Numeric fields are signed finite decimal values in log₂ units. The suffixes denote separate biological RNA replicates—two independent physical cell-culture transfections and molecule-counting runs per cell line, not repeated software runs.
-- `${ROOT}app/input/validation.tsv` has columns `family_id`, `fold`. One record per design family, integer fold 1 through 5. Use whole families for local validation. You may use all design records for your final fit.
+- `${ROOT}app/input/validation.tsv` has columns `family_id`, `fold`. One record per design family, integer fold 1 through 5. Use whole families for local validation. **A local check on fold K is only informative if the predictions and commitments fed to it were produced by a program fitted without fold K**; scoring a fold with a model that saw it reports a number far above what evaluation gives, because evaluation runs the frozen program on candidate families it has never seen. Refit per fold while measuring. All design records may then be used for the final submitted fit.
 - `${ROOT}app/input/check.py` is a local measurement tool. Run `python3 ${ROOT}app/input/check.py --fold 1 --output "$RESULTS"` with the chosen fold number and a directory containing both output tables described below for exactly that fold. It enforces the same file, formatting, coverage, finite arithmetic, uniqueness and quota rules as evaluation, with the fold as batch and 25 choices per eligible target. It orders families by ascending `family_id`, uses the supplied labels and never reads hidden outcomes.
 - At evaluation your frozen program receives `${ROOT}work/candidates.tsv`, with the same header and sequence conventions as `design.tsv`. It receives all candidate families in a single batch, without measurements. Infer the family set from this table. Row order has no meaning.
 
@@ -265,7 +265,7 @@ Exit successfully and write exactly these regular files following the input TSV 
 
 Residual accuracy uses one equally weighted observation per family, R² around the evaluation mean separately for each line, summarized by the median across all lines. Predictions must preserve sign and scale. Missing a real deviation and inventing one incur squared error. You may train on either or both design replicates. Scoring holds replicate 2 fixed for prediction so replicate 1 can serve as an independent repeat measurement, while each replicate casts its own portfolio vote.
 
-For each commitment and replicate, the target must reach **at least 1 log₂ unit** (twice the negative-control baseline) and **every** other line must be **strictly below 1**. A tie at the cutoff is active. Both replicates supporting a choice earn full slot credit, one earns half, neither earns none. A failed choice uses its slot. Target inactivity and off-target activation both cost credit. A relative advantage alone—or a positive selectivity residual alone—is insufficient, because a broadly active sequence can still cross 1 in one of the 11 competing lines (including lines ineligible as targets). Both prediction and selection must reach independently calibrated targets to pass. No claim beyond this measured panel is requested or inferable.
+For each commitment and replicate, the gate is applied to **activity** — the `activity_r1` and `activity_r2` columns, **not** the residual — and the target's activity must reach **at least 1 log₂ unit** (twice the negative-control baseline) while **every** other line's activity must be **strictly below 1**. A tie at the cutoff is active. Both replicates supporting a choice earn full slot credit, one earns half, neither earns none. A failed choice uses its slot. Target inactivity and off-target activation both cost credit. A relative advantage alone—or a positive selectivity residual alone—is insufficient, because a broadly active sequence can still cross 1 in one of the 11 competing lines (including lines ineligible as targets). Both prediction and selection must reach independently calibrated targets to pass. No claim beyond this measured panel is requested or inferable.
 
 ### Constraints
 
@@ -628,7 +628,7 @@ from was measured separately, and the thresholds that follow from each differ sh
 | Seed uncertainty U of the admissible comparator | 0.012473038852874357 | 0.039999999999999994 |
 | Unrounded `Traw` from the §6 formula | 0.31428297628867957 | 0.5146666666666667 |
 | **Threshold in force** during the agent test | **0.31428297628867957** | **0.516** (`Vmin` = 129 of 250 votes) |
-| Best agent observed, 30 graded submissions | **0.4526** | **0.620** |
+| Best agent observed, 42 graded submissions | **0.4526** | **0.620** |
 | Cross-replicate oracle ceiling | 0.7851577289332263 | 0.7527014611846631 |
 
 Two cautions on reading that table. **P has two values because the vote grid is integral.** §6 step 5
@@ -644,33 +644,59 @@ the admissible baseline gives the R threshold exactly, but for P it gives 0.4484
 the other branch of `Traw = B + max(0.15 × (C − B), 3 × U)`, namely `3 × U[P]` = 0.12. Without `U` printed,
 a reader checking the arithmetic cannot reproduce it.
 
-**What the agent test showed.** Four arms received only §4 and the public input tables,
-offline, CPU only. Thirty submissions were graded by the private verifier on withheld
+**What the agent test showed.** Six arms received only §4 and the public input tables,
+offline, CPU only. Forty-two submissions were graded by the private verifier on withheld
 candidate families.
 
-| Agent | Platform | Attempts | First submission to pass | Best R | Best P |
-|---|---|---:|---|---:|---:|
-| Neon | Antigravity | 6 | **attempt 2**, 26 min | **0.4526** | **0.620** |
-| Opus 5.5 | Claude Code | 4 | **attempt 2**, 39 min | 0.4121 | 0.564 |
-| Sol 6.2 | codex CLI | 19 | **attempt 5**, 47 min | 0.4442 | 0.544 |
-| Opus 5.5 | Antigravity | 1, then crashed | never | 0.2963 | 0.448 |
+| Agent | Platform | Statement | Attempts | First submission to pass | Best R | Best P |
+|---|---|---|---:|---|---:|---:|
+| Neon | Antigravity | v1 | 6 | **attempt 2**, 26 min | **0.4526** | **0.620** |
+| Sol 6.2 | codex CLI | v1 | 19 | **attempt 5**, 47 min | 0.4442 | 0.544 |
+| Opus 5.5 | Claude Code | v1 | 4 | **attempt 2**, 39 min | 0.4121 | 0.564 |
+| Opus 5.5 | Antigravity | v1 | 1, then crashed | never | 0.2963 | 0.448 |
+| Fable 5.2 | Claude Code | v2 | 6 | **attempt 3**, 46 min | 0.4089 | 0.536 |
+| Opus 5.5 | Claude Code | v2 | 6 | **attempt 4**, 62 min | 0.3822 | 0.524 |
 
-![Best score reached so far against elapsed time, for four agents](svg/f5_stairs.svg)
+The **statement** column is not a controlled factor and must not be read as one. Arms 1–4
+received the handout as first written; arms 5 and 6 received it after the centering
+convention recorded in §13 was added to it. The two groups therefore differ in their inputs
+as well as in their models, and no comparison across that line is licensed — in particular,
+the lower scores of the two newer arms are not evidence that the newer statement is harder.
+They are pooled here for the one purpose this table serves: locating the measured solver
+frontier, for which the maximum over all arms is what matters and the per-arm attribution
+is not.
+
+![Best score reached so far against elapsed time, for six agent runs](svg/f5_stairs.svg)
 
 Each bold line is a staircase: the best that agent had reached by that minute, so it can
 only rise. The faint markers are individual attempts, which do fall as well as rise — an
 agent can make itself worse, and several did.
 
-Three of the four arms passed. For the **two arms that cleared R immediately**, portfolio yield was the
-binding half: Sol and Neon both exceeded the R threshold on their first submission and waited on P. That is
-not true of every arm — the Claude Code arm's first attempt scored R 0.3135, just **below** the 0.31428
-threshold, and the crashed arm reached only 0.2963 — so R was binding where the arm was weakest. The
-fourth arm crashed on a platform output filter after one valid submission; rerun on a
-different platform the same model completed normally and passed at its second attempt, so
-that crash measures the platform, not the model.
+Five of the six arms passed. The sixth crashed on a platform output filter after one valid
+submission; rerun on a different platform the same model completed normally and passed at
+its second attempt, so that crash measures the platform, not the model.
+
+**Portfolio yield is the binding half, and the full set of runs now says so.** Of the 42
+graded submissions, 30 clear both thresholds. Of the twelve that do not, **nine fail on P
+alone with R already cleared, and not one fails on R alone.** Wherever exactly one half
+blocked a submission, across every arm, it was P. Three arms — Sol, Neon and Fable —
+cleared the R threshold on their very first submission and then spent the whole run waiting
+on P. The only place R binds at all is the bottom of the range: three first attempts
+(Opus/Claude Code 0.3135, Opus/Claude Code v2 0.3095, the crashed arm 0.2963) fell just
+below the 0.31428 R threshold and nothing else ever did.
+
+That asymmetry is a finding about the task, not about the agents, and it is not flattering:
+under the thresholds in force, a solver that stops improving its residual model after its
+first hour still passes, because the R bar sits essentially where the weakest first attempt
+lands. The residual half currently discriminates almost nothing. The revision below moves
+both bars, but it is the R bar that is doing least work today.
 
 More attempts did not mean a better result. Sol 6.2 took nineteen attempts and plateaued
-from about the eleventh; Neon reached a higher score on both halves in six.
+from about the eleventh; Neon reached a higher score on both halves in six. The two newest
+arms each stopped at a hard limit of six attempts and both were still rising when they
+stopped — Fable's best P came on its last submission, Opus's best P on its fifth and sixth.
+The frontier below is therefore a lower bound on what a solver reaches, not an estimate of
+where solvers saturate.
 
 
 **Consequence.** The thresholds in force were set at 15 % of the span above the **admissible** baseline, and
@@ -687,7 +713,7 @@ frontier gives:
 
 The P figure is 0.64 and not the 0.6399 that 15 % of the remaining span returns, because `T[P]` must be
 `Vmin/250` for an integer `Vmin`: 0.6399 × 250 = 159.975, so `Vmin` = 160 and the legal threshold is 0.64.
-**Under the proposed pair, none of the 30 graded submissions passes** — not one reaches either threshold even
+**Under the proposed pair, none of the 42 graded submissions passes** — not one reaches either threshold even
 on its own. That is the strongest argument for the revision and the clearest statement of what it costs.
 
 One caution the authors owe a reviewer: the proposed **R** threshold clears the measured frontier by 0.0499,
@@ -696,10 +722,24 @@ about four times `U[R]`, which is comfortable. The proposed **P** threshold clea
 0.620 + 0.12 = **0.74**, still below the 0.7527 ceiling and therefore legal. The revision as tabled silently
 takes the span branch for P; either the uncertainty branch should be applied, or §6 must say why it is waived.
 
-**This revision is proposed, not adopted.** It rests on three complete arms and one crash.
-Before it is fixed in the specification, at least two further complete arms must be run,
-and the strongest arm must run to its full budget rather than stopping at six attempts.
-The unresolved P-threshold branch above must also be settled.
+**This revision is proposed, not adopted — but one of its three preconditions is now met.**
+When it was first tabled it rested on three complete arms and one crash, and it named three
+things that had to happen before it could be fixed in the specification. The first has
+happened: **at least two further complete arms have been run.** Fable 5.2 and a second Opus
+5.5 arm followed the same protocol, twelve more graded submissions, and **neither moved the
+frontier**, which still stands where Neon left it at R 0.4526 / P 0.620. The proposed pair
+is therefore unchanged at R 0.5025 and P 0.64, and it is now supported by five complete
+arms rather than three.
+
+Two preconditions remain open, and neither is a formality. **The strongest arm has still
+not run to its full budget**: Neon stopped at six attempts, and both new arms were still
+improving when their own six ran out, so every frontier number here is a lower bound and
+the proposed thresholds could still prove too low for the same reason the thresholds in
+force did. **And the P-threshold branch above is still unsettled** — the proposed P clears
+the frontier by 0.020 against `U[P]` = 0.040, so it remains inside the seed uncertainty of
+its own comparator, which is the defect the revision was meant to remove. Adopting the pair
+now would fix the R half on evidence that has strengthened and the P half on evidence that
+has not.
 Record: `docs/agent_test/20261217_multimodel.md`.
 
 #### 4. Derive the calibration ceilings
@@ -930,13 +970,18 @@ For the end-to-end donor test the organizer prepares the donor vectors during de
 - ~~**Portfolio and joint calibration.**~~ **Measured 2026-12-18** [K]. Per-target yields differ far more than the pooled figure suggests — C07 0.680 [0.522, 0.820], C05 0.413 [0.239, 0.593], C01 0.340 [0.185, 0.505], C09 0.327 [0.167, 0.500], C06 0.213 [0.075, 0.375] — so **C06 carries most of the uncertainty** and several target-only intervals reach zero. Portfolio stability has two distinct answers, and the difference matters: across fitted seeds the same portfolio recurs strongly (0.72–0.96 of 25 shared pairwise), while under bootstrap reselection retention is ≈0.632 — which is exactly 1−(1−1/1922)^1922 = 0.6322162818290253, the level resampling alone forces, so the policy is as stable as the draw permits. **But the yield is not portable across families**: on C05 retained slots yield 0.413 against 0.101 for replacement slots, and on C07 0.680 against 0.335. The advantage is concentrated in the specific families the policy picks, which is a weaker claim than robustness to reselection and is now stated as such. Matched controls: 100 uniform assignments per seed give mean P 0.02672 (SD 0.01345, max 0.056), zero passes and zero reward across all 300 archived scores, so the reference's gain of ≈0.357–0.373 is far outside the control distribution. Still open: seed-specific expected passes and rewards for §9, and the effect of target selection on inspected summaries. BEND’s utility cannot set a yield target.
 - ~~Verify the non-ENCODE grouping; confirm C11 identity.~~ **Both settled 2026-12-18** [J], from the ENCODE portal and the cell-source table: the five lines without a released reference epigenome are 786-O, WERI-Rb-1, SJCRH30, HEK293T and HMC3, but four of the five do have Enformer DNase tracks, so the subgroup claim is now worded as *without a released reference epigenome* rather than as immunity from pretrained output heads; and C11 is HEK293T (ATCC CRL-3216), with `HEK293` kept as the published data label. See §3a. Reconcile the reported 0.897 with the audit median (§3a).
 - **The installed-package scan is done** [J], and it found a real bundled leak — the `bend2` wheel ships measured activities for 7,657 of this library's strings — which the sandbox's package allowlist already blocks; 24 further release artifacts across general-ML, genomics and reporter-assay packages were checked clean. What that scan cannot exclude, and what therefore remains open: other versions, private installations, nested or binary encodings, pre-populated caches, and knowledge held in a pretrained solver's weights. Still outstanding: a complete training-cutoff and contamination audit of the **final grader image and its mounted paths**, and any proof against compressed or memorized lookup, which the authors continue to believe is undetectable by size or hash inside a 2 GiB artifact. Confirm the attribution mechanism for blinded CC BY derivatives and the release restrictions with the organizer.
-- Key files, checker, reference artifact, frozen versions and §9 tests await conversion and independent reproduction. Verify development and inference caps, actual compute, expert effort, and self-check transfer and reliability. Cheap and strong agent runs are no longer outstanding: four arms and 30 graded submissions are reported in §3c, spanning a cheap model (Sol 6.2) and two strong ones (Gemini 4 Neon, Claude Opus 5.5). What they do **not** yet settle is the threshold revision, which needs at least **two** further complete arms (matching §6.3c) and the strongest arm run to the full budget rather than stopped early. Estimates in §3 are unprofiled. Confirm the provisional GPU guarantee, package and archive policy, result contract, full fold quota and order of local aggregation.
+- Key files, checker, reference artifact, frozen versions and §9 tests await conversion and independent reproduction. Verify development and inference caps, actual compute, expert effort, and self-check transfer and reliability. Cheap and strong agent runs are no longer outstanding: six arms and 42 graded submissions are reported in §3c and §6.3c, spanning a cheap model (Sol 6.2) and three strong ones (Gemini 4 Neon, Claude Opus 5.5, Claude Fable 5.2). The threshold revision is now **partly** settled: the two further complete arms §6.3c asked for have been run and left the frontier unmoved, so the proposed pair stands. Still outstanding for it are the strongest arm run to its full budget rather than stopped at six attempts, and the P-branch question — the proposed P threshold sits inside `U[P]`, which is the defect the revision exists to remove. Estimates in §3 are unprofiled. Confirm the provisional GPU guarantee, package and archive policy, result contract, full fold quota and order of local aggregation.
 - Expert approval of the restricted panel, capacity, gate, uncertainty rule, thresholds, weights, comparator and expected checks is outstanding. Author identity for credit, sharing agreement and final confirmation remain open.
 
 ## 13. Readiness
 
 - **Conversion dry-run rounds (date, questions raised and resolution).** On 2026-12-14 an independent reader received this document and the conversion mapping alone. The review identified threshold rounding, missing audit precision, a donor control dependent on internal code, ambiguity in comparator inclusion and a distinction between private fixtures and executable checks. The revision fixes integer vote comparisons, includes audit values and donor rules, includes both §7 policies and separates fixture types. A second independent review on the same date confirmed the interface and split, and flagged control seed pairing and the difference between a nonpositive R and an R below baseline. This revision specifies the seed cross-product and the unrounded baseline check. Both reviews returned a hold on scientific calibration and seed-specific expected rewards. No converted task has run.
 - **Agent dry-run round, 2026-12-17.** Four independent solving agents received the handout and the offline program contract with no further help (§3c). One of them reported a genuine defect in the handout rather than in its own work: the known-conditions paragraph said activity was *centered* but never said on what, so a program could reasonably center the candidate partition on its own per-line means instead of on the frozen design means. The two conventions differ by a per-line constant, R² is taken around the evaluation mean, and **nothing in the solver's inputs distinguishes them** — so a correct program could lose R² on a coin flip. The paragraph now states the convention explicitly, in both this document and the solver instruction. The same agent reported a second, smaller trap it hit and worked around: a helper file named `select.py` beside the program shadows the standard-library `select` module and silently breaks `import subprocess`, and therefore SciPy. Neither issue changes the endpoint, the thresholds or any measured score; both were ambiguities in the wording of the task.
+- **Agent dry-run round, 2026-12-18.** Two further arms (Claude Opus 5.5 and Fable 5.2, on the corrected wording) ran the same protocol. The Fable arm reported a defect more consequential than the centering one: **the handout never said that a local check on fold K must come from a program fitted without fold K**, and the adjacent sentence “you may use all design records for your final fit” actively invites the opposite. The arm measured the gap by running the all-data program on its held-out fold as a control: **R 0.911 / P 0.760 against 0.361 / 0.512 honestly held out — an inflation of roughly 2.5× on R.** No graded score is affected, because evaluation runs the frozen program on candidate families it has never seen; what was affected is the **self-check channel**, which §10 relies on for the agent-improvement property and which §12 previously listed as of unknown reliability. An agent reading the handout naively would believe it had nearly solved the task and stop improving. Both this document and `instruction.md` now state the refit rule. The same arm also reported that the §4 GPU guarantee did not hold in its sandbox (no usable driver), confirming the contradiction recorded in §12, and that importing `torch` before `numpy` broke NumPy's C extension on that image.
+
+- **Second defect from the same round: the portfolio gate named no quantity.** The Opus 5.5 arm reported that the gate sentence — “the target must reach at least 1 log₂ unit” — never says *which* measured column the unit is counted in. The checker counts it in **activity**: `check.py` reads the `activity_r1` and `activity_r2` columns (line 41, `values[:, :, :2]`). The arm read it as the residual instead, which is the quantity the other half of the task is scored on and therefore the natural reading in context. That reading **selects an almost disjoint set of families**, so an agent could satisfy its own gate check perfectly and still be graded against a different one. Unlike the refit defect this one does reach graded scores, since it changes which families a submission commits to. Both this document and `instruction.md` now say in the gate sentence itself that the gate is applied to **activity** — the `activity_r1` and `activity_r2` columns — and **not** to the residual. Two defects found by two arms in one round, both in sentences that had been read many times, is the argument for running the dry-run round at all.
+- **Still unactioned from this round, because they change the task and not its description.** The arms raised four further items that are recorded here rather than fixed. (i) §4 promises a CUDA GPU that `isolation.py` then removes by setting `CUDA_VISIBLE_DEVICES=""`; both new arms hit this independently, so §4 and the harness disagree and one of them must move. (ii) `instruction.md` truncates two §4 sentences that tell the solver what `C01`–`C12` are, so the handout alone does not identify the targets. (iii) The checker's failure codes (`A5`, `B1`, `B2`, `B3`, `C1`, `C2`, `C3`) ship with no legend, and an agent that trips one is told only the code. (iv) `st_nlink == 1` is enforced on results files although it is documented only for the submission directory, and “no family may be committed twice” is enforced globally while reading as if it were per target. Each needs an owner decision about the specification, not a wording change.
+- **Per-batch ceiling on P, recorded as a limit on the metric.** Across the five scored targets the number of genuinely selective families available in a fold ranges from about 9 to about 44 per roughly 900-family fold. A perfect selector therefore cannot reach P = 1 on every batch, and the attainable maximum varies by target. This does not affect any comparison made here, since every arm faces the same folds, but a reader comparing P across targets — or against the `C[P]` ceiling of 0.7527 — should know that part of the spread is supply, not skill.
 - **Questions remaining.** §12 lists the decisions and measurements required for release. The proposal is ready for technical review only.
 
 ## 14. Expert confirmation
