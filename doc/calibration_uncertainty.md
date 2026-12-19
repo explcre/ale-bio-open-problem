@@ -1,249 +1,162 @@
-# Lane S | Calibration uncertainty
+# Lane UP · Seed variability and the T3 portfolio gate
 
-## 1. Run-level uncertainty
+**No P threshold clears both requested margins.** The measured §6 U[P] rose from **0.039999999999999994** on the original three seeds to **0.044** when applying the same rule to 32 seeds. The new lower bound is **188 votes** and the upper bound is **155 votes**. Both recorded U values reproduced exactly before the extension.
 
-**Reference R = 0.23256387110351728 with 95% interval [0.20199372792342207, 0.251315816470881]. P = 0.4 with fixed-commitment interval [0.32246502454417947, 0.47862450002673773] and reselection interval [0.312, 0.412].** The reference is margin/0. Margin has the highest three-seed mean P and ties target-only on R. The paired margin mean minus oracle intervals are [-0.5900386895347126, -0.5228155046713558] for R and [-0.4333055121836341, -0.282582156786019] for fixed P. Both exclude zero.
+The measured **P seed SD** for the higher-scoring `margin` policy rose from **0.00923760** to **0.01601411**. Its estimated 95% bootstrap confidence interval is **[0.01176038, 0.01952294]**. Replicate disagreement determines U[P] in both seed sets.
 
-**Verification.** I copied the package with `cp -a`. Before any analysis, the dry-run grader reproduced the entire `private/calibration/margin/0/score.json` exactly, including reward 0.02698354331400117 and pass 0. The verifier checked the manifest. Then `measure.py read_runs` reproduced all six archived full scores using `package/tests/grade.py raw` and `result`, and verified the frozen predictions and portfolios against the model files. The admissible roster is `package/solution/train.py POLICIES` and `package/calibrate.py derive`. Both policies were available at seeds 0, 1 and 2. No comparator was omitted.
+**Recommendation.** Keep P as a reported outcome and defer a hard gate under the two-sided rule. Correct the label in §6 and decide explicitly how to handle replicate disagreement and within-run uncertainty before setting a cutoff. A seed-only calculation would permit a gate, but would omit both sources of uncertainty that independently block it here.
 
-**Sampling.** Each of 100,000 draws samples 1,922 of the 1,922 test sequence families with replacement in `tests.grade.Key.order` order using NumPy `default_rng(2026)`. One multiplicity vector carries all 12 lines, both replicates, both policies, all seeds and the oracle. The models and residual projections stay fixed. For R, each line's R² uses its own resampled replicate 2 mean and weighted residual sum of squares. R is the median over the 12 lines. Each policy mean averages the three scores inside each draw. Seed variation and repeat execution of a fixed pipeline are separate from this test-family uncertainty.
+Scores, sample SDs and U values are measured on the frozen data. The frontier and ceiling are supplied measurements. Threshold bounds are calculations from measurements. Confidence intervals and bootstrap ranges are estimates. Seed IDs, counts in the analysis plan, code references and rule constants are fixed settings.
 
-**Two P measurements.** Full-pool P counts both replicate votes on all 125 commitments and divides by 250. For fixed commitments, each target's bootstrap yield divides the multiplicity-weighted votes of its 25 original members by twice their total sampled multiplicity. P averages the five target yields equally. This preserves the shared family draw across overlapping portfolios. For reselection, a sampled family can fill only one slot, even if drawn repeatedly. The frozen policy runs on the distinct families present, fills 25 slots per target, and earns two votes per slot at most. This measures sensitivity to a smaller available pool. Its mean can shift from the full-pool score. Its percentiles describe that distribution. No draw required dropping or retrying. The grader’s built-in `bootstrap_p` independently samples slots within each target, so its intervals are not used here.
+## Pipeline established before scoring
 
-**Oracle.** As in `package/build.py audit` and `package/calibrate.py derive`, R predicts replicate 2 with replicate 1. For each target let a and b count supporting families in replicates 1 and 2, and c count the intersection. Oracle P averages c/a and c/b across both directions and all five targets. All three counts are recomputed with the same multiplicities. This privileged agreement statistic has no 25-family portfolio. Both P gaps use the same oracle. The comparator is fixed by the recorded three-seed means before resampling.
+The calibration uses **both** `margin` and `target-only` on original seeds 0, 1 and 2. For each seed, `package/calibrate.py:20–54` runs validation and then fits one full-design model for both policies. In `package/solution/train.py:35–46`, each fit resets NumPy’s generator to the supplied seed and averages five bootstrap ridge fits. The fold fits are diagnostics and do not feed the full fit.
 
-Intervals use linear 2.5th and 97.5th percentiles (`report.py ci`). They are marginal for each quantity. A mean row averages seed scores without fitting an ensemble. The oracle row reports its agreement interval in the fixed P column.
+Each seed affects **fitting directly** and **portfolio selection indirectly**. The policies share residual predictions, hence R. They rank the fitted activity predictions differently and use deterministic tie-breaking and quota filling. Only the uniform diagnostic draws a random portfolio (`package/solution/predict.py:38–69`). R is the median line R² against replicate 2. P is the number of supporting votes divided by 250 (`package/tests/grade.py:103–115`).
 
-*Run scores and 95% percentile intervals · 100,000 paired bootstrap draws, unit = sequence family with all 12 lines and both replicates. Source `measure.py bootstrap, r_draws, fixed_yields, reselect, oracle_p → report.py score_table`.*
+### Reproduction criterion
 
-| Policy/seed | R | R interval | P | Fixed P interval | Reselected mean | Reselected interval |
-| --- | --- | --- | --- | --- | --- | --- |
-| margin/0 | 0.23256387110351728 | [0.20199372792342207, 0.251315816470881] | 0.4 | [0.32246502454417947, 0.47862450002673773] | 0.36314196 | [0.312, 0.412] |
-| margin/1 | 0.2295493970481406 | [0.20008144865294936, 0.2500983592155614] | 0.384 | [0.30979076939382416, 0.45964436120265617] | 0.34564088 | [0.292, 0.396] |
-| margin/2 | 0.23144902696138547 | [0.20167337247040557, 0.2515900590932772] | 0.4 | [0.3237141022920204, 0.47783391109113355] | 0.345087 | [0.296, 0.392] |
-| **margin mean** | 0.23118743170434777 | [0.2014545927767228, 0.2508205937122506] | 0.3946666666666667 | [0.32339891109089736, 0.46713618349046326] | 0.3512899466666667 | [0.304, 0.3973333333333333] |
-| target-only/0 | 0.23256387110351728 | [0.20199372792342207, 0.251315816470881] | 0.172 | [0.11975497807818782, 0.22751899173005957] | 0.20511148 | [0.168, 0.244] |
-| target-only/1 | 0.2295493970481406 | [0.20008144865294936, 0.2500983592155614] | 0.188 | [0.13429216959511078, 0.24526632306272847] | 0.20205144 | [0.164, 0.24] |
-| target-only/2 | 0.23144902696138547 | [0.20167337247040557, 0.2515900590932772] | 0.176 | [0.1250756673881674, 0.22971430887952626] | 0.19404304 | [0.156, 0.232] |
-| **target-only mean** | 0.23118743170434777 | [0.2014545927767228, 0.2508205937122506] | 0.17866666666666667 | [0.129549701600898, 0.2307764706260424] | 0.20040198666666667 | [0.164, 0.236] |
-| Oracle | 0.7851577289332263 | [0.7551631180054541, 0.8091235573745538] | 0.7527014611846631 | [0.7088033535141272, 0.7936211360985945] | — | — |
+The §6 protocol, step 3, and `package/calibrate.py:72–91` define U per metric as the largest of the following quantities, including both policies.
 
-*Paired differences from the oracle and 95% percentile intervals · 100,000 paired bootstrap draws, unit = sequence family with all 12 lines and both replicates. Source `measure.py bootstrap → report.py gaps`.*
+- Within-policy sample SD over seeds, using NumPy binary64 with `ddof=1`.
+- Within-run bootstrap SD from the grader, which resets its own generator to 2026 for each metric. It resamples families for R and fixed portfolio slots within targets for P.
+- Within-run replicate sensitivity, half the absolute difference between replicate scores.
 
-| Minus oracle | ΔR | ΔR interval | ΔP | Fixed ΔP interval | Reselected ΔP interval |
-| --- | --- | --- | --- | --- | --- |
-| margin/0 | -0.552593857829709 | [-0.5896884562756803, -0.5221479949045684] | -0.35270146118466306 | [-0.4337683105906709, -0.27127800251511386] | [-0.44910225864738945, -0.3305874415318166] |
-| margin/1 | -0.5556083318850857 | [-0.5912137226809266, -0.5236719968357059] | -0.36870146118466307 | [-0.4473786952649797, -0.28925215046075947] | [-0.468087877771462, -0.346240514305141] |
-| margin/2 | -0.5537087019718409 | [-0.5894522085748154, -0.522410144094144] | -0.35270146118466306 | [-0.43225792700518456, -0.2721617404909943] | [-0.4664065850658639, -0.3496983191629428] |
-| **margin mean** | -0.5539702972288786 | [-0.5900386895347126, -0.5228155046713558] | -0.35803479451799636 | [-0.4333055121836341, -0.282582156786019] | [-0.45901760890306953, -0.3446768029069074] |
+The §6 step 3c table calls the maximum “seed uncertainty.” The reproduction check below separates the implemented U from its seed SD component.
 
-The margin seed mean trails the oracle on both metrics. Both policies have identical R on every draw, so the paired margin minus target-only R difference is exactly 0 with interval [0, 0]. Their seed-mean P difference is 0.216 with fixed interval [0.12987300692965772, 0.3028901918931876] and reselection interval [0.09466666666666666, 0.20666666666666667]. All differences use subtraction within the same draw before taking percentiles.
+## Reproduction check
 
-**Monte Carlo check.** The expected count in each 2.5% tail is 2,500. The binomial standard error on the probability scale is 0.0004937104414532875. The two halves below check the endpoints directly. The largest absolute endpoint change between halves for these six intervals is 0.0009079493479516865. Both halves give the same signs for the oracle gaps. Finite simulation and the discrete vote grid still affect the last digits. All decimals use round-trip binary64 precision, with exact fractions for counts where indicated.
+**Exact match under the package definition.** I copied Lane S with `cp -a`, used CPU-only dry-run grading and refit seeds 0, 1 and 2. All six new scores including diagnostics, all three validation reports, both policies’ program scripts and the original model arrays matched. Passing the fresh runs through unmodified `calibrate.derive` gave exact binary64 equality for both U values and matched the archived stats and thresholds.
 
-*Reference intervals and margin mean gaps, two halves of the same run (50,000 draws per half) · 100,000 paired bootstrap draws, unit = sequence family with all 12 lines and both replicates. Source `report.py gaps`.*
+| Metric | Recorded U | Measured U from refits | Measured maximum seed SD | Term setting U |
+|---|---:|---:|---:|---|
+| R | 0.012473038852874357 | 0.012473038852874357 | 0.001524167811139332 | Family bootstrap, both policies, seed 2 |
+| P | 0.039999999999999994 | 0.039999999999999994 | 0.009237604307034021 | Replicate sensitivity, target-only, seed 2 |
 
-| Quantity | First half | Second half |
-| --- | --- | --- |
-| R | [0.20199474509037776, 0.2513195168707032] | [0.20198728672235539, 0.25130067584150245] |
-| Fixed P | [0.322416235544513, 0.47840559964772866] | [0.32260246914841456, 0.4787669468296155] |
-| Reselected P | [0.312, 0.412] | [0.312, 0.412] |
-| Mean ΔR | [-0.5898178540713223, -0.5227738011619991] | [-0.5902843705981492, -0.52286017377927] |
-| Mean fixed ΔP | [-0.4331916025706772, -0.28298412665258865] | [-0.4334566434983391, -0.28207617730463697] |
-| Mean reselected ΔP | [-0.4592245332560158, -0.3446661172491339] | [-0.45869250397306377, -0.344685746844785] |
+Neither value reproduces as an across-seed SD. The measured target-only seed 2 replicate yields were 0.136 and 0.216. Half the absolute difference is 0.039999999999999994 in binary64. I used exact equality of both package U values as the condition for extending the run. The across-seed SDs are reported separately.
 
-## 2. Replicate sensitivity
+## Method for the extension
 
-**Reference ΔR = -0.00458565601754185 and official ΔP = 0. Neither policy changes rank.** Both policies share predictions at each seed. The R seed order remains 0, 2, 1. Margin has higher single-replicate yield at every seed and target under either replicate. Within margin, the single-vote lead switches from seed 0 on replicate 2 to seed 2 on replicate 1. The official P scores tie those two seeds at 0.4.
+After reproduction, I chose the full set of seeds 0–31 before starting the extension. Each seed uses the same design validation, full fit, policy artifacts, isolated inference, and dry-run scorer as the original runs. The training CLI and `calibrate.derive` fix the original seed roster. For extra seeds, `measure.py` calls the same underlying functions directly and `summarize.py` applies the §6 maximum to the larger roster. The frozen package calibration remains unchanged.
 
-`package/tests/grade.py raw` uses replicate 2 for R and both votes for P. I rescored the same predictions against replicate 1, holding every commitment fixed. The two single-vote columns expose the change that disappears when both votes count. Target-only/2 falls from 0.216 to 0.136 on that diagnostic. For the oracle, reversing R also reverses the predictor. The oracle single-vote columns use the other replicate’s supported set as the denominator.
+For the estimated 95% confidence intervals I use a percentile bootstrap with 200,000 draws from NumPy `default_rng(20261218)`. Each draw resamples 32 complete seed rows with replacement and recomputes each within-policy sample SD and the larger policy SD. I take linear 2.5th and 97.5th percentiles. Resampling paired rows preserves the shared model across policies. This estimates seed variability on fixed data. The grader’s separate within-run bootstrap uses 1,000 resamples and a fixed seed of 2026.
 
-*Rescoring the frozen outputs, changes are replicate 1 minus replicate 2 · 0 bootstrap draws, unit = sequence family with all 12 lines and both replicates. Source `package/app/input/check.py r_squared, measure → measure.py bootstrap → report.py sensitivity`.*
+## Across-seed variability
 
-| Policy/seed | R₂ | R₁ | ΔR | Official P either way | ΔP | Yield₂ | Yield₁ | Δyield |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| margin/0 | 0.23256387110351728 | 0.22797821508597543 | -0.00458565601754185 | 0.4 | 0 | 0.408 | 0.392 | -0.016 |
-| margin/1 | 0.2295493970481406 | 0.22627964097684994 | -0.0032697560712906526 | 0.384 | 0 | 0.392 | 0.376 | -0.016 |
-| margin/2 | 0.23144902696138547 | 0.2272366312023592 | -0.004212395759026266 | 0.4 | 0 | 0.4 | 0.4 | 0 |
-| **margin mean** | 0.23118743170434777 | 0.22716482908839486 | -0.004022602615952914 | 0.3946666666666667 | 0 | 0.4 | 0.3893333333333333 | -0.010666666666666666 |
-| target-only/0 | 0.23256387110351728 | 0.22797821508597543 | -0.00458565601754185 | 0.172 | 0 | 0.208 | 0.136 | -0.072 |
-| target-only/1 | 0.2295493970481406 | 0.22627964097684994 | -0.0032697560712906526 | 0.188 | 0 | 0.224 | 0.152 | -0.072 |
-| target-only/2 | 0.23144902696138547 | 0.2272366312023592 | -0.004212395759026266 | 0.176 | 0 | 0.216 | 0.136 | -0.08 |
-| **target-only mean** | 0.23118743170434777 | 0.22716482908839486 | -0.004022602615952914 | 0.17866666666666667 | 0 | 0.216 | 0.14133333333333334 | -0.07466666666666667 |
-| Oracle | 0.7851577289332263 | 0.7979131541555948 | 0.0127554252223685 | 0.7527014611846631 | 0 | 0.8015902199834073 | 0.7038127023859189 | -0.0977775175974884 |
+| Metric | Measured SD, original 3 | Measured SD, all 32 | Estimated 95% CI for SD, all 32 | Original SD inside? | Recorded §6 U inside? |
+|---|---:|---:|---:|:---:|:---:|
+| R · both policies | 0.001524167811139332 | 0.0017686108194422132 | [0.00135949, 0.00209579] | yes | no |
+| P · margin | 0.009237604307034021 | 0.01601410668452118 | [0.01176038, 0.01952294] | no | no |
+| P · target-only | 0.008326663997864537 | 0.010994866837492553 | [0.00785350, 0.01336280] | yes | no |
+| P · larger policy SD | 0.009237604307034021 | 0.01601410668452118 | [0.01180487, 0.01952294] | no | no |
 
-*Paired 95% intervals for replicate 1 minus replicate 2 with commitments fixed · 100,000 paired bootstrap draws, unit = sequence family with all 12 lines and both replicates. Source `measure.py bootstrap → report.py changes`.*
+The original R seed SD is inside its expanded interval. The original margin P seed SD is below its interval, so the first three seeds **understated** margin P variability. The original target-only P SD is inside its interval. Both recorded §6 values exceed all corresponding seed SD intervals. The original seeds are part of the expanded sample, so these are descriptive comparisons.
 
-| Policy/seed | ΔR interval | Δsingle-vote yield interval |
-| --- | --- | --- |
-| margin/0 | [-0.01589605036082094, 0.016783200284618837] | [-0.07577792022792022, 0.04297742184277223] |
-| margin/1 | [-0.017495384915980027, 0.01661922574160748] | [-0.08343691051299745, 0.05070100777248648] |
-| margin/2 | [-0.017868333146031107, 0.01739986169979699] | [-0.058924731182795696, 0.058819204429083435] |
-| **margin mean** | [-0.016921777353877506, 0.016828958996672735] | [-0.06860009325590284, 0.047034969675278857] |
-| target-only/0 | [-0.01589605036082094, 0.016783200284618837] | [-0.13057456657790364, -0.015142792697353333] |
-| target-only/1 | [-0.017495384915980027, 0.01661922574160748] | [-0.13082721411730033, -0.015191541855334998] |
-| target-only/2 | [-0.017868333146031107, 0.01739986169979699] | [-0.14090909090909093, -0.02110962165021394] |
-| **target-only mean** | [-0.016921777353877506, 0.016828958996672735] | [-0.13266154307595956, -0.018096052451638107] |
+Margin has the larger measured P SD in both samples. The last row recomputes the larger SD within each bootstrap draw, allowing the winning policy to change. That is why its estimated lower limit differs slightly from the margin row.
 
-Every run’s paired ΔR interval includes zero. The single-vote change interval includes zero at all three margin seeds and is entirely negative at all three target-only seeds. The official ΔP interval is exactly [0, 0] for each run because swapping the votes preserves their sum.
+## What sets §6 U
 
-## 3. Per-target yield and portfolio stability
+All entries in the table are measured maxima over the indicated seed set and both policies. The seed SD compares refits. Each bootstrap SD and replicate half-gap holds one fit fixed.
 
-**Reference C05 yield is 0.42 with fixed interval [0.25, 0.6]. Its mean after reselection is 0.2958296 with interval [0.18, 0.4].** On C05 the reference keeps 0.6329468 of the original 25 on average, while 22/25 are shared by all three margin seeds on the full pool. Reference C06 moves in the opposite direction, from 0.2 to 0.2652262 after reselection. Several target-only intervals reach zero.
+| Seeds | Metric | Max seed SD | Max grader bootstrap SD | Max replicate half-gap | U |
+|---|:---:|---:|---:|---:|---:|
+| 0–2 | R | 0.001524167811139332 | 0.012473038852874357 | 0.002292828008770925 | **0.012473038852874357** |
+| 0–2 | P | 0.009237604307034021 | 0.0386512117814199 | 0.039999999999999994 | **0.039999999999999994** |
+| 0–31 | R | 0.0017686108194422132 | 0.012994709815407665 | 0.0030280244415690216 | **0.012994709815407665** |
+| 0–31 | P | 0.01601410668452118 | 0.0407298688706239 | 0.044 | **0.044** |
 
-### Yields by target
+- **R** is set by the test-family bootstrap at seed 24 for both policies in the expanded set.
+- **P** is set by target-only seed 22. Its measured replicate yields are 0.128 and 0.216, or 16 and 27 supporting votes out of 125. The sensitivity is 11/250 = 0.044. Among the 32 target-only runs, 15 have a gap of exactly 10 votes and one has a gap of 11.
+- Omitting seed 22 leaves measured U[P] at 0.0407298688706239 from the margin seed 30 slot bootstrap. In fact, even the **smallest** measured margin bootstrap SD, 0.03550792605620346, exceeds the feasibility limit below.
 
-*Target yields and 95% percentile intervals, two votes per commitment · 100,000 paired bootstrap draws, unit = sequence family with all 12 lines and both replicates. Source `measure.py fixed_yields, reselect → report.py targets`.*
+Recomputing the whole §6 maximum on the same paired bootstrap draws gives estimated central 95% resampling ranges of **[0.01270881, 0.01299471]** for U[R] and **[0.040, 0.044]** for U[P]. These show how the observed maximum changes when seed rows repeat or drop out. They cannot bound unseen extremes and should not be interpreted as confidence intervals for a population maximum. The “Across-seed variability” table gives the confidence intervals for SD itself.
 
-| Policy/seed | Target | Yield₁ | Yield₂ | P | Fixed interval | Reselected mean | Reselected interval |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| margin/0 | C01 | 0.32 | 0.4 | 0.36 | [0.19047619047619047, 0.54] | 0.343095 | [0.24, 0.44] |
-| margin/0 | C05 | 0.4 | 0.44 | 0.42 | [0.25, 0.6] | 0.2958296 | [0.18, 0.4] |
-| margin/0 | C06 | 0.2 | 0.2 | 0.2 | [0.05, 0.37037037037037035] | 0.2652262 | [0.16, 0.36] |
-| margin/0 | C07 | 0.64 | 0.68 | 0.66 | [0.4772727272727273, 0.8333333333333334] | 0.5533546 | [0.42, 0.66] |
-| margin/0 | C09 | 0.4 | 0.32 | 0.36 | [0.18181818181818182, 0.55] | 0.3582044 | [0.24, 0.46] |
-| margin/1 | C01 | 0.28 | 0.36 | 0.32 | [0.15789473684210525, 0.5] | 0.331355 | [0.22, 0.44] |
-| margin/1 | C05 | 0.4 | 0.4 | 0.4 | [0.2222222222222222, 0.5833333333333334] | 0.2930702 | [0.18, 0.4] |
-| margin/1 | C06 | 0.24 | 0.24 | 0.24 | [0.08, 0.4230769230769231] | 0.2033874 | [0.1, 0.3] |
-| margin/1 | C07 | 0.64 | 0.72 | 0.68 | [0.5185185185185185, 0.8333333333333334] | 0.544718 | [0.4, 0.68] |
-| margin/1 | C09 | 0.32 | 0.24 | 0.28 | [0.125, 0.4473684210526316] | 0.3556738 | [0.24, 0.46] |
-| margin/2 | C01 | 0.32 | 0.36 | 0.34 | [0.16666666666666666, 0.5227272727272727] | 0.3537572 | [0.24, 0.46] |
-| margin/2 | C05 | 0.4 | 0.44 | 0.42 | [0.23809523809523808, 0.6081227967097498] | 0.306808 | [0.2, 0.4] |
-| margin/2 | C06 | 0.2 | 0.2 | 0.2 | [0.05, 0.375] | 0.1743696 | [0.08, 0.26] |
-| margin/2 | C07 | 0.68 | 0.72 | 0.7 | [0.532258064516129, 0.8541666666666666] | 0.5616266 | [0.44, 0.68] |
-| margin/2 | C09 | 0.4 | 0.28 | 0.34 | [0.16666666666666666, 0.5227272727272727] | 0.3288736 | [0.22, 0.44] |
-| **margin mean** | C01 | 0.30666666666666664 | 0.37333333333333335 | 0.34 | [0.18452323441453877, 0.5047355248917748] | 0.34273573333333335 | [0.24666666666666667, 0.44] |
-| **margin mean** | C05 | 0.4 | 0.4266666666666667 | 0.41333333333333333 | [0.2388888888888889, 0.5925643115942029] | 0.29856926666666667 | [0.18666666666666668, 0.4] |
-| **margin mean** | C06 | 0.21333333333333335 | 0.21333333333333335 | 0.21333333333333335 | [0.07485439809473737, 0.37545787545787546] | 0.21432773333333333 | [0.12, 0.3] |
-| **margin mean** | C07 | 0.6533333333333333 | 0.7066666666666667 | 0.68 | [0.5217391304347826, 0.8204369588744588] | 0.5532330666666667 | [0.42, 0.6666666666666666] |
-| **margin mean** | C09 | 0.37333333333333335 | 0.28 | 0.32666666666666666 | [0.16715686274509803, 0.500055229691468] | 0.3475839333333333 | [0.24666666666666667, 0.44666666666666666] |
-| target-only/0 | C01 | 0.04 | 0.08 | 0.06 | [0, 0.16] | 0.0631826 | [0, 0.1] |
-| target-only/0 | C05 | 0.12 | 0.12 | 0.12 | [0.02631578947368421, 0.23214285714285715] | 0.2313738 | [0.14, 0.32] |
-| target-only/0 | C06 | 0.08 | 0.12 | 0.1 | [0.017857142857142856, 0.20833333333333334] | 0.1126486 | [0.04, 0.18] |
-| target-only/0 | C07 | 0.32 | 0.6 | 0.46 | [0.2916666666666667, 0.6304347826086957] | 0.4961362 | [0.38, 0.6] |
-| target-only/0 | C09 | 0.12 | 0.12 | 0.12 | [0, 0.2631578947368421] | 0.1222162 | [0.04, 0.2] |
-| target-only/1 | C01 | 0.04 | 0.08 | 0.06 | [0, 0.16] | 0.0631826 | [0, 0.1] |
-| target-only/1 | C05 | 0.16 | 0.2 | 0.18 | [0.06521739130434782, 0.3148148148148148] | 0.2382874 | [0.14, 0.32] |
-| target-only/1 | C06 | 0.08 | 0.08 | 0.08 | [0, 0.18518518518518517] | 0.116996 | [0.04, 0.18] |
-| target-only/1 | C07 | 0.36 | 0.64 | 0.5 | [0.3333333333333333, 0.6666666666666666] | 0.4884776 | [0.38, 0.6] |
-| target-only/1 | C09 | 0.12 | 0.12 | 0.12 | [0, 0.2631578947368421] | 0.1033136 | [0.04, 0.16] |
-| target-only/2 | C01 | 0.08 | 0.12 | 0.1 | [0, 0.22727272727272727] | 0.0631826 | [0, 0.1] |
-| target-only/2 | C05 | 0.12 | 0.16 | 0.14 | [0.043478260869565216, 0.25] | 0.2192598 | [0.12, 0.3] |
-| target-only/2 | C06 | 0.08 | 0.12 | 0.1 | [0.017857142857142856, 0.20833333333333334] | 0.1142856 | [0.04, 0.18] |
-| target-only/2 | C07 | 0.36 | 0.64 | 0.5 | [0.3333333333333333, 0.671875] | 0.4800384 | [0.36, 0.6] |
-| target-only/2 | C09 | 0.04 | 0.04 | 0.04 | [0, 0.13333333333333333] | 0.0934488 | [0.04, 0.16] |
-| **target-only mean** | C01 | 0.05333333333333334 | 0.09333333333333334 | 0.07333333333333333 | [0, 0.17676767676767677] | 0.0631826 | [0, 0.1] |
-| **target-only mean** | C05 | 0.13333333333333333 | 0.16 | 0.14666666666666667 | [0.05080721747388414, 0.2602657004830918] | 0.22964033333333334 | [0.14, 0.32] |
-| **target-only mean** | C06 | 0.08 | 0.10666666666666667 | 0.09333333333333334 | [0.01391304347826087, 0.19920740179360866] | 0.1146434 | [0.04, 0.18] |
-| **target-only mean** | C07 | 0.3466666666666667 | 0.6266666666666667 | 0.4866666666666667 | [0.3242753623188406, 0.6525745020230312] | 0.4882174 | [0.38, 0.5933333333333334] |
-| **target-only mean** | C09 | 0.09333333333333334 | 0.09333333333333334 | 0.09333333333333334 | [0.012345679012345678, 0.20373482726423905] | 0.1063262 | [0.04, 0.17333333333333334] |
+## Two-sided P feasibility
 
-### Which families recur
+The measured frontier F = 0.620 and ceiling C = 0.7527014611846631 come from T3 §6 step 3c. I applied the requested inequalities `F + 3U ≤ T ≤ C − 3U` and checked every integer vote count. The 15% branch gives a calculated floor of 0.6399052191776995, below all three lower bounds here. Vote minima round up and maxima round down using unrounded inputs.
 
-Every overlap divides the number of common family IDs assigned to the same target by 25. An ID assigned elsewhere earns no overlap. The full-pool comparisons use all three seed pairs and the three-way intersection. For a fixed seed, “retained” compares each reselected set with its original set. “Draw pair” averages over all distinct pairs of draws using the sum of k(k−1) across families divided by 25 × B × (B−1), where k is the number of draws selecting that family and B = 100,000.
+| Uncertainty used | Measured U or SD | T must be ≥ | T must be ≤ | Minimum votes | Maximum votes | Feasible grid window |
+|---|---:|---:|---:|---:|---:|---|
+| Original §6 U | 0.039999999999999994 | 0.740000000 | 0.632701461 | 185 | 158 | Empty |
+| Expanded §6 U | 0.044 | 0.752000000 | 0.620701461 | 188 | 155 | Empty |
+| Seed SD alone, hypothetical | 0.01601410668452118 | 0.668042320 | 0.704659141 | 168 | 176 | 0.672 to 0.704 |
 
-A particular family appears at least once with probability 1 − (1 − 1/1922)¹⁹²² = 0.6322162818290253. This limits expected retention even with an unchanged ordering. Margin retention is close to that probability. Target-only C09 has lower retention, with seed 1 keeping 0.4981464 of its original members on average.
+The calculated continuous limit on U is (C − F)/6 = 0.022116910197443846. On the vote grid the largest feasible U is 0.021567153728221045, attained at 172 votes. The expanded U[P] is **1.99x** that continuous limit (0.044 / 0.022116910197443846 = 1.9894279809973312), and **2.04x** the largest grid-feasible value. Recomputed independently by `tools/thresholds.py`, which now applies the same geometry test.
 
-*Full-pool seed overlap as a fraction of 25, three fitted seeds · 0 bootstrap draws, unit = sequence family with all 12 lines and both replicates. Source `measure.py bootstrap → report.py stability`.*
+**Why T3 calls 0.740 legal.** The package uses the comparator baseline B and requires T ≤ C on the upper side. T3 step 3c discusses replacing B with the frontier. Its calculation of 0.740 uses the original U and still checks T ≤ C. This lane also reserves 3U below C. Under that additional condition, both the original and expanded windows are empty.
 
-| Policy | Target | 0 ∩ 1 | 0 ∩ 2 | 1 ∩ 2 | Mean pair | All three |
-| --- | --- | --- | --- | --- | --- | --- |
-| margin | C01 | 0.84 | 0.8 | 0.72 | 0.7866666666666666 | 0.72 |
-| margin | C05 | 0.96 | 0.88 | 0.92 | 0.92 | 0.88 |
-| margin | C06 | 0.84 | 0.8 | 0.8 | 0.8133333333333334 | 0.76 |
-| margin | C07 | 0.8 | 0.8 | 0.88 | 0.8266666666666667 | 0.76 |
-| margin | C09 | 0.88 | 0.92 | 0.88 | 0.8933333333333333 | 0.84 |
-| target-only | C01 | 0.84 | 0.96 | 0.84 | 0.88 | 0.84 |
-| target-only | C05 | 0.84 | 0.88 | 0.96 | 0.8933333333333333 | 0.84 |
-| target-only | C06 | 0.92 | 0.96 | 0.92 | 0.9333333333333333 | 0.88 |
-| target-only | C07 | 0.92 | 0.92 | 0.96 | 0.9333333333333333 | 0.92 |
-| target-only | C09 | 0.8 | 0.8 | 0.84 | 0.8133333333333334 | 0.72 |
+**If the rule explicitly used seed SD alone**, the larger measured P SD would give a calculated window of 168–176 votes, or **0.672–0.704** in increments of 0.004. Upward rounding of the lower bound gives 0.672. Even using the estimated upper 95% endpoint for the larger policy SD gives 170–173 votes. These are hypothetical windows under a changed definition. The proposed 0.640 fails even the seed-only point estimate.
 
-*Family overlap within each seed, original vs draw (mean and 95% interval) and draw vs draw (mean) · 100,000 paired bootstrap draws, unit = sequence family with all 12 lines and both replicates. Source `measure.py reselect, bootstrap → report.py stability`.*
+## Three main uncertainties
 
-| Policy | Target | 0 retained | 0 interval | 0 draw pair | 1 retained | 1 interval | 1 draw pair | 2 retained | 2 interval | 2 draw pair |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| margin | C01 | 0.63246 | [0.44, 0.8] | 0.5896957165091651 | 0.6326568 | [0.44, 0.8] | 0.5865960980889809 | 0.6324304 | [0.44, 0.8] | 0.5895760717527175 |
-| margin | C05 | 0.6329468 | [0.44, 0.8] | 0.5901660493484935 | 0.632904 | [0.44, 0.8] | 0.5899909418454184 | 0.6328024 | [0.44, 0.8] | 0.590075981607816 |
-| margin | C06 | 0.6322088 | [0.44, 0.8] | 0.5896163414594146 | 0.6324212 | [0.44, 0.8] | 0.5895220183321833 | 0.632268 | [0.44, 0.8] | 0.5893885995099951 |
-| margin | C07 | 0.6318664 | [0.44, 0.8] | 0.589349813602136 | 0.63194 | [0.44, 0.8] | 0.5894594107541076 | 0.6321376 | [0.44, 0.8] | 0.589477172699727 |
-| margin | C09 | 0.6322112 | [0.44, 0.8] | 0.5895881470254702 | 0.6320244 | [0.44, 0.8] | 0.5894991889518895 | 0.6322776 | [0.44, 0.8] | 0.5894464522085221 |
-| target-only | C01 | 0.6191104 | [0.44, 0.8] | 0.5819325367413675 | 0.6074892 | [0.4, 0.8] | 0.5804858437544376 | 0.6214408 | [0.44, 0.8] | 0.5807408926089261 |
-| target-only | C05 | 0.6328484 | [0.44, 0.8] | 0.5901500638126381 | 0.6327348 | [0.44, 0.8] | 0.5901218839148391 | 0.6327548 | [0.44, 0.8] | 0.590125481598816 |
-| target-only | C06 | 0.6321156 | [0.44, 0.8] | 0.589548503197032 | 0.6322908 | [0.44, 0.8] | 0.5895587078030781 | 0.6321676 | [0.44, 0.8] | 0.5895549824298243 |
-| target-only | C07 | 0.6321772 | [0.44, 0.8] | 0.5898163433634336 | 0.632158 | [0.44, 0.8] | 0.5897983617436174 | 0.6322088 | [0.44, 0.8] | 0.5897463119271192 |
-| target-only | C09 | 0.5205188 | [0.36, 0.68] | 0.5758333474294743 | 0.4981464 | [0.32, 0.68] | 0.5796709557655576 | 0.5525868 | [0.36, 0.72] | 0.581436150401504 |
+1. The seed SDs describe the two supplied comparators on a fixed test set. A solver near the frontier could have different variability.
+2. The empirical maximum depends on the roster and number of runs. A single run sets the new maximum. Its removal still leaves the gate infeasible.
+3. The frontier is the best observed result and the ceiling is a replicate-agreement proxy. The calculation holds both fixed. The seed bootstrap captures neither future frontier changes nor uncertainty in the ceiling.
 
-### Retained and replacement yields
+## Measured scores
 
-For each reselected portfolio, a retained slot has the same family and target in that seed’s original portfolio. All other slots are replacements. Each rate divides total votes by twice the corresponding slot count. The counts include repeated appearances of families across draws and seeds. They describe portfolio composition and do not measure independent sample size. Across the margin seeds, replacement slots yield less than retained slots on C05 and C07. Yields are similar for the two groups on C01 and C06.
+R is identical across policies at every seed. Each P was checked against the integer vote total. The first three rows are the fresh reproduction runs.
 
-*Yield by slot origin, pooled over the same three seeds and draws · 100,000 paired bootstrap draws, unit = sequence family with all 12 lines and both replicates. Source `measure.py bootstrap, reselect → report.py turnover`.*
+| Seed | Measured R, both policies | Measured margin P | Measured target-only P |
+|---:|---:|---:|---:|
+| 0 | 0.23256387110351728 | 0.400 | 0.172 |
+| 1 | 0.2295493970481406 | 0.384 | 0.188 |
+| 2 | 0.23144902696138547 | 0.400 | 0.176 |
+| 3 | 0.23076343127186644 | 0.384 | 0.168 |
+| 4 | 0.23170528028081588 | 0.384 | 0.172 |
+| 5 | 0.2328379714628951 | 0.372 | 0.176 |
+| 6 | 0.2322256593600256 | 0.352 | 0.184 |
+| 7 | 0.23006176776680626 | 0.400 | 0.184 |
+| 8 | 0.2319622963275691 | 0.412 | 0.168 |
+| 9 | 0.23006197390215183 | 0.424 | 0.188 |
+| 10 | 0.22986485932431672 | 0.376 | 0.172 |
+| 11 | 0.23176887092370974 | 0.364 | 0.176 |
+| 12 | 0.23372146576937297 | 0.384 | 0.196 |
+| 13 | 0.23099099863822575 | 0.392 | 0.172 |
+| 14 | 0.22844747153668804 | 0.404 | 0.176 |
+| 15 | 0.2311007835502697 | 0.368 | 0.200 |
+| 16 | 0.2336231493438342 | 0.388 | 0.184 |
+| 17 | 0.23157347169721315 | 0.372 | 0.164 |
+| 18 | 0.2318562543388109 | 0.384 | 0.180 |
+| 19 | 0.22864408856631213 | 0.420 | 0.204 |
+| 20 | 0.23260765331110134 | 0.396 | 0.168 |
+| 21 | 0.22973568551417411 | 0.404 | 0.160 |
+| 22 | 0.2279230164913758 | 0.392 | 0.172 |
+| 23 | 0.22677512741219474 | 0.404 | 0.168 |
+| 24 | 0.2334403828154244 | 0.376 | 0.180 |
+| 25 | 0.2309729771960377 | 0.392 | 0.172 |
+| 26 | 0.22933661783580628 | 0.388 | 0.168 |
+| 27 | 0.22770477729406474 | 0.400 | 0.160 |
+| 28 | 0.22960694728480918 | 0.404 | 0.192 |
+| 29 | 0.22950557773016572 | 0.396 | 0.176 |
+| 30 | 0.22968813689971357 | 0.408 | 0.172 |
+| 31 | 0.23134408872031492 | 0.396 | 0.164 |
 
-| Policy | Target | Retained slots | Replacement slots | Retained yield | Replacement yield |
-| --- | --- | --- | --- | --- | --- |
-| margin | C01 | 4743868 | 2756132 | 0.3401182326321053 | 0.34724098845773715 |
-| margin | C05 | 4746633 | 2753367 | 0.41329443418102896 | 0.10079023246810179 |
-| margin | C06 | 4742245 | 2757755 | 0.2132996080970089 | 0.21609570103218015 |
-| margin | C07 | 4739860 | 2760140 | 0.6800887578958028 | 0.3353896903780243 |
-| margin | C09 | 4741283 | 2758717 | 0.3266383803708827 | 0.38358211443942963 |
-| target-only | C01 | 4620101 | 2879899 | 0.07516275077103293 | 0.043963347325722185 |
-| target-only | C05 | 4745845 | 2754155 | 0.14670569729942717 | 0.37254983833516997 |
-| target-only | C06 | 4741435 | 2758565 | 0.09295761726144089 | 0.1519170293250295 |
-| target-only | C07 | 4741360 | 2758640 | 0.48698073970337624 | 0.49034288634979556 |
-| target-only | C09 | 3928130 | 3571870 | 0.112852935111618 | 0.09914848524722344 |
+## Interval sensitivity check
 
-### Matched controls
+As a secondary calculation, the chi-square intervals below use `(n−1)s²/σ²` with `n−1` degrees of freedom for each individual policy. Exact coverage requires independent normal scores. The P grid and the small original sample make this assumption uncertain. The paired bootstrap above is the primary analysis.
 
-**Uniform yield averaged 0.02672 across 100 distinct assignments.** The fixture holds R fixed at each margin seed’s value and repeats the same uniform portfolios for all three seeds. I checked all 300 archived scores against the matched log, including identical per-target yields across blocks. There were zero passes and all rewards were zero. The gain is the reference seed’s P minus the matching uniform P. The central ranges below are percentiles of the observed controls.
+| Metric | Estimated 95% CI for SD, original 3 | Estimated 95% CI for SD, all 32 |
+|---|---:|---:|
+| R · both policies | [0.00079357, 0.00957899] | [0.00141790, 0.00235133] |
+| P · margin | [0.00480964, 0.05805589] | [0.01283856, 0.02129043] |
+| P · target-only | [0.00433535, 0.05233087] | [0.00881462, 0.01461745] |
 
-*Empirical controls, 100 common uniform assignments per reference seed · 0 bootstrap draws, unit = sequence family with all 12 lines and both replicates. Source `package/fixtures.py matched → package/private/checks/matched.json and uniform/*.json → report.py controls`.*
+## Audit trail
 
-| Quantity | Mean | Sample SD | Min | Central 95% | Median | Max |
-| --- | --- | --- | --- | --- | --- | --- |
-| Uniform P | 0.02672 | 0.013452557865748548 | 0 | [0.004, 0.052] | 0.028 | 0.056 |
-| margin/0 − uniform | 0.37328 | 0.013452557865748548 | 0.344 | [0.348, 0.396] | 0.372 | 0.4 |
-| margin/1 − uniform | 0.35728 | 0.013452557865748548 | 0.328 | [0.332, 0.38] | 0.356 | 0.384 |
-| margin/2 − uniform | 0.37328 | 0.013452557865748548 | 0.344 | [0.348, 0.396] | 0.372 | 0.4 |
-| C01 uniform | 0.0272 | 0.028500575928967264 | 0 | [0, 0.08] | 0.02 | 0.1 |
-| C05 uniform | 0.0238 | 0.026922259949864552 | 0 | [0, 0.08] | 0.02 | 0.12 |
-| C06 uniform | 0.0256 | 0.02697997761153986 | 0 | [0, 0.09049999999999983] | 0.02 | 0.12 |
-| C07 uniform | 0.0388 | 0.0344445096121899 | 0 | [0, 0.12] | 0.04 | 0.12 |
-| C09 uniform | 0.0182 | 0.024959765603665012 | 0 | [0, 0.08] | 0 | 0.08 |
+The original archive is in the Lane S copy under `package/private/calibration/`. The outer sandbox blocked the grader’s nested Bubblewrap startup on the first attempt. The CLI dry-run retry matched the archived margin seed 0 score byte for byte. The successful runs used the grader’s own offline isolation, with CPU only, one thread and scratch space under this lane.
 
-*Complete empirical distribution, frequency out of 100 per seed · 0 bootstrap draws, unit = sequence family with all 12 lines and both replicates. Source `package/private/checks/matched.json → report.py controls`.*
-
-| Uniform votes | P | Count | Gain 0 | Gain 1 | Gain 2 |
-| --- | --- | --- | --- | --- | --- |
-| 0 | 0 | 2 | 0.4 | 0.384 | 0.4 |
-| 1 | 0.004 | 4 | 0.396 | 0.38 | 0.396 |
-| 2 | 0.008 | 6 | 0.392 | 0.376 | 0.392 |
-| 3 | 0.012 | 7 | 0.388 | 0.372 | 0.388 |
-| 4 | 0.016 | 11 | 0.384 | 0.368 | 0.384 |
-| 5 | 0.02 | 9 | 0.38 | 0.364 | 0.38 |
-| 6 | 0.024 | 9 | 0.376 | 0.36 | 0.376 |
-| 7 | 0.028 | 9 | 0.372 | 0.356 | 0.372 |
-| 8 | 0.032 | 12 | 0.368 | 0.352 | 0.368 |
-| 9 | 0.036 | 8 | 0.364 | 0.348 | 0.364 |
-| 10 | 0.04 | 9 | 0.36 | 0.344 | 0.36 |
-| 11 | 0.044 | 7 | 0.356 | 0.34 | 0.356 |
-| 12 | 0.048 | 3 | 0.352 | 0.336 | 0.352 |
-| 13 | 0.052 | 2 | 0.348 | 0.332 | 0.348 |
-| 14 | 0.056 | 2 | 0.344 | 0.328 | 0.344 |
-
-### Reproduction
-
-Run from lane S with the copied package in place. The subshell runs the reference grader. The following scripts only read the package. `measure.py` writes aggregate draw arrays to `samples.npz`. `report.py` reads those arrays and the archived control scores to regenerate this file.
+The following commands from the lane directory specify the sequence. The driver passes `--dry-run` to the grader through `Key(dry_run=True)`. The extension verifies the original runs again before processing any further seeds.
 
 ```sh
-export PATH="<your python 3.13 prefix>/bin:$PATH"
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 CUDA_VISIBLE_DEVICES=""
-export TMPDIR="$PWD/.tmpdir"
-mkdir -p "$TMPDIR"
-(cd package && python3 tests/grade.py --dry-run --program solution/artifact/program)
-python3 measure.py
-python3 report.py
+export PATH="<conda-prefix>/bin:$PATH"
+export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export HOME="$PWD/scratch/home" TMPDIR="$PWD/scratch/tmp" XDG_CACHE_HOME="$PWD/scratch/cache"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+python3 -B measure.py --dry-run
+python3 -B measure.py --dry-run --extend-to 32
+python3 -B summarize.py
+python3 -B verify.py
 ```
 
-`measure.py bootstrap` checks weighted R against direct indexing on ten draws and compares the first 1,000 R percentiles with the archived grader diagnostics. It checks fixed yields and oracle support against direct indexing and verifies 30 sampled portfolios with `solution/predict.py choose` and `app/input/check.py measure`. It checks that all draws fill the quotas, that counts of selected families match the slot totals, and that their votes reproduce the reselection totals. The seed and draw count describe one common simulation, including the replicate checks.
+[Per-run components](seed_components.tsv) include scores, vote counts, replicate yields, grader bootstrap SDs and half-gaps. [Reproduction results](reruns/reproduction.json) and [expanded statistics](reruns/summary.json) retain full precision. The independent check uses exact vote-count variances, a second SD implementation and rational arithmetic for grid enumeration. All checks passed.
