@@ -22,7 +22,7 @@ Those two together give a test that does not depend on how the margin is chosen:
 
 | | frontier | ceiling | span | U | `U` limit = span/6 | verdict |
 |---|---|---|---|---|---|---|
-| **R** | 0.4653598954567403 (`neon-full_16`) | 0.7851577289332263 | 0.3197978 | 0.012473038852874357 | 0.0532996 | **admissible, 4.27x headroom** |
+| **R** | 0.4677648378380831 (`neon-xhigh_20`) | 0.7851577289332263 | 0.3173929 | 0.012473038852874357 | 0.0528988 | **admissible, 4.24x headroom** |
 | **P** | 0.620 (`neon_04`) | 0.7527014611846631 | 0.1327015 | 0.044 | 0.0221169 | **window empty, U is 1.99x the limit** |
 
 For P the rule returns `T = 0.752` (188 votes of 250) while reachability caps it at
@@ -66,6 +66,6 @@ uncertainty is now documented rather than hidden inside a threshold.
 ## What this does not change
 
 The R threshold is still **not adopted** by this document. It is admissible at the current
-frontier and `tools/thresholds.py` returns 0.5133295704782131 there, but the value follows the
+frontier and `tools/thresholds.py` returns 0.5153737715023545 there, but the value follows the
 frontier, and the frontier is a measurement. Adoption waits on the last graded attempts and on
 the §14 expert confirmation.

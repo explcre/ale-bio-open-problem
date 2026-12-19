@@ -159,4 +159,4 @@ python3 -B summarize.py
 python3 -B verify.py
 ```
 
-[Per-run components](seed_components.tsv) include scores, vote counts, replicate yields, grader bootstrap SDs and half-gaps. [Reproduction results](reruns/reproduction.json) and [expanded statistics](reruns/summary.json) retain full precision. The independent check uses exact vote-count variances, a second SD implementation and rational arithmetic for grid enumeration. All checks passed.
+[Per-run components](20261219_seed_components.tsv) include scores, vote counts, replicate yields, grader bootstrap SDs and half-gaps, and are published with this note. The reproduction run and the expanded statistics retain full precision; they stay with the measuring lane's working files and are not part of this release. The independent check uses exact vote-count variances, a second SD implementation and rational arithmetic for grid enumeration. All checks passed.

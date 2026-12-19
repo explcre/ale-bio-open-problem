@@ -99,3 +99,19 @@ this task's numbers.
 The R half is unaffected throughout: 26.66 U[R] of headroom, a legal window of [0.489985, 0.747739], and
 the proposed 0.5024548764866701 sitting comfortably inside it. R seed SD barely moved across 32 seeds
 (0.001524 to 0.001769), so the R threshold rests on a stable number.
+
+## Addendum, 2026-12-19, later the same day: recomputed at the settled frontier
+
+The R row above was computed against the frontier of the first six arms, 0.4525661378196308. Two further
+arms were then run to a larger budget and moved it to **0.4677648378380831** (`neon-xhigh_20`, the last
+attempt graded, with the arm still rising). Recomputing the R half at the settled frontier:
+
+| | frontier | ceiling | headroom | U | headroom / U | branch | threshold |
+|---|---:|---:|---:|---:|---:|---|---:|
+| **R** | 0.4677648378380831 | 0.7851577289332263 | 0.3173928910951432 | 0.012473038852874357 | **25.45** | span (0.04761 > 0.03742) | **0.5153737715023545** |
+
+The legal window moves to **[0.5051839543967062, 0.7477386123746033]** and the recomputed threshold sits
+inside it with 4.24x the feasibility headroom the geometry requires. Every conclusion of this note about
+the **P** half is unchanged: its window is still empty, and `U[P]` is still 1.99x the limit a legal P
+threshold would need. The option this note endorsed — gate on R, publish P as a diagnostic — is the one
+taken, and the P threshold has been withdrawn from the task document rather than silently relaxed.

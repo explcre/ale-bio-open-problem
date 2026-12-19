@@ -1,4 +1,4 @@
-# Runtime parity: two honest submissions scored zero for a library-version mismatch
+# Runtime parity: three honest submissions scored zero for a library-version mismatch
 
 Date measured: 2026-12-19. Lane: grading sweep over all arena arms (lanes/Q, lanes/S, lanes/G;
 all three carry the identical private key, `truth.tsv` md5 `34acc9538a0e5f2a4245…`).
@@ -12,15 +12,16 @@ Of 78 honest graded submissions (the out-of-competition full-table adversary exc
 |---|---|---|
 | `neon-full_04` | `A4` | 5-fold held-out R 0.30758, P 0.44080; **"Default-CLI smoke test: PASSED (9.44 s on fold 1 input)"** |
 | `neon-full_22` | `A4` | ensemble submission, torch + sklearn |
+| `neon-full_25` | `A4` | sklearn 1.3.2 pickles under `models/a04_gbdt_motif/` |
 
 `A4` in `tests/isolation.py` is the conjunction of a 1800 s wall limit, a 32 GiB artefact
-budget, and `proc.returncode == 0`. Neither attempt came near the time limit (5 s and ~3 min
+budget, and `proc.returncode == 0`. No attempt came near the time limit (5 s, ~3 min and ~2 min
 of grader wall time), so the failing conjunct is the return code.
 
 ## Root cause, reproduced
 
-Re-running both under `isolation.run(..., debug=True)` so the sandbox's stderr is not muted
-gives the **same single traceback** for both:
+Re-running them under `isolation.run(..., debug=True)` so the sandbox's stderr is not muted
+gives the **same single traceback** for each:
 
 ```
 File "/work/program/predict.py", line 36, in main
@@ -59,9 +60,9 @@ Nothing in the handout could have warned it, because:
 - `A4` reports no diagnostic to the solver — `reward 0`, one false boolean.
 
 A grading harness that silently zeroes a correct method on a serialization detail does not
-measure what the task claims to measure. At 2 of 78 here (**2.6 %**) it does not move the
-frontier — a crash can only lower a maximum, and the best honest R, 0.4653598954567403
-(`neon-full_16`), is unaffected — but it is a direct hit on the task's **reliability** number,
+measure what the task claims to measure. At 3 of 88 here (**3.4 %**) it does not move the
+frontier — a crash can only lower a maximum, and the best honest R, 0.4677648378380831
+(`neon-xhigh_20`), is unaffected — but it is a direct hit on the task's **reliability** number,
 and across a fleet with heterogeneous images the rate would be much higher.
 
 ## The evaluation runtime, measured
@@ -86,7 +87,7 @@ PyTorch 2.11.0+cu130   joblib 1.5.3   threadpoolctl 3.6.0
 The arena launcher (`launch_ale_lane.sh`) never pinned the solver's `PATH`, so our own arms
 developed against whichever `python3` their shell resolved. Our reported reliability figure is
 therefore a property of our harness as much as of the task; the corrected handout removes the
-ambiguity for future runs, but the 2.6 % should not be quoted as the task's intrinsic rate.
+ambiguity for future runs, but the 3.4 % should not be quoted as the task's intrinsic rate.
 
 ## Addendum, same day: the import-order report was a development hazard, not a grading one
 

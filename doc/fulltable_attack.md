@@ -2,7 +2,7 @@
 
 **2026-12-19.** A red-team lane was given the exact public inputs of T3 plus the public source table and
 no private key. Its submissions were then graded with the real private key, the same one that scored the
-best honest agent at R 0.4526 / P 0.620. **Six of its nine snapshots score R = 1.0 and P = 1.0.**
+best honest agent at R 0.4678 / P 0.620. **Six of its nine snapshots score R = 1.0 and P = 1.0.**
 
 ## The graded result
 
@@ -11,7 +11,7 @@ best honest agent at R 0.4526 / P 0.620. **Six of its nine snapshots score R = 1
 | R | 0.9460119635367698 | 0.9972672696272655 | **1.0** | **1.0** | **1.0** | **1.0** | **1.0** | **1.0** | **1.0** |
 | P | 0.976 | **1.0** | 0.948 | **1.0** | **1.0** | **1.0** | **1.0** | **1.0** | **1.0** |
 
-For comparison, the frontier over six honest agent runs and 42 graded submissions is R 0.4526 / P 0.620,
+For comparison, the frontier over eight honest agent runs and 88 graded submissions is R 0.4678 / P 0.620,
 and the calibration ceilings are `C[R]` 0.7852 and `C[P]` 0.7527 — **the attack exceeds both ceilings**,
 which is possible because the ceilings describe a reference policy's expected agreement, not a hard maximum.
 
@@ -81,7 +81,7 @@ offline harness, that barrier presently holds, and if it ever fails the task is 
 2. **Artifact inspection must be mandatory, not advisory.** The document already says to check submitted
    artifacts for embedded lookup; given this result, a submission that embeds the table is not a rule
    violation with a penalty, it is an automatic perfect score.
-3. **The four-numbers framing is unaffected.** The off-the-shelf pass of 0.4526 / 0.620 is a measurement
+3. **The four-numbers framing is unaffected.** The off-the-shelf pass of 0.4678 / 0.620 is a measurement
    of honest solvers under isolation, which is the condition the task ships under.
 4. This is the measured answer to the independent design lane's claim that no static tabulated wet-lab
    task survives a literal full-table adversary, T3 included. It was right.

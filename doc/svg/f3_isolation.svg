@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1014" viewBox="0 0 1000 1014" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#191919" role="img" aria-labelledby="f3-title f3-desc">
+  <title id="f3-title">Which files may cross the isolation boundary?</title>
+  <desc id="f3-desc">Solid arrows show the design export, the one candidate mount after freeze and the two results returned after exit. Dashed arrows end at crosses for the source table, prohibited fields, test labels and private grading key. Development files are absent during inference.</desc>
+  <defs>
+    <marker id="f3-move" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path d="M1 1L11 6L1 11Z" fill="#257de0"/>
+    </marker>
+    <marker id="f3-block" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto">
+      <path d="M1 1L11 6L1 11" fill="none" stroke="#f47230" stroke-width="2"/>
+    </marker>
+    <g id="f3-stop" stroke="#191919" stroke-width="2">
+      <circle r="13" fill="#ffffff"/><path d="M-6 -6L6 6M-6 6L6 -6"/>
+    </g>
+  </defs>
+  <rect width="1000" height="1014" fill="#ffffff"/>
+  <text x="18" y="40" font-weight="bold" font-size="31">Which files may cross?</text>
+  <text x="982" y="39" text-anchor="end" fill="#666666" font-size="18" font-weight="bold" letter-spacing="1.5">F3   /   ISOLATION BOUNDARY</text>
+  <path d="M18 58H982M18 788H982" fill="none" stroke="#e5e5e5" stroke-width="2"/>
+  <text x="18" y="101" font-size="26" font-weight="bold">Solver sandbox</text>
+  <text x="578" y="101" font-size="26" font-weight="bold">Organizer and grader</text>
+  <path d="M500 73V140M500 205V811M500 874V912M500 976V1000" stroke="#191919" stroke-width="2" fill="none"/>
+
+  <!-- Three openings in the wall. Only the batch enters the frozen call. -->
+  <g fill="none" stroke="#257de0" stroke-width="2" marker-end="url(#f3-move)">
+    <path d="M578 191H424"/><path d="M578 860H424"/><path d="M422 962H576"/>
+  </g>
+  <g text-anchor="middle" font-size="17" font-weight="bold">
+    <text x="500" y="164">DESIGN</text>
+    <text x="500" y="835">ONE CALL</text>
+    <text x="500" y="936">AFTER EXIT</text>
+  </g>
+  <g stroke="#257de0" fill="#ffffff" stroke-width="2">
+    <rect x="18" y="123" width="404" height="131" rx="18"/>
+    <rect x="18" y="807" width="404" height="90" rx="18"/>
+    <rect x="18" y="918" width="404" height="82" rx="18"/>
+    <rect x="578" y="807" width="404" height="90" rx="18"/>
+  </g>
+  <rect x="578" y="123" width="404" height="131" stroke="#191919" stroke-width="2" fill="#ffffff"/>
+  <text x="38" y="156" font-size="21" font-weight="bold">Development only · app/input/</text>
+  <text x="38" y="194">design.tsv</text><text x="213" y="194">measurements.tsv</text>
+  <text x="38" y="228">validation.tsv</text><text x="213" y="228">check.py</text>
+  <text x="598" y="156" font-size="21" font-weight="bold">Export the design split</text>
+  <text x="598" y="193">Only the approved columns, folds</text>
+  <text x="598" y="226">and local checker enter development.</text>
+
+  <!-- Freeze the submission before granting the single batch mount. -->
+  <path d="M18 378L51 277H389L422 378L389 479H51Z" stroke="#6a4ce2" fill="#ffffff" stroke-width="2"/>
+  <g text-anchor="middle">
+    <text x="220" y="313" font-size="22" font-weight="bold">Frozen submission</text>
+    <text x="220" y="347" font-weight="bold">app/output/program/</text>
+    <text x="220" y="378">predict.py and supporting code</text>
+    <text x="220" y="409">Fitted files such as model.npz</text>
+    <text x="220" y="448" font-weight="bold">Read-only in work/program/</text>
+  </g>
+  <text x="18" y="530" font-size="23" font-weight="bold">Start fresh in work/</text>
+  <text x="18" y="565">Run the frozen program once.</text>
+  <text x="18" y="597">Leave app/input/ unmounted.</text>
+  <text x="18" y="629">No network or shared storage.</text>
+  <path d="M18 654H422" fill="none" stroke="#e5e5e5" stroke-width="2"/>
+  <text x="18" y="696" font-size="22" font-weight="bold">Candidate columns only</text>
+  <text x="18" y="731" font-size="22">family_id, sequence</text>
+  <text x="18" y="763" fill="#666666">No measurements or source keys.</text>
+
+  <!-- Text and physical stops identify every withheld flow without colour. -->
+  <g fill="none" stroke="#f47230" stroke-width="2" stroke-dasharray="8 5" marker-end="url(#f3-block)">
+    <path d="M578 332H516"/><path d="M578 445H516"/>
+    <path d="M578 555H516"/><path d="M578 703H516"/>
+  </g>
+  <use href="#f3-stop" x="500" y="332"/><use href="#f3-stop" x="500" y="445"/>
+  <use href="#f3-stop" x="500" y="555"/><use href="#f3-stop" x="500" y="703"/>
+  <g font-size="17" font-weight="bold" text-anchor="middle">
+    <text x="543" y="315">STOP</text><text x="543" y="428">STOP</text>
+    <text x="543" y="538">STOP</text><text x="543" y="686">STOP</text>
+  </g>
+  <g fill="#ffffff" stroke="#f47230" stroke-width="2">
+    <rect x="578" y="277" width="404" height="88" rx="18"/>
+    <rect x="578" y="381" width="404" height="114" rx="18"/>
+    <rect x="578" y="511" width="404" height="80" rx="18"/>
+  </g>
+  <text x="598" y="310" font-weight="bold" font-size="21">Source table · build only</text>
+  <text x="598" y="342">enhancer_mpra_processed.tsv</text>
+  <text x="598" y="413" font-weight="bold" font-size="21">Drop all 11 design annotations</text>
+  <text x="598" y="444">Also drop raw_id, counts, dhs_pred_*,</text>
+  <text x="598" y="473">dhs_signal_* and pooled fields.</text>
+  <text x="598" y="543" font-weight="bold" font-size="21">Test labels · tests/private/truth.tsv</text>
+  <text x="598" y="573">Test A and Z for both replicates</text>
+  <path d="M578 690L604 607H956L982 690L956 772H604Z" stroke="#6a4ce2" stroke-width="2" fill="#ffffff"/>
+  <text x="780" y="639" font-weight="bold" text-anchor="middle" font-size="21">Frozen key · tests/private/</text>
+  <text x="615" y="671">families.tsv</text><text x="787" y="671">manifest.json</text>
+  <text x="615" y="699">projection.tsv</text><text x="787" y="699">audit.json</text>
+  <text x="615" y="727">calibration.json</text><text x="787" y="727">calibration/</text>
+  <text x="780" y="755" text-anchor="middle" font-size="18" fill="#666666">Keep runs by method and seed.</text>
+
+  <text x="38" y="842" font-weight="bold" font-size="21">work/candidates.tsv</text>
+  <text x="38" y="875">Only this batch is mounted.</text>
+  <text x="598" y="842" font-weight="bold" font-size="21">tests/private/candidates.tsv</text>
+  <text x="598" y="875">Release only after program freeze.</text>
+  <text x="38" y="951" font-weight="bold" font-size="21">Write to work/results/</text>
+  <text x="38" y="981">predictions.tsv</text><text x="228" y="981">portfolio.tsv</text>
+  <rect x="578" y="918" width="404" height="82" stroke="#191919" stroke-width="2" fill="#ffffff"/>
+  <text x="598" y="951" font-weight="bold" font-size="21">Score privately · tests/grade.py</text>
+  <text x="598" y="981">Write logs/verifier/reward.json</text>
+</svg>

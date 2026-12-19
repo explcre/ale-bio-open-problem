@@ -1,5 +1,7 @@
 # Multi-model agent test on T3, graded on the hidden candidate batch
 
+> **Superseded in part, 2026-12-19.** Every measurement below stands as recorded and is deliberately left unrewritten. What no longer holds is this record's *conclusion* that the frontier had settled at R 0.4526 / P 0.620. On 2026-12-19 the same Neon model was given a real budget instead of a six-attempt cap and produced two further arms, 46 more submissions, and a new frontier of **R 0.4678** (`neon-xhigh`, attempt 20, P 0.576) — set on the **last attempt graded**, with the arm still rising. The totals here, six arms and 42 graded submissions, are now **eight arms and 88**, of which 85 scored and 3 were rejected at gate `A4` by a scikit-learn pickle the sandbox could not load. Read the figures below as the state on 2026-12-18; for the current ones see `../findings/20261219_P_gate_decision.md` and `tools/arm_table.py`.
+
 **Dates:** first round 2026-12-15/17 (four arms, 30 snapshots); second round 2026-12-18
 (two further arms, 12 snapshots). Graded with the private verifier
 (`tests/grade.py --dry-run`), one grading call per snapshot, **42 snapshots in total**
@@ -42,7 +44,7 @@ with four blocked output retries; a model refusal would have arrived as ordinary
 
 **Inputs were identical across all six arenas**, verified by hashing the concatenated
 `design.tsv`, `measurements.tsv`, `validation.tsv` and `check.py` each arm received
-(content hash, not path hash): `fae812370eb60982bc9a` for all six.
+(content hash, not path hash): the first 20 hex digits of the **MD5** of the four files concatenated in the order `design.tsv`, `measurements.tsv`, `validation.tsv`, `check.py` are `fae812370eb60982bc9a` for all six. Reproduce with `cat design.tsv measurements.tsv validation.tsv check.py | md5sum`.
 
 ## Result
 

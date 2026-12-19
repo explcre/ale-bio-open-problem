@@ -71,7 +71,7 @@ The same reading turned up something to warn readers about. The shipped key carr
 derived pair, not the pair §6 now proposes. `grade.py:124` computes `pass` and `reward` against
 whatever is in the key, so **the `pass` and `reward` fields of every dry-run grade answer a
 question about the stale bar**, not about the proposal. `neon-full_16` reports `pass: 1,
-reward: 1.0` at `R = 0.4653598954567403`, well below the proposed 0.5133295704782131, for exactly
+reward: 1.0` at `R = 0.4653598954567403`, well below the proposed 0.5153737715023545, for exactly
 this reason.
 
 No published number of ours is affected: every frontier figure in the documents is taken from
