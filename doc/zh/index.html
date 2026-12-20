@@ -611,6 +611,7 @@ figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-a
 </tr>
 </tbody>
 </table>
+<p><strong>关于“上限”这个词。</strong> <code>C[P]</code> 是真正的上限：P 衡量的是已承诺组合能否通过<strong>重复实验确认</strong>，噪声位于评判标准之中，因此任何平滑处理都无法让求解器满足“两次物理重复必须一致”这一要求。<code>C[R]</code> 并不是上限。它是用一次独立测量代替预测所得到的分数；而对两个设计重复取平均的求解器，其预测携带的噪声比重复 1 更少，因此<strong>智能体原则上可以超过 0.7852</strong>。那将说明噪声被平均掉了，而不是出现了泄漏。§6 的任何结论都不依赖于此：现行阈值远低于窗口上端，而低估上限只会把这个上端压得更低。推导见<a href="../ceiling_is_not_a_bound.md">上限说明</a>。</p>
 <figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420" role="img" aria-labelledby="f4_numbers-f4-title f4_numbers-f4-desc">
 <title id="f4_numbers-f4-title">Reference points for residual accuracy on one axis</title>
 <desc id="f4_numbers-f4-desc">A single horizontal axis of median residual R squared from minus 0.05 to 0.85. Marked in order: the lazy null at minus 0.0002, the admissible baseline at 0.2312, the threshold in force at 0.31428, a privileged out-of-competition reference at 0.4444, the best agent observed at 0.4678, a proposed revised threshold at 0.5154, and the cross-replicate oracle ceiling at 0.7852. A shaded band spans the baseline to the ceiling, the range a legal solver can claim; agents currently hold about forty per cent of it. Each point is distinguished by marker shape and a written label as well as colour.</desc>

@@ -639,6 +639,8 @@ from was measured separately, and the thresholds that follow from each differ sh
 | Best agent observed, 88 graded submissions | **0.4678** | **0.620** |
 | Cross-replicate oracle ceiling | 0.7851577289332263 | 0.7527014611846631 |
 
+**One word on the word "ceiling".** `C[P]` is a true bound: P scores a committed portfolio against **repeat confirmation**, so the noise sits in the criterion and no amount of smoothing lets a solver satisfy a requirement that two physical replicates agree. `C[R]` is not a bound. It is the score one independent measurement achieves in place of a prediction, and a solver that averages both design replicates carries less noise than replicate 1 does, so **an agent may in principle score above 0.7852**. That would indicate noise averaging, not a leak. Nothing in §6 depends on it: the threshold in force sits far below the window's upper endpoint, and understating a ceiling can only make that endpoint lower. Derivation in [the ceiling note](ceiling_is_not_a_bound.md).
+
 Two cautions on reading that table. **P has two values because the vote grid is integral.** §6 step 5
 computes an unrounded `Traw[P]` and then fixes the threshold at `Vmin/250` for an integer `Vmin`; 129 votes
 is 0.516, and it is 0.516 that the verifier enforces — `grade.py` rejects any calibration whose `T[P]` is not

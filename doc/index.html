@@ -2008,6 +2008,7 @@ from was measured separately, and the thresholds that follow from each differ sh
 </tr>
 </tbody>
 </table>
+<p><strong>One word on the word "ceiling".</strong> <code>C[P]</code> is a true bound: P scores a committed portfolio against <strong>repeat confirmation</strong>, so the noise sits in the criterion and no amount of smoothing lets a solver satisfy a requirement that two physical replicates agree. <code>C[R]</code> is not a bound. It is the score one independent measurement achieves in place of a prediction, and a solver that averages both design replicates carries less noise than replicate 1 does, so <strong>an agent may in principle score above 0.7852</strong>. That would indicate noise averaging, not a leak. Nothing in §6 depends on it: the threshold in force sits far below the window's upper endpoint, and understating a ceiling can only make that endpoint lower. Derivation in <a href="ceiling_is_not_a_bound.md">the ceiling note</a>.</p>
 <p>Two cautions on reading that table. <strong>P has two values because the vote grid is integral.</strong> §6 step 5
 computes an unrounded <code>Traw[P]</code> and then fixes the threshold at <code>Vmin/250</code> for an integer <code>Vmin</code>; 129 votes
 is 0.516, and it is 0.516 that the verifier enforces — <code>grade.py</code> rejects any calibration whose <code>T[P]</code> is not
