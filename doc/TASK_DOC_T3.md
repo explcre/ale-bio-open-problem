@@ -18,6 +18,9 @@ Reviewers can start with the evidence and decision in §§1–3a. Engineers will
 
 **In one sentence.** From two-repeat lab measurements of short DNA switches across 12 human cell types, build a fixed program that accurately predicts each unseen string’s cell-type-specific effect and chooses a shortlist confirmed in both repeats to turn on only in its target cell type.
 
+
+**Research question (RQ).** *Is cell-type selectivity of a short regulatory sequence predictable from sequence alone at the precision a therapy needs — and can a method commit to a shortlist that survives an independent repeat?* Selectivity is the whole difficulty: an enhancer that switches a gene on in the intended cell type and also in one bystander type is not a partial success, it is an off-target effect in the wrong tissue. The two scored metrics split the question in two. **R** asks whether the line-specific part of the effect — what is left after the shared, line-independent part is projected out — is predictable at all. **P** asks the harder practical question: not whether a ranking correlates, but whether a method will *commit* to 25 named families per cell line and have them confirmed in a second physical replicate. A method can score well on R and still fail P, and in the 88 graded submissions **14 did exactly that**, which is the evidence that the two halves are not the same question.
+
 **How the task works, step by step.** Six steps, no biology needed to follow them.
 
 1. **You get the data.** About 4,500 *sequence families*. A family is a group of near-identical 145-letter DNA strings, counted as one unit. For every family you get its measured activity in all 12 cell lines, measured twice in two independent lab repeats.
