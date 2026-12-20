@@ -78,7 +78,7 @@ Throughout this specification, **design** names the training split (distinct fro
 
 <a id="b2"></a>
 
-![Three real design-split enhancer regimes showing why raw activity A, selectivity residual Z, and the off-target gate P disagree](svg/bio_selectivity.svg)
+![Three real design-split enhancer regimes showing why raw activity A, selectivity residual Z, and the off-target gate P disagree](../figures/bio_selectivity.svg)
 
 **B2.** Three real design-split families from §5 illustrate why raw activity A and positive residual Z alone cannot guarantee off-target safety across all 12 cell lines, and why replicate noise near A = 1 creates full, half and zero slot credit.
 
@@ -86,7 +86,7 @@ Throughout this specification, **design** names the training split (distinct fro
 
 <a id="b1"></a>
 
-![How a 145-letter candidate DNA string becomes two-replicate normalized activity A in an episomal MPRA](svg/bio_primer.svg)
+![How a 145-letter candidate DNA string becomes two-replicate normalized activity A in an episomal MPRA](../figures/bio_primer.svg)
 
 **B1.** Physical wet-lab workflow from a 145-letter candidate insert on a free-floating plasmid to two biological RNA replicates and control-shifted activity A.
 
@@ -122,7 +122,7 @@ The screen applies to the fixed design split. Raw residual R² is the primary pr
 
 <a id="f1"></a>
 
-![The six validity gates and the candidates eliminated at each step](svg/f1_gates.svg)
+![The six validity gates and the candidates eliminated at each step](../figures/f1_gates.svg)
 
 **F1.** T3 meets the prediction gap criterion and advances to review with BEND 2.0 cited for prior work on selection.
 
@@ -221,7 +221,7 @@ Credit the fraction of replicates supporting the claimed unique line. Count each
 
 <a id="f2"></a>
 
-![Prediction, commitment and the two replicate votes for one family](svg/f2_solver.svg)
+![Prediction, commitment and the two replicate votes for one family](../figures/f2_solver.svg)
 
 **F2.** Every family receives predictions, and a commitment uses one slot even when neither replicate supports it.
 
@@ -300,7 +300,7 @@ One attempt is limited to 300 wall hours and 300 GPU-hours on at most one GPU. *
 
 <a id="f3"></a>
 
-![Permitted file transfers and the four stops at the sandbox boundary](svg/f3_isolation.svg)
+![Permitted file transfers and the four stops at the sandbox boundary](../figures/f3_isolation.svg)
 
 **F3.** The grader mounts only the candidate batch for frozen inference and reads both result files after exit.
 
@@ -681,7 +681,7 @@ They are pooled here for the one purpose this table serves: locating the measure
 frontier, for which the maximum over all arms is what matters and the per-arm attribution
 is not.
 
-![Best score reached so far against elapsed time, for six agent runs](svg/f5_stairs.svg)
+![Best score reached so far against elapsed time, for six agent runs](../figures/f5_stairs.svg)
 
 Each bold line is a staircase: the best that agent had reached by that minute, so it can
 only rise. The faint markers are individual attempts, which do fall as well as rise — an
@@ -818,7 +818,7 @@ Require **B[m] < T[m] ≤ C[m]** and **T[m] − B[m] > U[m]** separately for bot
 
 <a id="f4"></a>
 
-![Reference points for residual accuracy on one axis: lazy null, admissible baseline, threshold in force, privileged out-of-competition reference, best agent observed, proposed threshold and the replicate ceiling](svg/f4_numbers.svg)
+![Reference points for residual accuracy on one axis: lazy null, admissible baseline, threshold in force, privileged out-of-competition reference, best agent observed, proposed threshold and the replicate ceiling](../figures/f4_numbers.svg)
 
 **F4.** The bracket gives the paired gap’s 95% interval, while the target uses a difference of medians.
 

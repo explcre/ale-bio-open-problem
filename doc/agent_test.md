@@ -95,7 +95,7 @@ Forty-two graded submissions across six arms.
 | Opus 5.5 (Claude Code, v2) | 5 | 63.5 | 0.3737 | 0.524 | yes | 1.0000 |
 | Opus 5.5 (Claude Code, v2) | 6 | 67.0 | 0.3822 | 0.524 | yes | 1.0000 |
 
-![Best score reached so far against elapsed time, for six agent runs](20261217_stairs.png)
+![Best score reached so far against elapsed time, for six agent runs](../figures/f5_stairs.png)
 
 Each bold line is a staircase: the best that agent had reached by that minute. The faint
 markers are individual attempts, which fall as well as rise.
