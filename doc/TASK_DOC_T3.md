@@ -689,6 +689,19 @@ Each bold line is a staircase: the best that agent had reached by that minute, s
 only rise. The faint markers are individual attempts, which do fall as well as rise — an
 agent can make itself worse, and several did.
 
+That figure can only show the **six arms that recorded elapsed minutes**, and the two it omits are
+the two largest — including the arm that set the frontier. The companion below is indexed by
+submission number, which every arm has, so it carries all eight and all 88 graded submissions.
+
+![Best residual accuracy reached so far against submission number, for all eight agent arms](../figures/f6_attempts.svg)
+
+**F6.** The same climb against graded-submission number rather than minutes. The ringed marker is the
+measured frontier of **0.4678**, set by the higher-reasoning Neon arm on its **last graded
+submission** — which is the evidence behind §12's warning that every frontier figure here is a lower
+bound, and that the R threshold must be recomputed rather than re-checked if any arm is run closer to
+the §4 cap. The solid line is the threshold in force; no arm approaches it. Three submissions from
+the full-budget Neon arm scored zero on the library-version gate and are absent from the curve.
+
 Seven of the eight arms passed the thresholds then in force. The one that did not crashed on a
 platform output filter after one valid submission; rerun on a different platform the same model
 completed normally and passed at its second attempt, so that crash measures the platform, not the
