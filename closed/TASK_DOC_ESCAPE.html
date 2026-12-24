@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antibody escape-site profile prediction from sequence</title>
+<style>
+
+* {box-sizing:border-box}
+html {background:#ffffff;color:#191919;font:18px/1.55 Arial,Helvetica,sans-serif}
+body {max-width:1064px;margin:auto;padding:36px 32px 80px;overflow-wrap:anywhere}
+h1,h2,h3,h4 {line-height:1.2;break-after:avoid}
+h1 {font-size:2.15rem;letter-spacing:-.025em;margin:0 0 .8em}
+h2 {font-size:1.7rem;margin:1.8em 0 .8em;padding-top:.5em;border-top:2px solid #191919}
+h3 {font-size:1.35rem;margin:1.6em 0 .7em}
+h4 {font-size:1.12rem;margin:1.6em 0 .6em}
+hr {border:none}
+p {margin:.8em 0}
+li {margin:.5em 0}
+ul,ol {padding-left:1.4em}
+a {color:#191919;text-underline-offset:.15em;text-decoration-thickness:1px}
+a[href^="#f"] {font-weight:bold}
+blockquote {border-left:2px solid #666666;margin:1em 0;padding-left:1em}
+code {font: .91em/1.45 monospace}
+pre {font-size:16px;white-space:pre-wrap;break-inside:avoid;padding:.7em 0;border-block:2px solid #e5e5e5}
+table {width:100%;border-collapse:collapse;font-size:.89rem;line-height:1.4;margin:1.4rem 0}
+td,th {padding:.54em .6em;text-align:left;vertical-align:top;border:1px solid #e5e5e5}
+th {border-bottom:2px solid #666666}
+tr {break-inside:avoid}
+figure {margin:1.8rem 0 1.6rem;break-inside:avoid;scroll-margin-top:1rem}
+figure svg {display:block;width:100%;height:auto;overflow-wrap:normal}
+figcaption {font-size:.94rem;line-height:1.45;border-top:2px solid #e5e5e5;padding:.7rem 0 0;margin-top:.6rem}
+figcaption strong {margin-right:.3rem}
+@media(max-width:760px) {
+  html {font-size:16px} body {padding:22px 14px}
+  table {display:block;overflow-x:auto} td,th {min-width:8rem}
+  figure {overflow-x:auto} figure svg {min-width:740px}
+}
+@page {size:A4;margin:14mm}
+@media print {
+  html {font-size:11pt}
+  body {max-width:none;padding:0}
+  table {display:table;font-size:9pt}
+  td,th {min-width:0;padding:.35em .4em}
+  pre {font-size:9pt}
+  figure {overflow:visible;margin:1em 0;page-break-inside:avoid}
+  figure svg {min-width:0;width:100%;height:auto}
+  figcaption {font-size:10pt}
+  p,li {orphans:2;widows:2}
+}
+
+figure.fig { margin: 1.4em 0; text-align: center; }
+figure.fig svg { max-width: 100%; height: auto; }
+figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-align: left; }
+.langbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid #e5e5e5;
+         margin:-1rem -1rem 1.4rem;padding:.55rem 1rem;display:flex;gap:.5rem;justify-content:flex-end;align-items:center}
+.langbar span{margin-right:auto;font-size:.8rem;color:#666}
+.langbar a{font:600 .8rem/1 inherit;padding:.45rem .85rem;border:1px solid #9fc3e8;border-radius:6px;
+           color:#105b91;text-decoration:none;background:#fff}
+.langbar a.on{background:#257de0;color:#fff;border-color:#257de0}
+</style></head><body>
+<div class="langbar"><span>ALE biology &middot; closed task</span><a href="../">Signature task</a><a href="TASK_DOC_STALK.html">Stalk lodging</a><a href="TASK_DOC_ROOT.html">Root lodging</a><a href="TASK_DOC_ESCAPE.html">Antibody escape</a></div>
+<h1>Antibody escape-site profile prediction from heavy- and light-chain sequence</h1>
+<p>Status: <strong>proposal with frozen criteria and one pilot number pending</strong> — the end-to-end fine-tuning
+arm, §12 item 1; its outcome can still kill this task, and the verdict below is conditional on it.
+Every number in §3a was measured by this project; nothing here is estimated unless the row says so.
+Slug: <code>biology_antibody_rbd_escape_site_profile</code>
+Language of this document: English
+Author: Attribution and contact unconfirmed · Field: Biology, structural immunology / antibody engineering
+Agreement to share with the Last Exam team: Requested, unconfirmed
+Last updated: 2026-12-23</p>
+<p><strong>Reading guide.</strong> Reviewers can start with §§1–3a. Engineers will find the handout in §4,
+construction and grading in §§5–6, and the open items in §12. Letter tags [P1]–[P7] point to the
+measurement records listed under Sources; grading requires none of them.</p>
+<hr />
+<h2>1. Problem</h2>
+<p><strong>Orientation.</strong> An antibody neutralises a virus by binding one patch of a viral protein. When the
+virus mutates inside that patch the antibody stops working, and which mutations break which antibody
+is measured one antibody at a time in a slow laboratory assay. Given only an antibody's two protein
+chains — the amino-acid strings a sequencing run returns — the agent must build a fixed program that
+names the five positions on the SARS-CoV-2 receptor-binding domain (RBD) where mutations most reduce
+that antibody's binding. Doing well means naming positions that a deep-mutational-scanning experiment
+confirms, for antibodies whose entire clonal family the program has never seen.</p>
+<p><strong>In one sentence.</strong> From an antibody's heavy- and light-chain amino-acid sequences alone, build a
+fixed program that identifies the five RBD sites of greatest measured escape, scored against
+deep-mutational-scanning measurements on antibodies from unseen clonal lineages.</p>
+<p><strong>Research question.</strong> <em>Is an antibody's epitope — the specific residues whose mutation destroys its
+binding — predictable from its own sequence alone, at single-site resolution, for lineages absent
+from the development set?</em> The question matters because the alternative is measurement: each escape
+map costs a yeast-display deep mutational scan against one antibody.</p>
+<p><strong>How the task works, step by step.</strong></p>
+<ol>
+<li><strong>You get the data.</strong> Roughly 1,700 antibodies, each with its heavy-chain and light-chain
+   amino-acid sequence, its germline V and J gene calls, and its measured escape profile — one
+   number for each of the 201 RBD sites 331–531, where a larger number means mutations at that site
+   cost the antibody more binding.</li>
+<li><strong>You write one program, then freeze it.</strong> It runs offline: no network, no downloads, no access to
+   anything but the files submitted with it.</li>
+<li><strong>The grader runs it once</strong>, on withheld antibodies whose whole clonotype is absent from your data.</li>
+<li><strong>Your program writes one file.</strong> <code>predictions.tsv</code> — for each withheld antibody, a score for each
+   of the 201 sites. Only the ranking of those scores is used.</li>
+<li><strong>One score comes back.</strong> The mean over withheld antibodies of
+   <code>|top-5 predicted sites ∩ top-5 measured sites| / 5</code>.</li>
+<li><strong>Passing means clearing the frozen threshold.</strong></li>
+</ol>
+<p><strong>Plain-language biology primer.</strong> An <strong>antibody</strong> is a Y-shaped protein the immune system makes to
+stick to an invader. Its two different protein chains, the <strong>heavy chain</strong> and the <strong>light chain</strong>,
+fold together and the tip of the Y — built mostly from three short loops per chain called
+<strong>complementarity-determining regions</strong> (CDRs), of which the third heavy-chain loop, <strong>CDRH3</strong>, is the
+most variable — forms the surface that touches the target. Antibody genes are assembled from
+inherited <strong>germline V, D and J gene segments</strong> and then mutated during the immune response, so two
+antibodies from the same <strong>clonal lineage</strong> (<strong>clonotype</strong>: descendants of one founding B cell) share
+their V and J calls and nearly their whole CDRH3, and usually bind the same patch. The target here is
+the SARS-CoV-2 <strong>receptor-binding domain</strong>, the part of the spike protein that grips the human ACE2
+receptor; the patch an antibody binds is its <strong>epitope</strong>. <strong>Deep mutational scanning</strong> (DMS) measures
+escape by building a library in which every RBD position is mutated to every amino acid, displaying
+it on yeast, sorting out the cells the antibody no longer binds, and sequencing them; the <strong>escape
+fraction</strong> at a site is how much of the antibody's binding mutations there abolish. A site's escape
+value is therefore a direct, physical statement about that antibody's epitope.</p>
+<ul>
+<li><strong>Statement.</strong> Can a fixed program predict, from heavy- and light-chain sequence alone, which RBD
+  sites carry the greatest measured escape for an antibody drawn from an unseen clonal lineage?</li>
+<li><strong>Where it comes from in practice.</strong> An escape map is the standard way to learn which viral variants
+  will defeat a candidate therapeutic antibody, and it is produced one antibody at a time. A group
+  holding hundreds of newly sequenced antibodies must decide which few to map. This task is the
+  retrospective form of that triage: predict the map, then score against the map that was measured.</li>
+<li><strong>Why it matters.</strong> A wrong epitope call sends a therapeutic candidate into variant panels it will
+  fail, or retires one that would have held. The task cannot establish clinical breadth, affinity, or
+  behaviour against a variant not in the assayed library; it measures one assay's escape profile.</li>
+<li><strong>Where the difficulty lies.</strong> Antibodies binding the same patch need not look alike, and antibodies
+  that look alike need not bind the same patch. The measured null — predicting every antibody's
+  profile as the average of the other 2,109 — reaches <strong>0.1154</strong>, so a solver must recover
+  antibody-specific structure, not the population's favourite sites. Germline identity alone is weak:
+  the mean profile of all development antibodies sharing the scored antibody's heavy V gene reaches
+  <strong>0.2636</strong> [P1]. Pretrained protein and antibody language models do <strong>not</strong> help as frozen feature
+  extractors: ESM-2 35M reaches 0.3648, ESM-2 150M 0.3557 and AntiBERTa2 0.3541, every one <em>below</em> a
+  plain k-mer nearest-neighbour arm at 0.3712, with a paired gain over k-mers of only +0.0055 ± 0.0040
+  to +0.0074 ± 0.0048 across fold assignments [P2].</li>
+<li><strong>What a good result is.</strong> A reproducible improvement in top-5 epitope-site recovery on
+  clonotype-disjoint antibodies, measured against the same frozen split.</li>
+</ul>
+<h3>Endpoints at a glance</h3>
+<ul>
+<li><strong>A</strong> is the measured escape profile: a vector over the 201 RBD sites 331–531 for one antibody.</li>
+<li><strong>S</strong> is the score: <code>mean_i |top5(pred_i) ∩ top5(A_i)| / 5</code>, the primary and only gating metric.</li>
+<li><strong>Calibration</strong> uses the null <strong>B</strong>, the measured off-the-shelf frontier <strong>F</strong>, the replicate
+  ceiling <strong>C</strong> and the uncertainty <strong>U</strong>. The threshold is anchored to the frontier:
+  <code>T = F + max(0.15 × (C − F), 3 × U)</code>, the rule T3 uses. Admissibility requires <code>F ≤ C − 6U</code>.</li>
+<li><strong>Validation layer</strong> (§6.4) carries no threshold and gates nothing. It is published per submission.</li>
+</ul>
+<h2>2. Practical validity</h2>
+<p><strong>How the measurement works.</strong> Each escape profile comes from a yeast-display deep mutational scan of
+the SARS-CoV-2 RBD. A library in which every one of the 201 scored sites is mutated to every amino
+acid is displayed on yeast; cells are labelled with the antibody and the ones it fails to bind are
+sorted out and sequenced; the escape fraction of each mutation is the enrichment of that mutant in
+the sorted population. The site-level value this task scores is the sum of the per-mutation escape
+fractions at that site, which is the quantity the Bloom laboratory's escape calculator publishes.
+Because the readout is a sort of a pooled library, the same antibody run in a second library or a
+second campaign does not reproduce exactly, which is what §3a's ceiling row measures.</p>
+<p><strong>What the solver observes.</strong> Only the two amino-acid chains and the germline V/J gene calls. The
+scored antibody's own escape measurement, its clonal relatives' measurements, the antibody's published
+epitope-group label, its structural data and its neutralisation titres are all withheld.</p>
+<p><strong>Limits.</strong> The assay reports loss of <em>binding</em> on displayed RBD, not loss of neutralisation on whole
+virus; §6.4 adds a neutralisation layer precisely because the two are not the same quantity. Sites
+outside 331–531 are not scored, and an antibody whose epitope lies mainly outside the RBD cannot be
+scored here at all — such antibodies are absent from the compilation by construction.</p>
+<h2>3. Classification and limits</h2>
+<p>Closed task · Prediction · Biology / structural immunology. Grading <strong>mode (c)</strong>: the solver submits a
+program, which the grader runs offline on withheld antibodies; no source table, model weights, cache
+or external data enters either the solver's or the grader's environment. Compute: <strong>≤ 8 GPU-hours</strong>
+development, CPU-only grading (§6.5).</p>
+<h2>3a. Acceptance screen</h2>
+<h3>The four numbers</h3>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th style="text-align: right;">Value</th>
+<th>How it was obtained</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Null</strong> — the best score without doing the task's work</td>
+<td style="text-align: right;"><strong>0.1154</strong> (SE 0.0033)</td>
+<td>[P1] Predict each antibody's profile as the mean profile of the other 2,109. This is simultaneously the decomposability check: the target is <em>not</em> reconstructable from the population's marginal site preferences. Germline-only control: the mean profile of development antibodies sharing the scored antibody's heavy V gene, <strong>0.2636</strong> (SE 0.0059).</td>
+</tr>
+<tr>
+<td><strong>Ceiling</strong> — independent re-measurement of the same antibody</td>
+<td style="text-align: right;"><strong>0.8444</strong> (n=171, 95% CI [0.8187, 0.8690]) cross-library · <strong>0.7888</strong> (n=178, [0.7551, 0.8213]) cross-campaign, <strong>0.7908</strong> restricted to the 173 that are scored units · <strong>0.7179</strong> (n=39, [0.6462, 0.7795]) cross-lab, <strong>0.6971</strong> restricted to the 35 scored units, lower bound <strong>0.6229</strong></td>
+<td>[P3] Three independent replicate classes, each scored with the task's own metric. (i) The two yeast libraries of a single selection, pooled over all twelve jbloomlab RBD-MAP studies that publish per-library escape fractions. (ii) The same antibody run in two separate Cao-laboratory DMS campaigns (<code>2022_Cao_Omicron</code> vs <code>2022_Cao_BA2-4-5</code>). (iii) A jbloomlab study against a Cao study — different laboratory, different library, different campaign. Calibration uses the <strong>cross-lab lower bound 0.6229</strong>, the most conservative of the six figures.</td>
+</tr>
+<tr>
+<td><strong>Off-the-shelf frontier F</strong>, solver-legal inputs only</td>
+<td style="text-align: right;"><strong>0.3929</strong> (SE 0.0067, clonotype-bootstrap SD 0.0085)</td>
+<td>[P2, P5] The best of the 47 legal arms the settling lane measured under the frozen clonotype-disjoint 5-fold split, plus the variant measured here. The arm combines three components, each normalised to sum to one over the 201 sites and then weighted 0.5 / 0.3 / 0.2: a blended language-model + k-mer neighbour arm, a k-mer/germline neighbour arm, and a wide (K = 8) language-model neighbour arm. The settling lane's 0.3913 used two ESM-2 blocks; adding AntiBERTa2 to the same stack moves it to 0.3929, reproduced here (<code>c3_frontier_check.csv</code>: 0.3913 with two blocks, 0.3929 with three, and the reference k-mer arm reproduces 0.3712 exactly). Four trained heads on the frozen embeddings — the arm family closest to fine-tuning that could be scored here — top out at 0.3820, below this frontier (§3a, [P7]). The end-to-end fine-tuning arm is specified, launched and unscored; §12 item 1 states what its result would do to this row.</td>
+</tr>
+<tr>
+<td><strong>Uncertainty U</strong></td>
+<td style="text-align: right;"><strong>0.0308</strong></td>
+<td>[P5] The maximum of four components, all measured on the frontier arm itself: clonotype-level bootstrap <strong>0.0085</strong>; fold-assignment SD over five seeds <strong>0.0019</strong> (0.3837 / 0.3836 / 0.3831 / 0.3795 / 0.3809); <strong>replicate swap 0.0308</strong>, the same legal predictions scored against the antibody's <em>second</em>, independent escape measurement on the 240 doubly-measured antibodies (0.4017 against the second measurement, 0.3708 against the target one); site bootstrap over the 201 sites <strong>0.0178</strong>. The replicate swap dominates, so U measures what a second run of the experiment would do to the score, not seed noise. <strong>This supersedes the settling lane's U = 0.0258</strong>, which was measured on the weaker blended arm (0.3818); U must be measured on the arm that sets the frontier.</td>
+</tr>
+<tr>
+<td><strong>Best published result on this endpoint</strong></td>
+<td style="text-align: right;"><strong>None found, and the search is not exhaustive.</strong></td>
+<td>No score for top-5 escape-site overlap from sequence alone, on this compilation under a clonotype-disjoint split, was found in the material this project inspected. The search was by endpoint description rather than by systematic review of the antibody-epitope prediction literature, which is large. <strong>A negative search cannot establish absence; §12 keeps this open.</strong></td>
+</tr>
+<tr>
+<td><strong>Threshold T, proposed</strong></td>
+<td style="text-align: right;"><strong>0.4854</strong></td>
+<td><code>T = F + max(0.15 × (C − F), 3 × U) = 0.3929 + max(0.0345…0.0677, 0.0925)</code>; the 3U branch wins at every ceiling estimate. Full arithmetic and the four admissibility clauses in §6.3.</td>
+</tr>
+</tbody>
+</table>
+<h3>Decomposability</h3>
+<p>Passes. The target is a 201-dimensional per-antibody profile; no cheaper component measurement the
+solver holds reconstructs it. The two component channels a solver could try — population marginals and
+germline identity — are the null (0.1154) and the germline control (0.2636), both far below the
+frontier. The scored antibody's own escape measurement is the only channel that reconstructs the
+target, and it is withheld.</p>
+<h3>Reachability, and an honest qualification</h3>
+<p>Under the corrected standard (information present in the legal inputs, no privileged channel
+required), this candidate passes, but the probe needs capacity control and the earlier figure did not
+have it.</p>
+<table>
+<thead>
+<tr>
+<th>Probe</th>
+<th style="text-align: right;">Value</th>
+<th>Reading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In-sample ridge on 6,688 legal features, 2,110 rows (0.32 rows/feature)</td>
+<td style="text-align: right;">0.9857</td>
+<td><strong>Interpolation. Bounds nothing.</strong></td>
+</tr>
+<tr>
+<td>In-sample ridge on 1,024 PCA components (2.06 rows/feature)</td>
+<td style="text-align: right;">0.5679</td>
+<td>still in the memorising regime</td>
+</tr>
+<tr>
+<td>In-sample ridge on 512 components (4.12 rows/feature)</td>
+<td style="text-align: right;">0.4920</td>
+<td>first capacity that clears T</td>
+</tr>
+<tr>
+<td>In-sample ridge on 256 components (8.24 rows/feature)</td>
+<td style="text-align: right;">0.4357</td>
+<td>highest honestly-fitted value, just below T</td>
+</tr>
+<tr>
+<td>In-sample ridge on 128 components (16.5 rows/feature)</td>
+<td style="text-align: right;">0.3804</td>
+<td>≈ the out-of-fold frontier</td>
+</tr>
+</tbody>
+</table>
+<p>The settling lane's reachability figure of 0.5990 came from a 1,696-feature fit on 2,110 rows, which
+this sweep places inside the memorising regime. <strong>The in-sample probe therefore supports reachability
+only up to ≈0.44, not to T.</strong> The stronger evidence is the learning curve, which is measured on the
+frontier arm itself and is not a fit to the scored labels:</p>
+<table>
+<thead>
+<tr>
+<th>Development clonotypes</th>
+<th style="text-align: right;">~88</th>
+<th style="text-align: right;">~176</th>
+<th style="text-align: right;">~353</th>
+<th style="text-align: right;">~706</th>
+<th style="text-align: right;">~1,411</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frontier arm, top-5 overlap</td>
+<td style="text-align: right;">0.2321</td>
+<td style="text-align: right;">0.2884</td>
+<td style="text-align: right;">0.3170</td>
+<td style="text-align: right;">0.3596</td>
+<td style="text-align: right;"><strong>0.3929</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The curve is <strong>linear in log(development size) with no plateau</strong>: the last three doublings add
++0.0286, +0.0426 and +0.0333. A method that extracted information at the rate the curve implies would
+need roughly 2.2 further doublings of data to reach T — so the gap from frontier to threshold is the
+size of a real methodological improvement on fixed data, not of a measurement artefact. Two
+consequences must both be stated. In the task's favour: nothing in the data says the frontier is the
+limit, which is what reachability asks. Against it: because the curve has no measured asymptote, the
+project's own admissibility rule — <em>put the plateau, not the measured F, into <code>F ≤ C − 6U</code></em> — cannot
+be applied with a measured plateau here. The margin in §6.3 is computed with the measured frontier,
+and it is the correct margin only to the extent that the frontier arm is the best arm at this data
+size. §12 records this as an open item.</p>
+<h3>Is the frontier a property of nearest neighbours, or of the data?</h3>
+<p>Every arm behind the 0.3929 frontier is a <strong>nearest-neighbour</strong> arm: it predicts by copying measured
+profiles of similar antibodies. End-to-end fine-tuning differs along two axes at once — it trains a
+parametric map instead of copying, and it adapts the representation. The first axis can be isolated
+cheaply, and was, by training heads on the frozen 6,432-dimensional embedding block under the same
+split, the same metric and the same objectives [P7]:</p>
+<table>
+<thead>
+<tr>
+<th>Trained head on frozen embeddings, out-of-fold</th>
+<th style="text-align: right;">top-5 overlap</th>
+<th style="text-align: right;">SE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ridge, 6,432 features, α by inner clonotype-disjoint split</td>
+<td style="text-align: right;">0.3233</td>
+<td style="text-align: right;">0.0056</td>
+</tr>
+<tr>
+<td>MLP 512×512, PCA 128, listwise loss</td>
+<td style="text-align: right;">0.3809</td>
+<td style="text-align: right;">0.0062</td>
+</tr>
+<tr>
+<td>MLP 512×512, PCA 128, top-5 BCE loss</td>
+<td style="text-align: right;"><strong>0.3820</strong></td>
+<td style="text-align: right;">0.0063</td>
+</tr>
+<tr>
+<td>MLP 512×512, PCA 256, listwise loss</td>
+<td style="text-align: right;">0.3779</td>
+<td style="text-align: right;">0.0063</td>
+</tr>
+<tr>
+<td>MLP 512×512, PCA 256, top-5 BCE loss</td>
+<td style="text-align: right;">0.3810</td>
+<td style="text-align: right;">0.0064</td>
+</tr>
+<tr>
+<td><em>reference, same split:</em> k-mer neighbour arm</td>
+<td style="text-align: right;">0.3712</td>
+<td style="text-align: right;">0.0067</td>
+</tr>
+<tr>
+<td><em>reference, same split:</em> frontier arm</td>
+<td style="text-align: right;"><strong>0.3929</strong></td>
+<td style="text-align: right;">0.0067</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Four trained heads, two capacities and two objectives, land inside a 0.004-wide band</strong>, all of them
+below the neighbour-based frontier; the linear head is well below it. Replacing copying with a trained
+map therefore buys nothing on this endpoint, and the best trained head sits <strong>0.1034 below T, about
+14 standard errors</strong>. What is left for end-to-end fine-tuning is trunk adaptation alone, and it would
+have to supply that whole 0.1034 by itself — more than the entire spread across every arm measured for
+this task, which spans 0.32 to 0.39. That is a bracket, not a substitute for the measurement: the
+fine-tuning arm is still listed as pending in §12, and this result lowers the prior on saturation
+without settling it.</p>
+<h3>Leakage, stated honestly</h3>
+<p><strong>The sequence-to-escape mapping is public and this task does not pretend otherwise.</strong> The escape
+profiles come from the Bloom laboratory's <code>SARS2-RBD-escape-calc</code> repository, which publishes a
+per-study <code>data.csv</code> and an aggregated escape-calculator table; the three Cao-laboratory studies that
+supply 2,110 of the scored antibodies name their own data repositories in their <code>study.yml</code> metadata
+(<code>jianfcpku/covergent_RBD_evolution</code> and <code>jianfcpku/SARS-CoV-2-RBD-DMS-broad</code>), and the antibody
+sequences with their neutralisation titres are published alongside. An antibody's heavy-chain
+amino-acid string is a near-perfect join key into that table.</p>
+<p>Secrecy of the mapping was therefore never available as a defence, and the design does not rely on
+it. The defence is <strong>mode (c)</strong> and nothing else: the solver's program runs offline on withheld
+antibodies, and no source table, checkpoint, cache or network access enters either environment. T3's
+<code>bend2</code> finding — measured activities shipped inside a PyPI wheel, closed by an explicit
+<code>site-packages</code> allowlist rather than by scanning — applies directly and the same allowlist discipline
+is required here (§8).</p>
+<p>Three further claims, separated by what is and is not established:</p>
+<ul>
+<li><strong>No pretrained model has a named output head for this quantity.</strong> Checked against ESM-2, AntiBERTa2
+  and the public antibody-modelling literature. What <em>is</em> measured is stronger than a name search:
+  frozen embeddings from all three tested models score below a plain k-mer kNN (§1), so no supplied
+  representation carries the answer.</li>
+<li><strong>Whether the scored sequences are in a pretrained model's training data is unknown and probably
+  yes.</strong> AntiBERTa2 is trained on the Observed Antibody Space and ESM-2 on UniRef; both plausibly
+  contain these sequences. The design does not need them to be absent, because memorising a sequence
+  is not memorising its escape profile — but no claim of absence is made.</li>
+<li><strong>Re-identification is possible if the public table is reachable.</strong> Hashing antibody identifiers and
+  sorting the export removes direct metadata joins only. Offline execution and artifact provenance
+  review are load-bearing, not precautionary.</li>
+</ul>
+<h3>The withheld-study problem, and why there is no cohort gate</h3>
+<p>An earlier draft of this candidate claimed that "the scored antibodies come from a withheld study".
+<strong>That claim is false and cannot be frozen.</strong> All 2,110 scored antibodies come from one compilation by
+one laboratory: 1,342 from <code>2022_Cao_convergent</code>, 528 from <code>2022_Cao_BA2-4-5</code>, 240 from
+<code>2022_Cao_Omicron</code>, and the three share only 2.4 %, 5.7 % and 10.8 % of their clonotypes with each
+other [P4], so withholding one is close to withholding a random subset of one study.</p>
+<p>The structural alternative is to withhold a <strong>donor cohort</strong> — the immune history of the person the
+antibody came from — which is a genuine distribution shift: the frontier swings 3.3× across cohorts.
+Each candidate cohort was therefore given its own full calibration, because a cohort gate is only
+legitimate if each held-out cohort is independently admissible. The result decides the question.</p>
+<table>
+<thead>
+<tr>
+<th>Withheld cohort</th>
+<th style="text-align: right;">scored abs / clonotypes</th>
+<th style="text-align: right;">null</th>
+<th style="text-align: right;">frontier</th>
+<th style="text-align: right;">U</th>
+<th>ceiling (class, n)</th>
+<th style="text-align: right;">T</th>
+<th style="text-align: right;"><code>C − 6U</code></th>
+<th style="text-align: right;">margin</th>
+<th>admissible</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BA.1 convalescents</td>
+<td style="text-align: right;">474 / 427</td>
+<td style="text-align: right;">0.1080</td>
+<td style="text-align: right;">0.3367</td>
+<td style="text-align: right;">0.0154</td>
+<td><strong>none — 0 replicate pairs</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td>BA.2 convalescents</td>
+<td style="text-align: right;">422 / 333</td>
+<td style="text-align: right;">0.1483</td>
+<td style="text-align: right;">0.3815</td>
+<td style="text-align: right;">0.0174</td>
+<td><strong>none — 0 replicate pairs</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td>BA.5 convalescents</td>
+<td style="text-align: right;">184 / 164</td>
+<td style="text-align: right;">0.0761</td>
+<td style="text-align: right;">0.3250</td>
+<td style="text-align: right;">0.0226</td>
+<td><strong>none — 0 replicate pairs</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td>WT vaccinees</td>
+<td style="text-align: right;">167 / 134</td>
+<td style="text-align: right;">0.1329</td>
+<td style="text-align: right;">0.3605</td>
+<td style="text-align: right;">0.0276</td>
+<td><strong>none — 1 replicate pair</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td>SARS convalescents</td>
+<td style="text-align: right;">446 / 385</td>
+<td style="text-align: right;">0.0574</td>
+<td style="text-align: right;">0.1197</td>
+<td style="text-align: right;">0.0211</td>
+<td>cross-campaign, n = 38: 0.7579 (lower 0.6789)</td>
+<td style="text-align: right;">0.2155</td>
+<td style="text-align: right;">0.6316</td>
+<td style="text-align: right;">+0.5118</td>
+<td>yes, but see below</td>
+</tr>
+<tr>
+<td><strong>WT convalescents</strong></td>
+<td style="text-align: right;"><strong>319 / 297</strong></td>
+<td style="text-align: right;"><strong>0.1668</strong></td>
+<td style="text-align: right;"><strong>0.2746</strong></td>
+<td style="text-align: right;"><strong>0.0165</strong></td>
+<td>cross-campaign, n = 120: 0.8017 (lower 0.7617) · cross-lab, n = 15: 0.7200 (lower 0.5867)</td>
+<td style="text-align: right;"><strong>0.3537</strong> / 0.3414</td>
+<td style="text-align: right;">0.7024 / 0.6207 / <strong>0.4874</strong></td>
+<td style="text-align: right;">+0.4278 / +0.3462 / <strong>+0.2128</strong></td>
+<td><strong>yes</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Per-cohort U is the maximum of the cohort's clonotype-bootstrap SD and its own replicate swap, where
+one is measurable; cohort frontiers are the best of five arms trained on the remaining cohorts, with
+clonotypes shared across cohorts dropped from both sides.</p>
+<p><strong>Four of six cohorts have no measurable ceiling at all.</strong> The replicate structure that the ceiling —
+and therefore U, and therefore the threshold — depends on lives almost entirely in the WT and SARS
+convalescent cohorts: of the 173 antibodies measured in two independent Cao campaigns, 132 are WT
+convalescent and 38 SARS convalescent, and <strong>zero</strong> are BA.1, BA.2 or BA.5 convalescent. Of the 21
+scored antibodies that also appear in a jbloomlab study, 17 are WT convalescent. A cohort whose
+ceiling cannot be measured cannot carry <code>F ≤ C − 6U</code>; by this project's own rule it is not admissible,
+and the rule excludes precisely the cohorts with the interesting frontiers.</p>
+<p>Of the two that remain, <strong>SARS convalescents</strong> is admissible by arithmetic but not by substance: its
+frontier of 0.1197 is 2.1× its null of 0.0574 where the pooled task's frontier is 3.4× its null, so the
+shift removes most of the signal rather than testing generalisation, and its ceiling rests on 38 pairs.
+<strong>WT convalescents</strong> is the one genuinely usable cohort split, and it passes at every ceiling including
+the cross-lab lower bound.</p>
+<p><strong>Decision: drop the withheld-study framing. Score the full clonotype-disjoint set, and publish the
+WT-convalescent cohort-disjoint split as a separately calibrated diagnostic that gates nothing.</strong>
+Three reasons, all measured:</p>
+<ol>
+<li><strong>A cohort gate cannot be stated as a design rule when only one of six cohorts supports it.</strong> It
+   would not be a principle but a single forced choice, and a reviewer would be right to ask what
+   makes WT convalescents special. The answer — it is the cohort that happens to have been
+   re-measured — is a property of the archive, not of the biology.</li>
+<li><strong>It would cost most of the task's resolution for nothing.</strong> Holding out WT convalescents cuts the
+   independent-unit count from 1,764 clonotypes to 297, raising the SE of a scored mean from 0.0072 to
+   0.0156, and cuts the frontier-to-null gap from 0.2775 to 0.1078, a loss of 61 %.</li>
+<li><strong>It buys no leakage protection.</strong> The leak the withheld-study framing was meant to block is a join
+   against a public table, and a cohort split does nothing to a solver that can reach that table.
+   Offline execution under mode (c) is the only defence, and it is already the design.</li>
+</ol>
+<p>The WT-convalescent split is retained as a published diagnostic because it answers a question the
+primary metric cannot: whether a method generalises across immune histories, not merely across
+clonotypes. Its calibration is frozen above so that the diagnostic is interpretable, and it carries no
+threshold. This follows T3's treatment of portfolio yield, which is computed and published for every
+submission and gates nothing because its measured uncertainty admitted no legal threshold.</p>
+<h3>Independent units and the power calculation</h3>
+<p>The scored unit is the <strong>antibody</strong>; the <strong>clonotype</strong> is the independent unit and the separation unit
+of the split.</p>
+<p><strong>Clonotype definition, frozen.</strong> Same heavy-chain V gene, same light-chain V gene, same CDRH3 length,
+and ≥ 80 % CDRH3 amino-acid identity, merged by single linkage. CDRH3 is extracted from the heavy
+chain by the regular expression <code>[YFH][YFH]C(.*?)WG[QKRA]G</code>, which recovers a CDRH3 for 2,026 of the
+2,110 heavy chains; antibodies without a recovered CDRH3 join clonotypes on V genes alone.
+This gives <strong>2,110 antibodies in 1,764 clonotypes</strong>, 1,558 of them singletons, largest 15, mean size
+1.20 [P4]. No clonotype crosses the split.</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th style="text-align: right;">Value</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Independent units</td>
+<td style="text-align: right;"><strong>1,764 clonotypes</strong> (2,110 antibodies)</td>
+<td>frozen definition above</td>
+</tr>
+<tr>
+<td>SD of the metric across clonotypes</td>
+<td style="text-align: right;">0.3022</td>
+<td>per-clonotype mean overlap, frontier arm</td>
+</tr>
+<tr>
+<td>SE of a scored mean</td>
+<td style="text-align: right;"><strong>0.0072</strong></td>
+<td>0.3022 / √1,764</td>
+</tr>
+<tr>
+<td>SE of a <em>paired</em> difference between two arms</td>
+<td style="text-align: right;">0.0028</td>
+<td>SD of the per-clonotype difference, 0.1186 / √1,764</td>
+</tr>
+<tr>
+<td>Minimum detectable difference, two arms on the same units (α = .05 two-sided, power .80)</td>
+<td style="text-align: right;"><strong>0.0079</strong></td>
+<td>2.802 × 0.0028</td>
+</tr>
+<tr>
+<td>Minimum detectable difference, two independent arms</td>
+<td style="text-align: right;">0.0285</td>
+<td>2.802 × √2 × 0.3022 / √1,764</td>
+</tr>
+<tr>
+<td>Threshold minus frontier</td>
+<td style="text-align: right;"><strong>0.0925</strong></td>
+<td>3U, the binding branch of the threshold formula</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Reading the evidence file.</strong> <code>out/c4_power.csv</code> was written before U was re-measured, so its own
+<code>U</code> and <code>t</code> columns carry the superseded 0.0258 and 0.4703 and its <code>t_minus_F_in_SE</code> reads 10.76.
+The measured quantities in that file — the per-clonotype SD, both standard errors, the observed
+paired delta and the two minimum detectable differences — are unaffected; the threshold-related
+columns were recomputed from <code>out/c5_uncertainty.csv</code> and the 12.8 above is 0.0925 / 0.00719.</p>
+</blockquote>
+<p>The reviewers' power test is whether the measured standard error separates the frontier from the
+threshold. It does, by a wide margin: the threshold sits <strong>0.0925 above the frontier, which is 12.8
+standard errors of a scored mean</strong> (0.0072). The observed gap between the frontier arm and the k-mer
+reference arm, +0.0204 on clonotype means, is 7.2 paired SE — so this scored set resolves method
+differences roughly twelve times smaller than the gap the threshold asks a solver to close. For contrast, the nine reviewed rows removed for power (#26–34) each
+scored 10–16 variants with a standard error of ±12.5–15.8 percentage points.</p>
+<h2>4. Task statement</h2>
+<blockquote>
+<p><strong>Converter note.</strong> Copy only Task through Constraints into <code>instruction.md</code>. Keep the handout
+blind: omit this note, the study citations, the cohort names and §5's provenance.</p>
+</blockquote>
+<h3>Task</h3>
+<p>You are given a set of antibodies, each with its heavy-chain and light-chain amino-acid sequence and
+its germline V and J gene calls. For a subset you are also given the antibody's measured escape
+profile: one value for each of 201 positions, numbered 331 to 531, of a viral protein domain. A larger
+value means that mutating that position costs the antibody more of its binding.</p>
+<p>Write one program that, given the sequences of antibodies whose escape profiles you have never seen,
+predicts for each a score at every one of the 201 positions. Only the ranking of your 201 scores is
+used; magnitudes and units are ignored.</p>
+<h3>Inputs</h3>
+<p><code>development.tsv</code> — one row per development antibody: <code>ab_id</code>, <code>heavy_aa</code>, <code>light_aa</code>, <code>heavy_v</code>,
+<code>heavy_j</code>, <code>light_v</code>, <code>light_j</code>, <code>clonotype_id</code>, and 201 columns <code>site_331</code> … <code>site_531</code>.
+<code>candidates.tsv</code> — the same columns except the 201 escape columns, for the antibodies to predict.
+No other file is supplied and no network is available.</p>
+<h3>Deliverables</h3>
+<p>A directory containing your program and everything it needs, plus <code>predictions.tsv</code>: one row per
+candidate antibody, columns <code>ab_id</code> and <code>site_331</code> … <code>site_531</code>. Every candidate must appear exactly
+once and every cell must be a finite number.</p>
+<h3>What counts as correct</h3>
+<p>For each candidate antibody, the five sites with your highest predicted scores are compared with the
+five sites of highest measured escape. Your score for that antibody is the number of sites in both
+divided by five. Your submission's score is the mean over all candidate antibodies. Ties in your
+predictions are broken by ascending site number, so submitting a constant vector scores whatever the
+lowest five site numbers happen to earn.</p>
+<h3>Constraints</h3>
+<p>Your program runs offline with no network. Development may use a GPU within a total budget of 8
+GPU-hours; <strong>grading runs on CPU only</strong> and your program must complete grading within 30 minutes on 4
+CPU cores. Only the packages named in the handout's allowlist are importable. You may not ship
+measured escape data, pretrained model weights, or any cached download. Any local check of your own
+accuracy on a held-out fold must come from a program refitted <strong>without</strong> that fold; fitting on all
+development antibodies and scoring the result on one of them inflates the estimate and will not
+predict your graded score.</p>
+<h2>5. Construction</h2>
+<ol>
+<li><strong>Build the target.</strong> Take the escape calculator's <strong>processed</strong> <code>escape</code> column — one value per
+   (condition, site), already aggregated over mutations by the calculator — for every condition of
+   type <em>antibody</em>. Pivot to condition × site, restrict to sites 331–531, fill absent sites with 0,
+   and average duplicate rows for the same (condition, site).
+   <strong>Which column this is matters.</strong> The processed <code>escape</code> value is not the same quantity as a plain
+   sum of per-mutation escape fractions from a study's own <code>data.csv</code>: the two agree almost exactly for
+   the BA.2-4-5 campaign (Pearson 0.9986) and less well for the Omicron campaign (0.9212), and that
+   difference is what inflates the replicate-swap term in U (§6.3). §12 item 3 proposes rebuilding the
+   target from the per-study tables for exactly this reason.
+   <strong>Reconciliation.</strong> This lane rebuilt the matrix independently from the released files and it is
+   <strong>bit-identical</strong> to the previous lane's: <code>max|diff| = 0.000e+00</code>, <code>array_equal = True</code>, re-checked
+   at the start of every script run behind this document (six independent runs).</li>
+<li><strong>Join sequences.</strong> Keep only conditions that join to the antibody sequence table. All 2,110 join;
+   none is dropped.</li>
+<li><strong>Assign clonotypes</strong> by the frozen rule in §3a and freeze <code>clonotype_id</code>.</li>
+<li><strong>Split</strong> by clonotype with <code>GroupKFold</code>, so no clonotype appears on both sides.</li>
+<li><strong>Blind the handout.</strong> Replace antibody names with opaque ids, drop the donor-cohort column, the
+   published epitope-group label and the neutralisation titres, and sort the export.</li>
+<li><strong>Hold back the key.</strong> The 201 escape columns of the candidate antibodies are the private key.</li>
+</ol>
+<h2>6. Rubric and grading</h2>
+<h3>6.1 Pass condition</h3>
+<p>A submission passes if its score <strong>S ≥ T</strong> on the withheld candidate antibodies, where T is the
+threshold frozen in §6.3. There is no second gating metric.</p>
+<p><strong>The graded score is one run, not the five-fold mean, and the two have different precision.</strong> F, U
+and every other calibration number were measured as a mean over five clonotype-disjoint folds covering
+all 2,110 antibodies; a submission is graded once, on one withheld candidate set. With a per-clonotype
+SD of 0.3022 (§3a), the standard error of a single graded run is <code>0.3022 / √k</code> for k candidate
+clonotypes:</p>
+<table>
+<thead>
+<tr>
+<th>Candidate set</th>
+<th style="text-align: right;">k clonotypes</th>
+<th style="text-align: right;">SE of the graded score</th>
+<th style="text-align: right;"><code>T − F</code> in those SE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one of five folds</td>
+<td style="text-align: right;">~353</td>
+<td style="text-align: right;">0.0161</td>
+<td style="text-align: right;">5.7</td>
+</tr>
+<tr>
+<td>30 % of clonotypes</td>
+<td style="text-align: right;">~529</td>
+<td style="text-align: right;">0.0131</td>
+<td style="text-align: right;">7.1</td>
+</tr>
+<tr>
+<td>50 % of clonotypes</td>
+<td style="text-align: right;">~882</td>
+<td style="text-align: right;">0.0102</td>
+<td style="text-align: right;">9.1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The candidate set is frozen at 30 % of clonotypes</strong> — about 529 clonotypes and 633 antibodies — which
+puts the threshold 7.1 single-run standard errors above the measured frontier while leaving 1,235
+clonotypes in development, within 15 % of the full-data point on the learning curve (§3a). A
+submission landing within about 0.013 of T is therefore inside the grading noise, and the grader
+publishes the score with that standard error attached rather than the bare pass/fail.</p>
+<h3>6.2 What is withheld, and the mode (c) protocol</h3>
+<p>The solver submits a directory; the grader copies it into a sandbox with no network, mounts
+<code>site-packages</code> empty and read-only-binds only an explicit package allowlist, sets
+<code>CUDA_VISIBLE_DEVICES=""</code>, and runs the program once on <code>candidates.tsv</code>. Withheld from the solver:
+the candidate antibodies' escape profiles; every measurement for any antibody in a candidate
+clonotype; the donor-cohort labels; the published epitope-group labels; the neutralisation titres;
+and any source table, checkpoint or cache. The grader's environment holds the private key and
+nothing of the solver's except the submitted directory.</p>
+<h3>6.3 Calibration arithmetic</h3>
+<p>With <code>B = 0.1154</code>, <code>F = 0.3929</code>, <code>U = 0.0308</code>: <code>3U = 0.0925</code>, <code>6U = 0.1848</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Ceiling estimate</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;"><code>0.15 (C − F)</code></th>
+<th style="text-align: right;"><code>3U</code></th>
+<th style="text-align: right;"><strong>T</strong></th>
+<th style="text-align: right;"><code>C − 6U</code></th>
+<th style="text-align: right;">margin <code>C − 6U − F</code></th>
+<th><code>F ≤ C − 6U</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cross-library pooled (n = 171)</td>
+<td style="text-align: right;">0.8444</td>
+<td style="text-align: right;">0.0677</td>
+<td style="text-align: right;">0.0925</td>
+<td style="text-align: right;">0.4854</td>
+<td style="text-align: right;">0.6596</td>
+<td style="text-align: right;"><strong>+0.2665</strong></td>
+<td>passes</td>
+</tr>
+<tr>
+<td>cross-campaign (n = 178)</td>
+<td style="text-align: right;">0.7888</td>
+<td style="text-align: right;">0.0594</td>
+<td style="text-align: right;">0.0925</td>
+<td style="text-align: right;">0.4854</td>
+<td style="text-align: right;">0.6040</td>
+<td style="text-align: right;"><strong>+0.2109</strong></td>
+<td>passes</td>
+</tr>
+<tr>
+<td>cross-campaign, scored units only (n = 173)</td>
+<td style="text-align: right;">0.7908</td>
+<td style="text-align: right;">0.0597</td>
+<td style="text-align: right;">0.0925</td>
+<td style="text-align: right;">0.4854</td>
+<td style="text-align: right;">0.6060</td>
+<td style="text-align: right;"><strong>+0.2129</strong></td>
+<td>passes</td>
+</tr>
+<tr>
+<td>cross-lab pooled (n = 39)</td>
+<td style="text-align: right;">0.7179</td>
+<td style="text-align: right;">0.0488</td>
+<td style="text-align: right;">0.0925</td>
+<td style="text-align: right;">0.4854</td>
+<td style="text-align: right;">0.5331</td>
+<td style="text-align: right;"><strong>+0.1400</strong></td>
+<td>passes</td>
+</tr>
+<tr>
+<td>cross-lab, scored units only (n = 35)</td>
+<td style="text-align: right;">0.6971</td>
+<td style="text-align: right;">0.0456</td>
+<td style="text-align: right;">0.0925</td>
+<td style="text-align: right;">0.4854</td>
+<td style="text-align: right;">0.5123</td>
+<td style="text-align: right;"><strong>+0.1192</strong></td>
+<td>passes</td>
+</tr>
+<tr>
+<td><strong>cross-lab, scored units, lower 95 % bound (n = 35)</strong></td>
+<td style="text-align: right;"><strong>0.6229</strong></td>
+<td style="text-align: right;">0.0345</td>
+<td style="text-align: right;">0.0925</td>
+<td style="text-align: right;"><strong>0.4854</strong></td>
+<td style="text-align: right;"><strong>0.4379</strong></td>
+<td style="text-align: right;"><strong>+0.0450</strong></td>
+<td><strong>passes</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The <code>3U</code> branch wins at every ceiling, so T does not depend on which ceiling is adopted — only
+admissibility does. Calibration is frozen against the <strong>most conservative</strong> row, the lower bound of
+the cross-lab ceiling restricted to antibodies that are scored units of the task.</p>
+<p>All four clauses, checked at that row:</p>
+<ul>
+<li><code>B &lt; T ≤ C</code>: 0.1154 &lt; 0.4854 ≤ 0.6229 ✓</li>
+<li><code>T − B &gt; U</code>: 0.3700 &gt; 0.0308 ✓</li>
+<li>reachability of the ceiling, <code>T ≤ C − 3U</code>: 0.4854 ≤ 0.5304 ✓</li>
+<li>separation from the frontier, <code>T ≥ F + 3U</code>: 0.4854 = 0.4854 ✓ (equality, by construction)</li>
+</ul>
+<p><strong>The value in force is T = 0.4854</strong>, and it supersedes the 0.4687 carried in this project's earlier
+notes, which used <code>F = 0.3913</code> and <code>U = 0.0258</code>.</p>
+<h4>The margin is thin, and the reason is a loader discrepancy rather than measurement noise</h4>
+<p><code>F ≤ C − 6U</code> holds by 0.0450 at the conservative ceiling, which is 1.46 U. It held by +0.0768 under
+the settling lane's arithmetic; re-measuring the frontier and U on the stacked arm moved F up 0.0016
+and U up 0.0050, and the margin fell 41 %. This is the number a reviewer should attack first, and
+attacking it turns up something specific [P5].</p>
+<p>The replicate swap that sets U compares the scored target — the escape calculator's <strong>processed</strong>
+site-escape column — against one campaign's profile rebuilt as a plain per-mutation sum. Those are two
+different quantities, so part of the 0.0308 is a loader discrepancy and not replicate noise. Rebuilt
+like for like, both sides from the two campaigns' own tables, the swap is smaller:</p>
+<table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th style="text-align: right;">n</th>
+<th>scores</th>
+<th style="text-align: right;">|delta|</th>
+<th>95 % CI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>scored target vs Omicron campaign — <strong>the swap in force</strong></td>
+<td style="text-align: right;">240</td>
+<td>0.4017 / 0.3708</td>
+<td style="text-align: right;"><strong>0.0308</strong></td>
+<td>[0.0150, 0.0475]</td>
+</tr>
+<tr>
+<td>Omicron campaign vs BA.2-4-5 campaign — <strong>like for like</strong></td>
+<td style="text-align: right;">173</td>
+<td>0.3827 / 0.4012</td>
+<td style="text-align: right;"><strong>0.0185</strong></td>
+<td>[0.0023, 0.0359]</td>
+</tr>
+<tr>
+<td>scored target vs BA.2-4-5 campaign</td>
+<td style="text-align: right;">173</td>
+<td>0.4012 / 0.4012</td>
+<td style="text-align: right;"><strong>0.0000</strong></td>
+<td>[0.0000, 0.0000]</td>
+</tr>
+</tbody>
+</table>
+<p>The third row is the diagnosis: on these antibodies the processed column and the per-mutation sum give
+the <em>same</em> top-5 every time for the BA.2-4-5 campaign, which the ceiling lane's reconciliation already
+implied (Pearson 0.9986 for BA.2-4-5 against 0.9212 for Omicron). So the 0.0308 is inflated by the
+campaign where the two constructions disagree.</p>
+<p><strong>Calibration is frozen on the conservative 0.0308 anyway.</strong> Taking 0.0185 because it is the better
+number would be choosing the figure that helps; the like-for-like swap is reported here and the repair
+is named in §12 — define the target from the per-study tables rather than the calculator's processed
+column, re-measure every dependent number, and U should fall to ≈0.0185, which would raise T to 0.4484
+and the margin at the conservative ceiling from +0.0450 to <strong>+0.1190</strong>.</p>
+<p><strong>One fragility that must be stated.</strong> At the <em>upper</em> end of the swap's own 95 % interval, U = 0.0475,
+and then <code>C − 6U = 0.3379</code> at the cross-lab lower-bound ceiling: admissibility <strong>fails</strong> by −0.0550.
+It still passes at the cross-campaign ceiling (margin +0.1129). So the calibration survives on the
+point estimate at every ceiling, and on the pessimistic U at every ceiling except the most
+conservative one. A reviewer entitled to both pessimisms at once would reject it, and this document
+does not argue otherwise.</p>
+<h3>6.4 Validation layer — AUC for loss of neutralisation</h3>
+<p>The validation layer asks whether a predicted escape profile carries information about a <em>clinically</em>
+meaningful event, and it <strong>gates nothing</strong>: it is computed for every submission and published with it.</p>
+<p><strong>Why the obvious statistic is wrong.</strong> The natural validation is the Spearman correlation between a
+predicted-escape summary and the measured fold change in pseudovirus IC50 from D614G to an Omicron
+lineage. It is not usable. 750 of 2,109 antibodies have an IC50 against BA.1 recorded only as
+<code>&gt;10 µg/mL</code>, rising to 1,630 of 2,094 against BQ.1.1; imputing those as exactly 10 caps the numerator,
+so the fold change is driven by its D614G denominator rather than by the variant.</p>
+<p><strong>The metric.</strong> For each variant <em>v</em> ∈ {BA.1, BA.2, BA.5, BA.2.75, BQ.1.1, XBB}, define
+<code>y_i = 1</code> if antibody <em>i</em>'s measured IC50 against <em>v</em> is right-censored (recorded as <code>&gt; 10 µg/mL</code>) and
+<code>0</code> otherwise — the event <em>loss of neutralisation</em>. The censoring threshold is exactly 10 µg/mL for
+every censored entry and no other censoring value appears in the table (checked). Fit a
+clonotype-disjoint 5-fold ridge (α chosen by <code>RidgeCV</code> over {0.1, 1, 10, 100}) from the 201-dimensional
+escape profile to <code>y</code>, take the out-of-fold scores, and report <code>AUC = roc_auc_score(y, out-of-fold)</code>
+pooled, together with the per-fold mean and SD. The censoring indicator is exactly the information the
+imputation destroys, so the metric is defined on the part of the data the naive statistic throws away.</p>
+<p><strong>Measured, from the escape profile that the measurement supports</strong> [P4, P6]:</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">lost (y = 1)</th>
+<th style="text-align: right;">AUC, measured profile</th>
+<th style="text-align: right;">AUC, legal predicted profile</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BA.1</td>
+<td style="text-align: right;">1,995</td>
+<td style="text-align: right;">749</td>
+<td style="text-align: right;">0.7681 (per-fold 0.7686 ± 0.0178)</td>
+<td style="text-align: right;">0.5995 (0.6011 ± 0.0222)</td>
+</tr>
+<tr>
+<td>BA.2</td>
+<td style="text-align: right;">1,995</td>
+<td style="text-align: right;">773</td>
+<td style="text-align: right;"><strong>0.8162</strong> (0.8161 ± 0.0150)</td>
+<td style="text-align: right;">0.6465 (0.6464 ± 0.0150)</td>
+</tr>
+<tr>
+<td>BA.5</td>
+<td style="text-align: right;">1,995</td>
+<td style="text-align: right;">1,115</td>
+<td style="text-align: right;">0.7610 (0.7625 ± 0.0259)</td>
+<td style="text-align: right;">0.6396 (0.6394 ± 0.0109)</td>
+</tr>
+<tr>
+<td>BA.2.75</td>
+<td style="text-align: right;">1,995</td>
+<td style="text-align: right;">880</td>
+<td style="text-align: right;">0.8013 (0.8021 ± 0.0162)</td>
+<td style="text-align: right;">0.6463 (0.6458 ± 0.0273)</td>
+</tr>
+<tr>
+<td>BQ.1.1</td>
+<td style="text-align: right;">1,980</td>
+<td style="text-align: right;">1,564</td>
+<td style="text-align: right;"><strong>0.7382</strong> (0.7462 ± 0.0155)</td>
+<td style="text-align: right;"><strong>0.6623</strong> (0.6658 ± 0.0260)</td>
+</tr>
+<tr>
+<td>XBB</td>
+<td style="text-align: right;">1,980</td>
+<td style="text-align: right;">1,501</td>
+<td style="text-align: right;">0.7521 (0.7530 ± 0.0287)</td>
+<td style="text-align: right;">0.6431 (0.6445 ± 0.0108)</td>
+</tr>
+</tbody>
+</table>
+<p>The sample restriction is "IC50 against <em>v</em> parsed and D614G IC50 parsed and uncensored", which is the
+restriction the settling lane used, so these figures confirm it: the measured-profile range
+<strong>0.7382–0.8162</strong> reproduces its values to four decimals. Dropping the D614G anchor raises n to
+2,094–2,109 and moves the measured range to 0.7510–0.8173 and the predicted range to 0.6117–0.6631, so
+the restriction does not drive the result; logistic regression in place of ridge gives 0.7157–0.7920
+for the measured profile.</p>
+<p><strong>One correction to the settling lane.</strong> Its legal-prediction range, 0.6235–0.6571, was measured with
+a plain heavy+light 3-mer kNN whose primary score is 0.3500. The arm reported above is the rich k-mer
+kNN that actually belongs to the frontier family (primary score 0.3712, reproduced exactly), and its
+range is <strong>0.5995–0.6623</strong>. Both are correct measurements of different predictors, and the difference
+has no consistent sign. That is itself the useful finding: <strong>a better escape-profile predictor is not
+automatically a better neutralisation-loss predictor</strong>, so the validation layer is not a restatement
+of the primary metric, and it must not be used to argue that a submission which improves the primary
+score has improved anything clinical.</p>
+<h3>6.5 Compute budget</h3>
+<p><strong>Grading: CPU-only, 30 minutes on 4 cores.</strong> The submitted program must run inside that, and the
+reference solution does so with room to spare.</p>
+<p><strong>Development: ≤ 8 GPU-hours.</strong> Measured costs of everything behind this document, all on 4 threads or
+fewer, none of it needing a GPU:</p>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Measured cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Embedding the 2,110 antibodies with all three frozen models</td>
+<td>done once, reused by every arm [P2]</td>
+</tr>
+<tr>
+<td>Frontier arm, 5 folds, scored</td>
+<td>~2 min, 4 CPU threads</td>
+</tr>
+<tr>
+<td>Six trained heads on frozen embeddings, 5 folds each, scored</td>
+<td>9.5 min total on 3 threads — ~1.5 min an arm [P7]</td>
+</tr>
+<tr>
+<td>Full per-cohort calibration, six cohorts</td>
+<td>~11 min [P5]</td>
+</tr>
+<tr>
+<td>Learning curve plus capacity sweep</td>
+<td>~11 min [P5]</td>
+</tr>
+<tr>
+<td>All four uncertainty components, 200 bootstrap replicates each</td>
+<td>~6 min [P5]</td>
+</tr>
+</tbody>
+</table>
+<p>So the frontier a solver must beat is reachable <strong>without a GPU at all</strong>, in minutes. The 8 GPU-hour
+allowance exists only to admit end-to-end language-model fine-tuning as a legal arm. Its cost was
+measured on CPU at <strong>0.442 s per sample-epoch for ESM-2 35M on 4 threads</strong>, which is ≈ 11 min per
+epoch on a 1,435-antibody inner-training set, or ≈ 1.8 h for a 10-epoch single fold — so the arm is
+feasible on CPU within the allowance for one fold and not for five, and it is comfortably inside the
+allowance on one GPU. <strong>The arm's own score is still pending (§12 item 1).</strong></p>
+<h2>7. Reference solution</h2>
+<p>The frontier arm of §3a, which is also the admissible comparator: TF-IDF over heavy+light 3-mers,
+CDRH3 3-mers and one-hot V genes; cosine nearest neighbours with cubed-similarity weights, K = 3;
+blended at equal weight with a nearest-neighbour arm over concatenated ESM-2 35M, ESM-2 150M and
+AntiBERTa2 mean-pooled embeddings of the heavy chain, light chain and CDRH3. Each of the three
+component predictions is normalised to sum to one over the 201 sites, then combined 0.5 (blend) /
+0.3 (k-mer only) / 0.2 (K = 8 embedding). Deterministic apart from the fold assignment, whose
+contribution to the score is 0.0019 over five seeds (§3a).</p>
+<h2>8. Shortcuts and how they are blocked</h2>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Block</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Join the public escape table on the heavy-chain sequence</td>
+<td>Mode (c): offline execution, no network, no shipped data; artifact provenance review</td>
+</tr>
+<tr>
+<td>Import a package that bundles the escape tables</td>
+<td>Explicit <code>site-packages</code> allowlist, mounted empty then read-only-bound per package — the mechanism T3 proved against <code>bend2</code></td>
+</tr>
+<tr>
+<td>Copy a clonal relative's measured profile</td>
+<td>Clonotype-disjoint split: no clonotype crosses it</td>
+</tr>
+<tr>
+<td>Predict the population's favourite sites</td>
+<td>Scores 0.1154, the null</td>
+</tr>
+<tr>
+<td>Use the germline V gene as a proxy for epitope</td>
+<td>Scores 0.2636</td>
+</tr>
+<tr>
+<td>Use the published epitope-group label</td>
+<td>Withheld from the handout</td>
+</tr>
+<tr>
+<td>Submit a constant vector</td>
+<td>Ties break by ascending site number; the score is whatever sites 331–335 earn, far below the null</td>
+</tr>
+</tbody>
+</table>
+<h2>9. Grader checks</h2>
+<p>Every candidate present exactly once; 201 finite numeric columns; no network syscall; no file outside
+the submission directory read; the program's own imports confined to the allowlist; the private key
+absent from the solver image; and a re-run of the reference solution reproducing its archived score.</p>
+<h2>10. Glossary</h2>
+<p><strong>Escape fraction</strong> — the proportion of an antibody's binding that a given RBD mutation abolishes, as
+measured by yeast-display deep mutational scanning. <strong>Site escape</strong> — the sum of per-mutation escape
+fractions at one site. <strong>Clonotype</strong> — a set of antibodies inferred to descend from one founding B
+cell; here, the frozen rule in §3a. <strong>CDRH3</strong> — the third complementarity-determining region of the
+heavy chain, the most variable part of the antigen-binding surface. <strong>Mode (c)</strong> — grading by running
+a submitted program offline on withheld inputs. <strong>Right-censored</strong> — an IC50 recorded only as greater
+than the highest concentration tested.</p>
+<h2>11. How this differs from the 43 reviewed tasks</h2>
+<p>No reviewed row predicts an antibody's epitope from the antibody's own sequence. The nearest rows,
+and the distinctions:</p>
+<ul>
+<li><strong>Row 20, peptide immunogenicity prioritisation for HLA-I antigens</strong> (disposition: redo) is the only
+  other immune-recognition task. It ranks <em>peptides</em> for presentation, has a ground truth of 82
+  peptides, and was marked down because it is not yet a specification. This task predicts an
+  <em>antibody's</em> binding footprint, scores 2,110 antibodies in 1,764 clonotypes, and carries a frozen
+  criterion.</li>
+<li><strong>Rows 26–34</strong>, the nine removed for statistical power — each scored 10–16 variants in a binary
+  choice, with a standard error of ±12.5–15.8 percentage points that "statistically cannot distinguish
+  any two models". The measured standard error here is 0.0072, and two arms on the same units are
+  separable at 0.0079.</li>
+<li><strong>Row 3, inhibitor multi-ligand function prediction</strong> (redo) also concerns protein–ligand
+  specificity but was marked down because a 253,000-row transfer panel was reported alongside rather
+  than inside the pass criterion. Here there is one scored endpoint and one threshold; the
+  neutralisation layer is published explicitly as a non-gating diagnostic, with that fact stated in
+  the pass rule rather than left to a reader.</li>
+<li><strong>Rows 1 and 4</strong> were marked down for a pass bar barely above a constant baseline, and for criteria
+  that were half arithmetic re-checks. The bar here is 3U above the measured frontier of the strongest
+  arm this project could build — 0.0925 above it, 12.8 standard errors, and no measured arm reaches it.
+  The arms were not only neighbour heuristics: frozen-embedding ridge and MLP heads were trained under
+  the same split and the same objectives and also fell short (§3a), and the one arm still unmeasured
+  is named in §12 rather than assumed away.</li>
+<li><strong>Rows 21–25</strong>, removed because the target value and the full recipe were published in the task's own
+  <code>task.yaml</code>. No published score exists for this endpoint (§3a), though that search is not
+  exhaustive (§12).</li>
+</ul>
+<h2>12. What remains pending</h2>
+<p><strong>Measured and settled</strong> — the null, all three ceiling classes, the frontier over the settling lane's 47 legal arms plus the three-model stack measured here, the
+four uncertainty components, decomposability, the clonotype definition and counts, the learning curve,
+the capacity-controlled reachability sweep, the power calculation, the per-cohort calibration, and the
+validation metric with its sample sizes.</p>
+<p><strong>Open, and each needs work rather than a decision:</strong></p>
+<ol>
+<li><strong>The end-to-end fine-tuning arm has not been scored.</strong> It is the one remaining saturation risk:
+   every arm behind the frontier either copies neighbours or trains a head on a frozen trunk, and
+   adapting the trunk itself is a different arm that has never been run to completion. Two pieces of
+   evidence bracket it without settling it — the trained-head sweep (best 0.3820, 0.1034 below T,
+   §3a) and the fact that the whole measured spread across every arm is 0.07 wide. The run is
+   specified and launched: <code>scripts/g1_finetune.py</code> fine-tunes ESM-2 35M end to end on both chains
+   under the frozen clonotype-disjoint split with three objectives (listwise, top-5 BCE, regression),
+   writing each arm's score to <code>g1_arms.csv</code> as it finishes. <strong>Until it is scored, this document's
+   verdict is conditional</strong>: if a fine-tuned arm clears T = 0.4854 the task is saturated and should be
+   killed; if it lands above 0.3929 it becomes the frontier and T must be recomputed from it.</li>
+<li><strong>The learning curve has no measured plateau</strong> (§3a). The project's own admissibility rule asks for
+   the curve's asymptote, and this curve is linear in log(data) over the whole measured range. The
+   margin in §6.3 is therefore computed with the measured frontier, which is correct only if the
+   frontier arm is the best arm at this data size. Closing this needs either a curve that bends or an
+   argument that the data size is fixed and the asymptote in data is the wrong quantity.</li>
+<li><strong>The in-sample reachability probe supports T only inside the memorising regime</strong> (§3a). The
+   highest honestly-fitted in-sample value is 0.4357 at 8.24 rows per feature, below T. The learning
+   curve is the evidence that carries reachability, and a reviewer may reasonably want a stronger
+   capacity-controlled probe.</li>
+<li><strong>The target should be rebuilt from the per-study tables rather than the escape calculator's
+   processed column</strong> (§6.3). Doing so removes a loader discrepancy from the replicate swap, which is
+   the term that sets U and therefore the admissibility margin; the like-for-like swap is 0.0185
+   against the 0.0308 in force, and the margin at the conservative ceiling would go from +0.0450 to
+   +0.1190. This is the single highest-value repair outstanding. It requires re-measuring the
+   frontier, the ceiling and all four U components against the new target, and the bit-identical
+   reconciliation in §5 would have to be re-established against the new construction.</li>
+<li><strong>The published-result search is not exhaustive.</strong> No score was found for this endpoint under this
+   split, but the antibody-epitope prediction literature is large and the search was by endpoint
+   description rather than by systematic review.</li>
+<li><strong>Provenance of the antibody sequence table needs one confirmation.</strong> The escape tables' provenance
+   is established from the escape-calculator repository's own metadata; the exact released file that
+   supplied the heavy/light sequences and the neutralisation titres was downloaded by an earlier lane
+   and its URL was not recorded. It must be re-fetched and checksummed before release.</li>
+<li><strong>The grader image, package allowlist and cache audit have not been built or run.</strong> T3's <code>bend2</code>
+   finding establishes that this is a real route, and nothing here has been checked against it.</li>
+<li><strong>Expert confirmation of the endpoint, the threshold and the withheld list is outstanding.</strong> No
+   dated expert disposition has been received.</li>
+<li><strong>No conversion dry-run and no agent dry-run has been performed.</strong> T3's two dry-run rounds each
+   found a defect in sentences that had been read many times; this document has had neither.</li>
+</ol>
+<h2>13. Expert confirmation</h2>
+<p>None received. Record the expert's own words only after review of the handout, the program contract,
+the scoring rule and the failure cases.</p>
+<h2>Sources</h2>
+<ul>
+<li><strong>[P1]</strong> This project's molecular-scale closed-task screen, 2026-12-23. Null, germline control,
+  first frontier arms, learning curve of the plain kNN, first ceiling estimate, reconciliation of the
+  target matrix against the originating study.</li>
+<li><strong>[P2]</strong> This project's settling lane, 2026-12-23. Forty-seven legal arms including frozen ESM-2
+  35M/150M and AntiBERTa2 embeddings, paired comparisons over fold assignments, the cohort-disjoint
+  frontier.</li>
+<li><strong>[P3]</strong> This project's ceiling measurement, 2026-12-23. Three replicate classes over the jbloomlab
+  RBD-MAP repositories and the Cao campaigns, with bootstrap intervals, plus a loader reconciliation of
+  escape-calculator site escape against the sum of per-mutation escape.</li>
+<li><strong>[P4]</strong> This project's freeze lane, 2026-12-23. Study composition, clonotype definition and counts,
+  and the first censoring-aware validation measurement.</li>
+<li><strong>[P5]</strong> This lane, 2026-12-23. Frontier reproduction with and without the antibody-specific
+  language-model block, uncertainty re-measured on the corrected frontier arm, learning curve of the
+  frontier arm, capacity-controlled reachability sweep, power calculation, per-cohort calibration, and
+  the fine-tuning arms.</li>
+<li><strong>[P6]</strong> This lane, 2026-12-23. Independent re-implementation of the validation metric, confirming
+  the measured-profile AUCs to four decimals and correcting the legal-prediction range.</li>
+<li><strong>Primary data.</strong> Bloom laboratory, <code>jbloomlab/SARS2-RBD-escape-calc</code> — per-study escape maps
+  (<code>data/&lt;study&gt;/data.csv</code>, <code>study.yml</code>) and the aggregated escape-calculator table; the twelve
+  <code>jbloomlab/SARS-CoV-2-RBD_MAP_*</code> repositories for per-library escape fractions. Cao et al.,
+  <em>Nature</em> 2022, <a href="https://www.nature.com/articles/s41586-022-04980-y">BA.2.12.1, BA.4 and BA.5 escape antibodies elicited by Omicron
+  infection</a> (data:
+  <code>jianfcpku/SARS-CoV-2-RBD-DMS-broad</code>); Cao et al., <em>Nature</em> 2022, <a href="https://www.nature.com/articles/s41586-021-04385-3">Omicron escapes the majority of
+  existing SARS-CoV-2 neutralizing antibodies</a>;
+  Cao et al. 2022, <a href="https://www.biorxiv.org/content/10.1101/2022.09.15.507787v1">Imprinted SARS-CoV-2 humoral immunity induces converging Omicron RBD
+  evolution</a> (data:
+  <code>jianfcpku/covergent_RBD_evolution</code>).</li>
+<li>
+<p><strong>Acceptance rules.</strong> The Last Exam task-document specification, and this project's corrected screen
+  in <code>docs/CLOSED_TASKS.md</code> and <code>docs/findings/20261223_reachability_standard_corrected.md</code>.</p>
+</li>
+<li>
+<p><strong>[P7]</strong> Trained heads on frozen embeddings, this lane, 2026-12-23 — <code>scripts/c7_trained_head.py</code>,
+  <code>out/c7_trained_head.csv</code>, <code>logs/c7.log</code>. Ridge and MLP heads on the frozen ESM-2 35M + ESM-2 150M +
+  AntiBERTa2 block, out-of-fold on the frozen clonotype-disjoint split, with the k-mer and frontier
+  arms rescored on the same split in the same run.</p>
+</li>
+</ul>
+</body></html>
