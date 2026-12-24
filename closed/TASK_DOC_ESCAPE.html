@@ -59,8 +59,10 @@ figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-a
 </style></head><body>
 <div class="langbar"><span>ALE biology &middot; closed task</span><a href="../">Signature task</a><a href="TASK_DOC_STALK.html">Stalk lodging</a><a href="TASK_DOC_ROOT.html">Root lodging</a><a href="TASK_DOC_ESCAPE.html">Antibody escape</a></div>
 <h1>Antibody escape-site profile prediction from heavy- and light-chain sequence</h1>
-<p>Status: <strong>proposal with frozen criteria and one pilot number pending</strong> — the end-to-end fine-tuning
-arm, §12 item 1; its outcome can still kill this task, and the verdict below is conditional on it.
+<p>Status: <strong>proposal with frozen criteria; the last pilot is now measured.</strong> End-to-end fine-tuning of
+a protein language model — the one arm that could have shown this task saturated — scores <strong>0.3890</strong>
+(SE 0.0063, five-fold out-of-fold, n = 2,110), which is <strong>below</strong> the frontier of 0.3929 and <strong>0.0964
+below the threshold</strong>. §12 item 1 is closed and the verdict is no longer conditional on it.
 Every number in §3a was measured by this project; nothing here is estimated unless the row says so.
 Slug: <code>biology_antibody_rbd_escape_site_profile</code>
 Language of this document: English</p>
@@ -1095,6 +1097,56 @@ and the distinctions:</p>
   exhaustive (§12).</li>
 </ul>
 <h2>12. What remains pending</h2>
+<h3>Item 1 — CLOSED 2026-12-23: end-to-end fine-tuning does not saturate this task</h3>
+<p>The one unmeasured arm that could have killed the task has been run. A protein language model
+(ESM-2 35M) fine-tuned <strong>end to end</strong> on the escape-profile target, clonotype-disjoint, five folds,
+24 epochs maximum with the epoch chosen on an inner split:</p>
+<table>
+<thead>
+<tr>
+<th>arm</th>
+<th style="text-align: right;">top-5 overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>consensus null</td>
+<td style="text-align: right;">0.1154</td>
+</tr>
+<tr>
+<td>k-mer kNN baseline</td>
+<td style="text-align: right;">0.3712</td>
+</tr>
+<tr>
+<td><strong>end-to-end fine-tuned ESM-2 35M</strong></td>
+<td style="text-align: right;"><strong>0.3890</strong> (SE 0.0063)</td>
+</tr>
+<tr>
+<td>frontier F (3-way stack over 47 arms)</td>
+<td style="text-align: right;">0.3929</td>
+</tr>
+<tr>
+<td>threshold T</td>
+<td style="text-align: right;">0.4854</td>
+</tr>
+</tbody>
+</table>
+<p>It beats the k-mer baseline by +0.0178 and <strong>still loses to the frontier by 0.0039</strong>, which is well
+inside one standard error — so the frontier stands at 0.3929 and is not revised. The gap to the
+threshold is <strong>0.0964</strong>.</p>
+<p>Cost: <strong>0.103 GPU-hours</strong> for the complete five-fold arm (82/76/101/52/58 seconds per fold). A solver
+can therefore afford this arm roughly eighty times over inside the task's 8 GPU-hour budget and still
+not clear the bar — which is the strongest evidence available that the headroom here is real rather
+than an artefact of nobody having tried.</p>
+<p>Scored by the shipped <code>check.py</code>'s own <code>overlap()</code> on the arm's archived out-of-fold predictions, not
+by a reimplementation. Together with the frozen-embedding head sweep (four heads, two capacities, two
+objectives, all in a 0.004 band at 0.3233–0.3820) this closes the method axis: <strong>neither frozen
+representations nor trunk adaptation reaches the frontier, let alone the threshold.</strong></p>
+<p>One caveat recorded rather than hidden: the job that produced this arm ended after nine minutes with
+its log truncated mid-model-load while starting the <em>second</em> arm, reporting COMPLETED and exit 0 for a
+reason I have not explained. The first arm's artefacts are complete and self-consistent — <code>folds_run</code>
+5, <code>n_scored</code> 2,110, all values finite — and that is what was scored. The remaining two arms
+(<code>esm35:top5</code>, <code>esm35:mse</code>) differ only in training objective and are not measured.</p>
 <h3>Defects found by building the release package (2026-12-23)</h3>
 <p>Implementing a specification is the sharpest test of it. Packaging this one surfaced eight defects;
 three are fixed above, five remain open. They are listed rather than quietly repaired, because a

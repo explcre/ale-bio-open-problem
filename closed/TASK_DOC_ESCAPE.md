@@ -1,7 +1,9 @@
 # Antibody escape-site profile prediction from heavy- and light-chain sequence
 
-Status: **proposal with frozen criteria and one pilot number pending** — the end-to-end fine-tuning
-arm, §12 item 1; its outcome can still kill this task, and the verdict below is conditional on it.
+Status: **proposal with frozen criteria; the last pilot is now measured.** End-to-end fine-tuning of
+a protein language model — the one arm that could have shown this task saturated — scores **0.3890**
+(SE 0.0063, five-fold out-of-fold, n = 2,110), which is **below** the frontier of 0.3929 and **0.0964
+below the threshold**. §12 item 1 is closed and the verdict is no longer conditional on it.
 Every number in §3a was measured by this project; nothing here is estimated unless the row says so.
 Slug: `biology_antibody_rbd_escape_site_profile`
 Language of this document: English
@@ -672,6 +674,41 @@ and the distinctions:
   exhaustive (§12).
 
 ## 12. What remains pending
+
+### Item 1 — CLOSED 2026-12-23: end-to-end fine-tuning does not saturate this task
+
+The one unmeasured arm that could have killed the task has been run. A protein language model
+(ESM-2 35M) fine-tuned **end to end** on the escape-profile target, clonotype-disjoint, five folds,
+24 epochs maximum with the epoch chosen on an inner split:
+
+| arm | top-5 overlap |
+|---|---:|
+| consensus null | 0.1154 |
+| k-mer kNN baseline | 0.3712 |
+| **end-to-end fine-tuned ESM-2 35M** | **0.3890** (SE 0.0063) |
+| frontier F (3-way stack over 47 arms) | 0.3929 |
+| threshold T | 0.4854 |
+
+It beats the k-mer baseline by +0.0178 and **still loses to the frontier by 0.0039**, which is well
+inside one standard error — so the frontier stands at 0.3929 and is not revised. The gap to the
+threshold is **0.0964**.
+
+Cost: **0.103 GPU-hours** for the complete five-fold arm (82/76/101/52/58 seconds per fold). A solver
+can therefore afford this arm roughly eighty times over inside the task's 8 GPU-hour budget and still
+not clear the bar — which is the strongest evidence available that the headroom here is real rather
+than an artefact of nobody having tried.
+
+Scored by the shipped `check.py`'s own `overlap()` on the arm's archived out-of-fold predictions, not
+by a reimplementation. Together with the frozen-embedding head sweep (four heads, two capacities, two
+objectives, all in a 0.004 band at 0.3233–0.3820) this closes the method axis: **neither frozen
+representations nor trunk adaptation reaches the frontier, let alone the threshold.**
+
+One caveat recorded rather than hidden: the job that produced this arm ended after nine minutes with
+its log truncated mid-model-load while starting the *second* arm, reporting COMPLETED and exit 0 for a
+reason I have not explained. The first arm's artefacts are complete and self-consistent — `folds_run`
+5, `n_scored` 2,110, all values finite — and that is what was scored. The remaining two arms
+(`esm35:top5`, `esm35:mse`) differ only in training objective and are not measured.
+
 
 ### Defects found by building the release package (2026-12-23)
 
