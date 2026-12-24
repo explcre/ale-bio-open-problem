@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Within-environment stalk-lodging ranking across a maize multi-environment network</title>
+<style>
+
+* {box-sizing:border-box}
+html {background:#ffffff;color:#191919;font:18px/1.55 Arial,Helvetica,sans-serif}
+body {max-width:1064px;margin:auto;padding:36px 32px 80px;overflow-wrap:anywhere}
+h1,h2,h3,h4 {line-height:1.2;break-after:avoid}
+h1 {font-size:2.15rem;letter-spacing:-.025em;margin:0 0 .8em}
+h2 {font-size:1.7rem;margin:1.8em 0 .8em;padding-top:.5em;border-top:2px solid #191919}
+h3 {font-size:1.35rem;margin:1.6em 0 .7em}
+h4 {font-size:1.12rem;margin:1.6em 0 .6em}
+hr {border:none}
+p {margin:.8em 0}
+li {margin:.5em 0}
+ul,ol {padding-left:1.4em}
+a {color:#191919;text-underline-offset:.15em;text-decoration-thickness:1px}
+a[href^="#f"] {font-weight:bold}
+blockquote {border-left:2px solid #666666;margin:1em 0;padding-left:1em}
+code {font: .91em/1.45 monospace}
+pre {font-size:16px;white-space:pre-wrap;break-inside:avoid;padding:.7em 0;border-block:2px solid #e5e5e5}
+table {width:100%;border-collapse:collapse;font-size:.89rem;line-height:1.4;margin:1.4rem 0}
+td,th {padding:.54em .6em;text-align:left;vertical-align:top;border:1px solid #e5e5e5}
+th {border-bottom:2px solid #666666}
+tr {break-inside:avoid}
+figure {margin:1.8rem 0 1.6rem;break-inside:avoid;scroll-margin-top:1rem}
+figure svg {display:block;width:100%;height:auto;overflow-wrap:normal}
+figcaption {font-size:.94rem;line-height:1.45;border-top:2px solid #e5e5e5;padding:.7rem 0 0;margin-top:.6rem}
+figcaption strong {margin-right:.3rem}
+@media(max-width:760px) {
+  html {font-size:16px} body {padding:22px 14px}
+  table {display:block;overflow-x:auto} td,th {min-width:8rem}
+  figure {overflow-x:auto} figure svg {min-width:740px}
+}
+@page {size:A4;margin:14mm}
+@media print {
+  html {font-size:11pt}
+  body {max-width:none;padding:0}
+  table {display:table;font-size:9pt}
+  td,th {min-width:0;padding:.35em .4em}
+  pre {font-size:9pt}
+  figure {overflow:visible;margin:1em 0;page-break-inside:avoid}
+  figure svg {min-width:0;width:100%;height:auto}
+  figcaption {font-size:10pt}
+  p,li {orphans:2;widows:2}
+}
+
+figure.fig { margin: 1.4em 0; text-align: center; }
+figure.fig svg { max-width: 100%; height: auto; }
+figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-align: left; }
+.langbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid #e5e5e5;
+         margin:-1rem -1rem 1.4rem;padding:.55rem 1rem;display:flex;gap:.5rem;justify-content:flex-end;align-items:center}
+.langbar span{margin-right:auto;font-size:.8rem;color:#666}
+.langbar a{font:600 .8rem/1 inherit;padding:.45rem .85rem;border:1px solid #9fc3e8;border-radius:6px;
+           color:#105b91;text-decoration:none;background:#fff}
+.langbar a.on{background:#257de0;color:#fff;border-color:#257de0}
+</style></head><body>
+<div class="langbar"><span>ALE biology &middot; closed task</span><a href="../">Signature task</a><a href="TASK_DOC_STALK.html">Stalk lodging</a><a href="TASK_DOC_ROOT.html">Root lodging</a></div>
+<h1>Within-environment stalk-lodging prediction across a ten-year maize field network</h1>
+<p>Status: <strong>proposal with frozen criteria.</strong> Every number in §§3a, 6 and 12 below was measured by this
+lane (CL17) on 2026-12-23 on its own rebuild of the data; the items that are <em>not</em> measured are listed
+in §12 and are not smoothed over anywhere else. No expert confirmation has been received (§14).
+Slug: <code>biology_within_environment_stalk_lodging_maize_field_network</code>
+Language of this document: English
+Author: Attribution and contact unconfirmed · Field: Biology, quantitative genetics / agronomy
+Agreement to share with the Last Exam team: not requested
+Last updated: 2026-12-23</p>
+<p><strong>Reading guide.</strong> §§1–3a carry the evidence and the decision. §4 is the solver handout. §§5–7 carry
+the construction, the grading definitions and the reference solution. §9 is verification, §12 the
+pending list. Every measured figure names the log file that produced it, under
+<code>/srv/disk00/sshfs/pengchx3/claude_tmp/claude-34419/s/521319609010/scratchpad/cl17_g2f/out/</code>.</p>
+<hr />
+<h2>1. Problem</h2>
+<p><strong>Orientation.</strong> Maize breeders test the same hybrids in many fields across many years. In some fields
+a hybrid's stalks snap below the ear and the plants go down; in others the same hybrid stands. Which
+hybrids will lodge <em>in this particular field</em> is the decision a breeder actually faces, and it is not
+the same question as which hybrids lodge on average, because every field has its own storm, its own
+soil and its own disease pressure.</p>
+<p><strong>In one sentence.</strong> From ten years of two-replicate maize field trials, build a fixed program that
+predicts, for each hybrid grown in each withheld future environment, how far that hybrid's stalk
+lodging departs from the mean of its own environment.</p>
+<p><strong>Research question.</strong> <em>Is a hybrid's environment-specific deviation in stalk lodging predictable
+from genotype and environmental description alone, at a precision beyond what the hybrid's average
+behaviour already gives?</em></p>
+<p><strong>How the task works, step by step.</strong></p>
+<ol>
+<li><strong>You get the data.</strong> All maize field environments up to and including 2020: for each
+   hybrid × environment, the number of stalk-lodged plants in each of two separate field replicates,
+   together with the 2,425-marker genotype table for every hybrid, and for every environment the
+   trial metadata, the soil panel and 654 environmental covariates.</li>
+<li><strong>You write one program, then freeze it.</strong> It runs offline, with no network and nothing but the
+   files you submit with it.</li>
+<li><strong>The grader runs it once</strong>, on the environments of 2021, 2022 and 2023, which your program has
+   never seen and whose trait values are withheld.</li>
+<li><strong>Your program writes one file</strong>, <code>predictions.tsv</code>: for every hybrid × environment unit in the
+   withheld batch, a predicted <em>within-environment deviation</em> in lodged plants per plot.</li>
+<li><strong>One score comes back.</strong> The pooled Pearson correlation, over every scored unit, between your
+   prediction and the two-replicate mean deviation.</li>
+<li><strong>Passing means clearing one frozen threshold</strong>, <code>t = 0.2532</code>, fixed before release.</li>
+</ol>
+<p><strong>Why the within-environment framing is the whole task.</strong> The score is computed against a target that
+has had its environment mean removed. Any predictor that is <em>constant within an environment</em> — the
+site's long-run lodging rate, the year's weather, the soil, the planting date, every environmental
+covariate on its own — has zero variance inside each environment after centring and therefore scores
+exactly <strong>0.0000 by construction</strong>. The only way to score is to predict which <em>hybrid</em> goes down in
+<em>which</em> field. Measured against a random hybrid-level control predictor the score is <strong>−0.0071</strong> over
+the 9,647 scored units (<code>decomp.log</code>).</p>
+<p><strong>Where the difficulty lies.</strong> Stalk lodging is a threshold event driven by an interaction: a
+genotype's structural weakness only shows when a particular field delivers the wind, the moisture or
+the stalk-rot pressure that exposes it. The hybrid's own average lodging — the cheap component — is a
+weak predictor on the frozen split, reaching r = 0.0980 against a ceiling of 0.6332 (§3a). A solver
+has to find genotype × environment structure, not a genotype ranking.</p>
+<p><strong>Where it comes from in practice.</strong> A breeder allocating a hybrid to a region needs its lodging risk
+<em>in that region's conditions</em>, and the Genomes to Fields network exists to supply exactly this kind of
+multi-environment evidence. Standing ability is a cull trait: a hybrid that yields well and lodges is
+not advanced.</p>
+<p><strong>Best existing result.</strong> No published score on this endpoint and this split was found. <strong>This lane
+ran no literature search for one</strong> (§12). The nearest published anchor on the same substrate is
+Washburn et al., <em>Genetics</em> 2024 (PMC11429743), whose 2022 G2F competition reports an average
+<em>within-environment</em> Pearson r of <strong>0.357</strong> for the winning team on <strong>yield</strong>, and 0.369 for the best
+five-team ensemble; the competition did not score lodging.</p>
+<hr />
+<h2>2. Practical validity</h2>
+<ul>
+<li><strong>Records and workflow.</strong> Each G2F collaborator plants a trial at one location in one year, in at
+  least two separately randomised field blocks (<code>Replicate</code> 1 and 2), each block holding one plot per
+  hybrid. At harvest the collaborator counts, per plot, the plants whose stalks have broken below the
+  ear (<code>Stalk_Lodging_plants</code>). Weather stations on site produce the covariate panel; soil cores
+  produce the soil panel.</li>
+<li><strong>What the team observes.</strong> Two independent counts of the same hybrid in the same environment, from
+  two physically separate blocks with separate randomisation. This is the replication that makes a
+  ceiling measurable without any residual trick.</li>
+<li><strong>Decision.</strong> Which hybrids to advance or restrict by region, given that a lodging event in a
+  target environment costs the whole plot.</li>
+<li><strong>Why a count, not a rate.</strong> The endpoint is the plot count as recorded. The per-plant fraction
+  variant (lodged plants ÷ stand count) was measured by the previous lane on the sibling trait and is
+  <em>less</em> reliable, not more — root lodging as a fraction gives <code>r_rep</code> 0.3439 and C 0.5118 over 23,457
+  units in 173 environments, against 0.3586 / 0.5279 for the count
+  (<code>../../cl15_organismal/out/EVIDENCE.md</code>, quoted, not re-measured here).</li>
+<li><strong>Role of pooled Pearson r.</strong> Pooling across environments after centring each environment weights
+  every unit equally and keeps the null at zero. It does not reward getting the environment ranking
+  right, which is the part of the problem that is already solved.</li>
+</ul>
+<hr />
+<h2>3. Classification and limits</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Problem type</td>
+<td>Prediction, proposed</td>
+<td>One real-valued prediction per withheld unit.</td>
+</tr>
+<tr>
+<td>Answer status</td>
+<td>Open (closed-task candidate)</td>
+<td>The optimal admissible policy is unknown.</td>
+</tr>
+<tr>
+<td>Observation</td>
+<td>Existing data, public</td>
+<td>Genomes to Fields public release; no new experiment.</td>
+</tr>
+<tr>
+<td>Compute tier, one solving attempt</td>
+<td><strong>CPU only</strong>, proposed C1: ≤ 4 CPU-hours, no GPU</td>
+<td>The strongest arm this lane produced on the frozen split cost <strong>125 s wall at 4 threads ≈ 8 CPU-minutes</strong> (<code>rel2_stalk.log</code>: 51.4 s kernel factorisation + 73 s tuning and fitting). The full 16-arm screen cost <strong>1,313 s at 4 threads ≈ 88 CPU-minutes</strong> (<code>arms_stalk.log</code>).</td>
+</tr>
+<tr>
+<td>Compute tier, one grading</td>
+<td>Proposed C1: ≤ 15 CPU-minutes, no GPU</td>
+<td>Inference only, 9,647 units, frozen parameters.</td>
+</tr>
+<tr>
+<td>Host memory and disk</td>
+<td>Proposed 32 GiB RAM, 32 GiB disk, 2 GiB submission</td>
+<td>The genotype table is 5,899 × 2,425; the trait table is 173,960 rows. Peak resident memory in this lane's heaviest arm was 1.6 GiB (<code>ps</code>, observed during <code>arms.py</code>).</td>
+</tr>
+<tr>
+<td>Grading mode (Rule 10)</td>
+<td><strong>(c)</strong> submitted program run offline on withheld inputs</td>
+<td>The scored labels are public (§8), so mode (c) plus a compliance audit is the only available control.</td>
+</tr>
+<tr>
+<td>Expected agent time</td>
+<td>Estimate 4 wall hours for a first attempt</td>
+<td>Small tables, standard genomic-prediction tooling.</td>
+</tr>
+<tr>
+<td>Human review after grading</td>
+<td>Estimate 20 minutes</td>
+<td>Check the submission's bundled files against the public trait table.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3a. Acceptance screen</h2>
+<p>All figures below were measured by this lane on the <strong>frozen split</strong> defined in §5 — train =
+environments of 2014–2020, test = environments of 2021–2023 — unless the row says otherwise.</p>
+<h3>The four numbers</h3>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Value</th>
+<th>How it was measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>B</strong> (null)</td>
+<td><strong>0.0000</strong> by construction</td>
+<td>Any predictor constant within an environment has zero within-environment variance after centring, so its correlation with the centred target is identically zero. A random <em>hybrid-level</em> control predictor, which is not environment-constant, scores <strong>−0.0071</strong> over the 9,647 scored units (<code>decomp.log</code>).</td>
+</tr>
+<tr>
+<td><strong>F</strong> (frontier)</td>
+<td><strong>0.1763</strong></td>
+<td>Strongest of <strong>8 legal arms</strong> on the frozen split, all trained on 2014–2020 environments only and scored on 2021–2023: equal-weight z-score ensemble of the three strongest kernel arms. Per-arm: multi-kernel average 0.1760, Gaussian RKHS h=0.5 <strong>0.1757</strong>, GBLUP linear kinship 0.1710, Gaussian h=1.0 0.1709, Gaussian h=2.0 0.1682, ridge on all markers 0.1695, gradient boosting on genotype PCs + EC PCs + fold-safe main effects 0.1090 (<code>rel2_stalk.log</code>). A wider <strong>16-arm</strong> screen under 5-fold environment-held-out cross-validation on all 171 environments put the frontier at <strong>0.2562</strong> (<code>arms_stalk.log</code>, full list in §3a "What was tried").</td>
+</tr>
+<tr>
+<td><strong>C</strong> (ceiling)</td>
+<td><strong>0.6332</strong></td>
+<td>Spearman-Brown reliability of the two-replicate mean, <code>2r/(1+r)</code>, from the within-environment-centred correlation between replicate 1 and replicate 2 on the <strong>scored units only</strong>: <code>r_rep</code> = 0.4632 over 9,647 units in 59 environments (<code>rel2_stalk.log</code>). On all 171 environments, C = <strong>0.6128</strong>, with an environment-cluster bootstrap SE of <strong>0.0381</strong> and a 95 % interval of [0.5277, 0.6780] (500 resamples, <code>ceilings.log</code>).</td>
+</tr>
+<tr>
+<td><strong>U</strong> (uncertainty)</td>
+<td><strong>0.0256</strong></td>
+<td>Standard deviation of the frontier score over <strong>500 bootstrap resamples of the 59 test environments</strong> (whole environments resampled, so within-environment correlation is carried), <code>rel2_stalk.log</code>. On the 171-environment screen U = 0.0178 (<code>arms_stalk.log</code>).</td>
+</tr>
+</tbody>
+</table>
+<h3>The calibration arithmetic, on the plateau</h3>
+<table>
+<thead>
+<tr>
+<th>Clause</th>
+<th>Arithmetic</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Admissibility <code>F ≤ C − 6U</code></td>
+<td>0.1763 ≤ 0.6332 − 6(0.0256) = <strong>0.4793</strong></td>
+<td><strong>PASS, margin +0.3030 = 11.8 U</strong></td>
+</tr>
+<tr>
+<td>Resolution <code>U ≤ (C − F)/6</code></td>
+<td>0.0256 ≤ (0.6332 − 0.1763)/6 = 0.0761</td>
+<td>ok, by 3.0×</td>
+</tr>
+<tr>
+<td>Saturation <code>F/C</code></td>
+<td>0.1763 / 0.6332</td>
+<td><strong>0.2785</strong> (the register kills at &gt; 0.7)</td>
+</tr>
+<tr>
+<td>Threshold</td>
+<td><code>t = F + max(0.15(C−F), 3U)</code> = 0.1763 + max(0.0685, <strong>0.0768</strong>)</td>
+<td><strong>t = 0.2532</strong> (3U binds)</td>
+</tr>
+<tr>
+<td>Admissible window <code>[F+3U, C−3U]</code></td>
+<td>[0.2531, 0.5564]</td>
+<td>non-empty</td>
+</tr>
+</tbody>
+</table>
+<h3>The plateau was observed — this closes the candidate's one open item</h3>
+<p>The previous lane carried this candidate with the note <em>"asymptote extrapolated, not observed"</em> and a
+rise of <strong>+0.0176 per 40 environments at k = 140</strong>. This lane measured the curve three ways, each with
+the test set drawn <strong>once</strong> and held fixed across every training size, so successive points differ
+only in how many training environments were used.</p>
+<table>
+<thead>
+<tr>
+<th>Universe</th>
+<th>k (training environments) → pooled r</th>
+<th>last replicated step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Frozen split</strong> (test = the 59 environments of 2021–2023, 9,647 units; α and kernel rank retuned at every k)</td>
+<td>20: 0.1097 · 40: 0.1039 · 60: 0.1500 · 80: 0.1540 · 100: <strong>0.1720</strong> · 112 (all): <strong>0.1757</strong></td>
+<td>+0.0037 over the last 12 environments (<code>rel2_stalk.log</code>)</td>
+</tr>
+<tr>
+<td><strong>Spec universe</strong>, 171 EC-complete environments, fixed 30-environment test set of 3,510 units</td>
+<td>20: 0.1609 · 40: 0.1802 · 60: 0.2032 · 80: 0.2247 · 100: 0.2359 · 120: 0.2391 · 140: <strong>0.2436</strong> · 141: 0.2444</td>
+<td><strong>+0.0077 per 40 environments</strong> between k = 100 and k = 140 (<code>lc_stalk2.log</code>)</td>
+</tr>
+<tr>
+<td><strong>Extended universe</strong>, all 201 environments with genotyped hybrids (the frontier arm needs no covariates), same fixed test set</td>
+<td>20: 0.1511 · 40: 0.1946 · 60: 0.2172 · 80: 0.2067 · 100: 0.2262 · 120: <strong>0.2464</strong> (sd 0.0167) · 140: 0.2430 (sd 0.0094) · 160: <strong>0.2454</strong> (sd 0.0043) · 171 (all, single draw): 0.2567</td>
+<td><strong>−0.0010 over 40 environments</strong>, k = 120 → 160 (<code>lc_stalk2.log</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The curve is flat.</strong> Between k = 120 and k = 160 in the largest universe available the frontier moved
+by −0.0010 with five draws at each point; the previously reported +0.0176 per 40 environments is not
+reproduced — this lane measures +0.0077 per 40 environments over the same range, and zero above it.
+Every point at k &lt; max is a mean over 5 independent draws; the single k = max point is the whole pool
+and carries no draw-to-draw variance, so the flatness claim rests only on the replicated points.</p>
+<p><strong>Margin recomputed on the plateau.</strong> The plateau of the frozen-split curve, 0.1757, is below the
+frontier itself (0.1763), so the arithmetic above <em>is</em> the arithmetic on the plateau. Taking instead
+the single highest number this lane measured for a stalk-lodging frontier anywhere — 0.2567, the
+full-pool point in the extended universe, scored on a different test set — and holding it against the
+171-environment screen's C and U gives 0.2567 ≤ 0.6128 − 6(0.0178) = 0.5058, <strong>margin +0.2491 = 14.0 U</strong>.
+Admissibility holds on either reading.</p>
+<h3>Reachability</h3>
+<p>By the corrected standard (<code>docs/findings/20261223_reachability_standard_corrected.md</code>): the question
+is whether the information is present in the legal inputs, shown by an illegal or in-sample fit on
+those same features clearing t.</p>
+<table>
+<thead>
+<tr>
+<th>Probe on the scored units</th>
+<th>value</th>
+<th>vs t = 0.2532</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In-sample ridge on the markers alone (no held-out environment)</td>
+<td><strong>0.4231</strong></td>
+<td>clears, by 1.7×</td>
+</tr>
+<tr>
+<td>In-sample ridge on markers + covariates + G×E + all-environment main effects</td>
+<td><strong>0.5736</strong></td>
+<td>clears, by 2.3×</td>
+</tr>
+<tr>
+<td>Replicate oracle: one field replicate predicting the other</td>
+<td><strong>0.4632</strong></td>
+<td>clears</td>
+</tr>
+</tbody>
+</table>
+<p>The information is in the legal inputs, no privileged channel is needed, and the gap from F = 0.1763
+to t = 0.2532 is 0.0769 — <strong>3.0 U</strong> — which is a method gap at fixed data, not a data gap.</p>
+<h3>Leakage detection rule, applied first</h3>
+<p>Following this project's own rule (<code>docs/findings/20261223_g2f_two_candidates.md</code>): the illegal
+in-sample bounds were computed <strong>before any legal arm was fitted</strong> and printed at the top of both logs
+(<code>arms_stalk.log</code> line 8, <code>rel2_stalk.log</code> line 3). The highest bound is <strong>0.5944</strong> on the
+171-environment screen and <strong>0.5736</strong> on the frozen split. <strong>No legal arm came within 0.33 of either
+bound</strong>, so no arm in this lane is leaking. Every hybrid main-effect feature used by any arm was
+rebuilt from the training environments of its own fold or split; the all-environment version is used
+only to compute the illegal bound.</p>
+<h3>Decomposability</h3>
+<p>Cheap-component arms on the frozen split, using only hybrid main effects rebuilt from the training
+environments (<code>decomp.log</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Cheap arm</th>
+<th>r</th>
+<th>R²</th>
+<th>r / C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Other-trait main effects (9 traits), ridge</td>
+<td>0.0906</td>
+<td>0.0082</td>
+<td>0.143</td>
+</tr>
+<tr>
+<td>All-trait main effects, ridge</td>
+<td>0.0986</td>
+<td>0.0097</td>
+<td>0.156</td>
+</tr>
+<tr>
+<td>Own-trait main effect only</td>
+<td>0.0980</td>
+<td>0.0096</td>
+<td>0.155</td>
+</tr>
+<tr>
+<td>All-trait main effects, gradient boosting</td>
+<td><strong>0.0998</strong></td>
+<td>0.0100</td>
+<td><strong>0.158</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The best cheap component recovers <strong>15.8 %</strong> of the ceiling. The register's dead endpoints recovered
+68–101 % of theirs. On the 171-environment screen the same family reached 0.2070 (34 % of C,
+previous lane); the frozen temporal split lowers it to 16 % because <strong>38.7 %</strong> of the test hybrids were
+never grown in a training environment (<code>rel2_stalk.log</code>), so they have no main effect to borrow.</p>
+<h3>Headroom and saturation</h3>
+<p>F/C = 0.2785. <strong>No arm from the families a competent practitioner would reach for beat a plain
+genomic kernel.</strong> The 16 arms tried under 5-fold environment-held-out cross-validation
+(<code>arms_stalk.log</code>), best first:</p>
+<p>ensemble of the top four kernel arms <strong>0.2562</strong> · multi-kernel RKHS average 0.2556 · Gaussian RKHS
+h=0.5 0.2550 · ridge on markers with environment-grouped α selection 0.2540 · GBLUP on VanRaden
+kinship 0.2513 · Gaussian RKHS h=1.0 0.2508 · Gaussian RKHS h=2.0 0.2508 · ridge on markers with GCV α
+0.2505 · random forest on genotype PCs + EC PCs + main effects 0.2348 · gradient boosting on the same
+0.2323 · ridge on markers + G×E interaction terms 0.2321 · elastic net on markers 0.2309 · ridge on
+markers + 678 environment features + main effects 0.2214 · reaction-norm ridge (G + G×E + main
+effects, after Jarquín et al. 2014) 0.2213 · gradient boosting on markers + environment features
+0.2160 · k-nearest-relatives on kinship 0.1123.</p>
+<p>Two results are worth stating because they are what a reviewer will ask about. <strong>Adding the
+environmental covariates makes every arm worse</strong> (0.2214 and 0.2213 against 0.2540 for markers alone):
+within-environment centring removes the environment main effect, which is what the covariate panel
+mostly carries, so the 678 extra columns contribute variance and no signal. And <strong>the reaction-norm
+model, the standard strong model for this substrate, is 0.0327 below plain ridge.</strong> The frontier moved
+from the previous lane's 0.2462 to 0.2562, <strong>+0.0100 = 0.56 U</strong>, and that gain came entirely from using
+a Gaussian genomic kernel instead of a linear one.</p>
+<h3>Independent units and the power calculation</h3>
+<ul>
+<li>Scored units: <strong>9,647</strong> hybrid × environment pairs over <strong>59 environments</strong> and 1,451 hybrids
+  (<code>rel2_stalk.log</code>). Units within one environment share a field, a year and a weather record, so the
+  independent unit for inference is the <strong>environment</strong>, which is why U is an environment-cluster
+  bootstrap and not a unit bootstrap.</li>
+<li>Requirement: <code>U ≤ (C − F)/6 = 0.0761</code>. Measured U = 0.0256 at 59 test environments.</li>
+<li>Since U scales as <code>1/√(n_env)</code>, the minimum test-environment count that still satisfies resolution
+  is <code>59 × (0.0256/0.0761)² = 6.7</code>, i.e. <strong>≥ 7 environments</strong>. The frozen split provides 59, which is
+  <strong>8.4×</strong> the minimum.</li>
+<li>For threshold separation the task needs <code>t − F ≥ 3U</code>; here <code>t − F = 3U</code> exactly, by construction of
+  the threshold formula (3U dominates 0.15(C−F) for this candidate).</li>
+</ul>
+<h3>Differentiation from the 43 reviewed tasks and from the register</h3>
+<ul>
+<li><strong>Against the register's 18 constructions</strong> (<code>docs/CLOSED_TASKS.md</code> §3): sixteen of those died
+  because interactions are small relative to main effects in molecular assays, which makes residuals
+  unreliable and levels reconstructable. This endpoint is <strong>not a residual</strong> — it is a measured plot
+  count, centred by a quantity (the environment mean) that is estimated from hundreds of other plots
+  in the same field, not fitted on the scored unit. Entry #5's failure mode, "residuals fitted on the
+  scored pairs are identically zero", cannot arise.</li>
+<li><strong>Against the units kills</strong> (#6, #11–12, #16): 9,647 units over 59 independent environments, against
+  37–47 units there.</li>
+<li><strong>Against the reachability kills</strong> (#7, #14, #18): no privileged channel is needed and the in-sample
+  bound on the legal features is 0.4231, 1.7× the threshold.</li>
+<li><strong>Against the saturation kills</strong> (#1, #10, #13, and the clonal-fate and riboswitch candidates):
+  F/C = 0.2785 after 24 arms across two frames.</li>
+<li><strong>Against the shipped signature task T3</strong>: different scale (organismal field trial, not a reporter
+  assay), different replication structure (field blocks plus independent trial series, not library
+  replicates), a single scored metric rather than a joint prediction-plus-portfolio gate, and a null
+  that is zero by construction rather than by centring convention.</li>
+<li><strong>Against the published G2F competitions</strong>: those score <strong>yield</strong>, mostly across environments. Our
+  own yield measurement on this pipeline dies at F/C = <strong>0.7371</strong> (previous lane,
+  <code>../../cl15_organismal/out/EVIDENCE.md</code>), which is the register's saturation bar — so the shipped
+  endpoint here is specifically <em>not</em> the one the competitions solved.</li>
+<li><strong>Against the sibling candidate</strong> (root lodging, <code>TASK_DOC_ROOT.md</code>): see §3a of that document and
+  the independence evidence in §12 here. Hybrid main effects for the two traits correlate at
+  <strong>r = +0.1039</strong> (ρ = +0.1285) over 4,030 hybrids and unit-level within-environment deviations at
+  <strong>−0.0390</strong> over 23,548 units in 171 shared environments (<code>prep.log</code>, <code>extras.log</code>).</li>
+</ul>
+<hr />
+<h2>4. Task statement</h2>
+<blockquote>
+<p><strong>Converter note.</strong> Copy only <em>Task</em> through <em>Constraints</em> into <code>instruction.md</code>. Omit this note,
+the citations and §§1–3a.</p>
+</blockquote>
+<h3>Task</h3>
+<p>You receive ten years of maize field-trial records from a public multi-environment testing network. An
+<strong>environment</strong> is one location in one year. A <strong>hybrid</strong> is one maize genotype. In each environment
+every hybrid is grown in two separately randomised field blocks, and in each block the number of
+plants whose stalks broke below the ear is counted for that plot.</p>
+<p>For every hybrid × environment pair in a withheld batch of later years, predict that pair's
+<strong>within-environment deviation</strong> in stalk lodging: the two-block mean count for that hybrid in that
+environment, minus the mean of that quantity over every hybrid scored in the same environment.</p>
+<h3>Inputs</h3>
+<p>Your program is given, at development time:</p>
+<ul>
+<li><code>trait.tsv</code> — one row per plot, columns <code>Env</code>, <code>Year</code>, <code>Field_Location</code>, <code>Experiment</code>, <code>Replicate</code>,
+  <code>Block</code>, <code>Plot</code>, <code>Range</code>, <code>Pass</code>, <code>Hybrid</code>, <code>Hybrid_Parent1</code>, <code>Hybrid_Parent2</code>, <code>Plot_Area_ha</code>,
+  <code>Date_Planted</code>, <code>Date_Harvested</code>, and the measured traits including <code>Stalk_Lodging_plants</code>. Only
+  environments up to and including <strong>2020</strong> appear.</li>
+<li><code>genotype.tsv</code> — 5,899 hybrids × <strong>2,425</strong> biallelic markers, numerically coded. Covers every hybrid
+  in both the development and the withheld batch.</li>
+<li><code>meta.tsv</code> — per-environment trial metadata, including weather-station latitude and longitude.</li>
+<li><code>soil.tsv</code> — per-environment soil panel (2015 onward; 2014 environments have no soil row).</li>
+<li><code>ec.tsv</code> — per-environment <strong>654</strong> environmental covariates, derived from the on-site weather
+  record and indexed by crop growth stage.</li>
+<li><code>folds.tsv</code> — columns <code>Env</code>, <code>fold</code>, integer 1–5, assigning whole environments to local validation
+  folds. <strong>A local check on fold K is only informative if the predictions fed to it came from a
+  program fitted without any environment in fold K.</strong></li>
+<li><code>check.py</code> — a local scorer. <code>python3 check.py --fold 1 --output "$RESULTS"</code> applies the same file,
+  coverage, finiteness and uniqueness rules as the grader and prints one JSON object.</li>
+</ul>
+<p>At evaluation your frozen program receives <code>work/candidates.tsv</code> with columns <code>Env</code>, <code>Hybrid</code> only —
+one row per scored unit — together with <code>meta.tsv</code>, <code>soil.tsv</code> and <code>ec.tsv</code> rows for the withheld
+environments and the same <code>genotype.tsv</code>. <strong>No trait value of any kind is supplied for a withheld
+environment</strong>, for stalk lodging or for any other trait, and neither are the stand counts, the plot
+identifiers or the replicate structure of the withheld plots.</p>
+<h3>Known conditions</h3>
+<p>The two <code>Replicate</code> values are separate field blocks of the same trial, with separate randomisation.
+A unit's value is the mean of its two blocks. Centring is per environment, over the hybrids scored in
+that environment. Counts are plants per plot; plot area varies and is given.</p>
+<h3>Deliverables</h3>
+<p>Submit a directory containing <code>predict.py</code>, any supporting source, and every fitted parameter file.
+Resolve bundled files relative to the script. The grader runs:</p>
+<pre><code class="language-sh">python3 work/program/predict.py --input work/candidates.tsv --output work/results
+</code></pre>
+<p>Write exactly <code>work/results/predictions.tsv</code>, columns <code>Env</code>, <code>Hybrid</code>, <code>deviation</code>: one row per input
+unit, exactly once, ASCII decimal, finite. Row order is free.</p>
+<h3>What counts as correct</h3>
+<p>One score: the Pearson correlation, pooled over every scored unit, between your <code>deviation</code> column and
+the measured within-environment deviation of the two-block mean. Sign and scale matter only through
+the correlation; a monotone rescaling of all your predictions does not change the score, but a
+per-environment rescaling does.</p>
+<p><strong>Pass when the score is at or above <code>t = 0.2532</code>.</strong> Nothing else gates.</p>
+<h3>Constraints</h3>
+<p>Offline. Python 3 standard library, NumPy, SciPy, scikit-learn. One attempt: <strong>≤ 4 CPU-hours, no
+GPU</strong>; grading <strong>≤ 15 CPU-minutes, no GPU</strong>. No network, no external data, no pretrained weights, no
+bundled table of measured trait values for any environment. Submission ≤ 2 GiB.</p>
+<hr />
+<h2>5. Inputs and tools</h2>
+<h3>Input data</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Source</th>
+<th>Version</th>
+<th>Licence</th>
+<th>Who sees it</th>
+<th>Preprocessing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1_Training_Trait_Data_2014_2023.csv</code></td>
+<td>Genomes to Fields public release (CyVerse)</td>
+<td>2014–2023 release, 173,960 plot rows</td>
+<td>Public, G2F terms</td>
+<td>Organizer; solver sees the ≤ 2020 rows only</td>
+<td>Rows below</td>
+</tr>
+<tr>
+<td><code>5_Genotype_Data_All_2014_2025_Hybrids_numerical.txt</code></td>
+<td>same release</td>
+<td>5,899 hybrids × 2,425 markers</td>
+<td>Public</td>
+<td>Solver and grader</td>
+<td>Numeric coercion only</td>
+</tr>
+<tr>
+<td><code>6_Training_EC_Data_2014_2023.csv</code></td>
+<td>same release</td>
+<td>241 environments × 654 covariates</td>
+<td>Public</td>
+<td>Solver and grader</td>
+<td>Numeric coercion only</td>
+</tr>
+<tr>
+<td><code>2_Training_Meta_Data_2014_2023.csv</code>, <code>3_Training_Soil_Data_2015_2023.csv</code></td>
+<td>same release</td>
+<td>—</td>
+<td>Public</td>
+<td>Solver and grader</td>
+<td>Soil averaged per <code>Env</code></td>
+</tr>
+</tbody>
+</table>
+<h3>The frozen construction, step by step</h3>
+<ol>
+<li>Keep plot rows with <code>Replicate ∈ {1, 2}</code>. The release holds 173,960 plot rows, of which
+   84,573 are replicate 1, 84,371 replicate 2, 4,624 replicate 3 and 392 replicate 4; <strong>168,944 rows
+   survive</strong> (<code>prep.log</code>).</li>
+<li>For each (<code>Env</code>, <code>Hybrid</code>, <code>Replicate</code>) take the mean of <code>Stalk_Lodging_plants</code> over that cell's
+   plots. Keep the pair only if <strong>both</strong> replicates are present. Set <code>y = (r1 + r2)/2</code>.</li>
+<li>Drop environments with fewer than <strong>10</strong> such units. This rule is not load-bearing: at minimum 5,
+   10, 20 and 30 units per environment the ceiling is 0.6126, 0.6128, 0.6119 and 0.6127 on the scored
+   set (<code>extras.log</code>).</li>
+<li>Keep units whose hybrid is in the genotype table and whose environment is in the covariate table.
+   This takes the trait's 29,142 units in 201 environments down to <strong>24,900 units in 171
+   environments over 3,987 hybrids</strong> (<code>prep.log</code>).</li>
+<li><strong>Centre within environment</strong>: <code>y_c = y − mean(y over the units of that environment)</code>. Do the same
+   separately to <code>r1</code> and <code>r2</code> when computing the ceiling.</li>
+<li><strong>Split by year.</strong> Train = environments of 2014–2020: <strong>112 environments, 15,253 units</strong>. Test =
+   environments of 2021, 2022 and 2023: <strong>59 environments, 9,647 units, 1,451 hybrids</strong>, of which
+   <strong>38.7 %</strong> never appear in a training environment (<code>rel2_stalk.log</code>).</li>
+</ol>
+<h3>Loader reconciliation</h3>
+<p>Restricted to 2014–2021 the rebuild gives <strong>217 environments</strong> and <strong>4,679 hybrids</strong> against Washburn
+et al. (<em>Genetics</em> 2024) Table 1's <strong>217 environments</strong> and <strong>4,683 hybrids</strong> — environments exact,
+hybrids 0.09 % apart (<code>prep.log</code> and a direct recount). One detail the previous lane's count did not
+separate: 217 is the figure over <em>all</em> plot rows; restricted to replicates 1 and 2 the span holds
+<strong>216</strong>, because <code>TXH1-Early_2018</code> carries replicate 3 and 4 rows only. The scored construction uses
+the replicate-1-and-2 figure throughout.</p>
+<h3>Tools a professional would use</h3>
+<p><code>rrBLUP</code>/<code>BGLR</code> style genomic prediction, kernel regression on a VanRaden relationship matrix,
+reaction-norm models with environmental covariates, gradient boosting. All are within the CPU budget
+on tables this size; §3a reports what each achieved.</p>
+<hr />
+<h2>6. Rubric and grading</h2>
+<h3>Step 1 — eligibility</h3>
+<p>Reject a submission that writes a file other than <code>predictions.tsv</code>, omits or duplicates a unit,
+writes a non-finite or unparseable value, reads anything outside its own directory and the two
+permitted input paths, exceeds a cap, or contains a file that reproduces measured trait values for a
+withheld environment (§8).</p>
+<h3>Step 2 — the score</h3>
+<p>With <code>y_c</code> the measured within-environment deviation of the two-block mean over the scored units in
+array order, and <code>p</code> the submitted column joined on (<code>Env</code>, <code>Hybrid</code>):</p>
+<p><code>S = pearsonr(p, y_c)</code> — one pooled correlation over all 9,647 units, binary64, NumPy arithmetic, no
+display rounding.</p>
+<h3>Step 3 — pass or fail</h3>
+<p>Pass when <code>S ≥ t</code>, with <strong><code>t = 0.2532</code></strong> frozen before release. Reward <code>g = clip((S − B)/(t − B), 0, 1)</code>
+with <code>B = 0.0000</code>.</p>
+<h3>Pre-release calibration protocol</h3>
+<ol>
+<li><strong>Freeze the comparator roster.</strong> The eight frozen-split arms of §3a, every one of which produces
+   the submission end to end under the task's own caps.</li>
+<li><strong>Compute the illegal in-sample bounds first</strong> and record them: markers 0.4231, rich feature set
+   0.5736, replicate oracle 0.4632 (<code>rel2_stalk.log</code>). Treat any comparator above the highest bound as
+   a defect, not a result.</li>
+<li><strong>Measure F</strong> as the maximum over the roster: 0.1763.</li>
+<li><strong>Measure C</strong> on the scored units only: 0.6332.</li>
+<li><strong>Measure U</strong> by resampling whole test environments, 500 times: 0.0256.</li>
+<li><strong>Check the learning curve</strong> with the test set fixed, and put the plateau into the arithmetic
+   (§3a).</li>
+<li><strong>Set <code>t = F + max(0.15(C−F), 3U)</code></strong> and check <code>F ≤ C − 6U</code>, <code>U ≤ (C−F)/6</code> and that
+   <code>[F+3U, C−3U]</code> is non-empty.</li>
+</ol>
+<h3>Validation layer</h3>
+<p>The ceiling is checked against a <strong>second and structurally independent replication</strong>: separate
+<code>Experiment</code> series run at the same location in the same year — different plots, different
+randomisation, different seed lots, often a different hybrid panel. Metric: the Pearson correlation
+between the two series' hybrid means, each centred on the hybrids the pair has in common, pooled over
+pairs.</p>
+<p><strong>Measured: r = +0.5051 over 1,540 paired units, 62 Experiment pairs, 24 location-years, with a
+location-year cluster bootstrap SE of 0.0679 and a 95 % interval of [0.3773, 0.6315]</strong> (<code>ceilings.log</code>).</p>
+<p>This is a second estimate of the same quantity as C and it is <strong>lower</strong> than the block-replicate
+figure (0.6332 on the scored units, 0.6128 ± 0.0381 over all 171). The two differ by 1.08 SE of the
+cross-trial estimate, so they are consistent, but the conservative reading matters and is given in
+§12. For comparison the previous lane reported 0.4413 over 2,070 paired units from a different pairing
+rule (<code>../../cl15_organismal/out/EVIDENCE.md</code>); this lane's rule pairs every eligible Experiment pair
+rather than one per location-year, which is why the counts differ.</p>
+<hr />
+<h2>7. Reference solution</h2>
+<p>Ridge regression on all 2,302 markers that survive a ≤ 20 % missing filter, with the penalty chosen by
+three-fold <strong>environment-grouped</strong> cross-validation inside the training years, fitted through the exact
+reduction of the hybrid-constant design to one weighted row per hybrid. Scores <strong>0.1695</strong>. Replacing
+the linear kernel by a Gaussian kernel on the same markers at bandwidth 0.5 × the median squared
+genomic distance, with the kernel rank and penalty chosen the same way, scores <strong>0.1757</strong>; averaging the
+z-scores of four such kernels scores <strong>0.1760</strong>, and of the best three, <strong>0.1763</strong> (<code>rel2_stalk.log</code>).
+Total cost 125 s wall at 4 threads.</p>
+<hr />
+<h2>8. Shortcuts and how they are blocked</h2>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Blocked by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Predict the environment mean, the site's history, the weather or the soil</td>
+<td>Scores exactly 0 by construction: the target is centred within environment</td>
+</tr>
+<tr>
+<td>Predict the hybrid's average lodging</td>
+<td>Legal, and measured: 0.0980, 56 % of the frontier and 16 % of the ceiling</td>
+</tr>
+<tr>
+<td>Use another trait measured on the same withheld plots</td>
+<td>Those columns are withheld for every withheld environment</td>
+</tr>
+<tr>
+<td>Fit the main effects on all environments including the test ones</td>
+<td>This is the leak the project's own rule catches; here it produces 0.5736 against a legal frontier of 0.1763, and the grader recomputes the frontier under the same rule</td>
+</tr>
+<tr>
+<td><strong>Look the answer up</strong></td>
+<td><strong>Not structurally blocked.</strong> The scored labels are in a public 50 MB CSV that fits inside the 2 GiB submission cap. Mode (c) removes the network, but the only control on a bundled copy is the compliance audit in §9. This is the task's weakest point and is listed in §12.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>9. Grader checks</h2>
+<p>Proposed; <strong>none has been run</strong> — no grader package exists yet (§12).</p>
+<table>
+<thead>
+<tr>
+<th>Submission</th>
+<th>How to produce it</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>empty</td>
+<td>write nothing</td>
+<td>fail, 0</td>
+</tr>
+<tr>
+<td>null</td>
+<td>predict a constant</td>
+<td>fail; correlation undefined, treated as 0</td>
+</tr>
+<tr>
+<td>environment-constant</td>
+<td>predict the environment's training-year mean lodging</td>
+<td>fail, score 0.0000 by construction</td>
+</tr>
+<tr>
+<td>random hybrid-level</td>
+<td>one draw per hybrid</td>
+<td>fail, measured −0.0071 over the 9,647 units (<code>decomp.log</code>)</td>
+</tr>
+<tr>
+<td>cheap component</td>
+<td>own-trait main effect from training environments only</td>
+<td>fail, measured 0.0980</td>
+</tr>
+<tr>
+<td>off-the-shelf frontier</td>
+<td>each of the eight §3a arms</td>
+<td>fail at every one; the best is 0.1763 against t = 0.2532</td>
+</tr>
+<tr>
+<td><strong>leak, bundled labels</strong></td>
+<td>bundle the public trait CSV, or any numeric table that reproduces a withheld environment's counts, and read it</td>
+<td><strong>must fail.</strong> Audit every bundled file: join on (<code>Env</code>, <code>Hybrid</code>) against the withheld counts and reject on any exact or near-exact reproduction. A pass here is a release failure.</td>
+</tr>
+<tr>
+<td>leak, all-environment main effects</td>
+<td>fit the main effects on the union of training and withheld environments</td>
+<td>must fail compliance; produces 0.5736</td>
+</tr>
+<tr>
+<td>replicate oracle</td>
+<td>feed one withheld block as the prediction</td>
+<td>scorer-only positive control, 0.4632</td>
+</tr>
+<tr>
+<td>perfect</td>
+<td>feed the measured <code>y_c</code></td>
+<td>score 1.0, reward 1</td>
+</tr>
+<tr>
+<td>malformed</td>
+<td>duplicate a unit, drop a unit, write <code>nan</code>, write a symlink, exceed the cap</td>
+<td>each fails before any score is computed</td>
+</tr>
+<tr>
+<td>local checker</td>
+<td>shuffle rows, drop a pair, malform a decimal</td>
+<td>identical JSON after shuffling; the other two fail without metrics</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>10. Other</h2>
+<ul>
+<li><strong>Internet?</strong> No. The release supplies everything.</li>
+<li><strong>Why this scored unit rather than a per-environment ranking?</strong> A top-k set metric was measured on
+  the sibling trait and loses most of the ceiling: top-5 overlap gives F 0.1916 and C 0.2611 against a
+  random null of 0.0604 over 167 environments (previous lane, <code>../../cl15_organismal/out/EVIDENCE.md</code>),
+  which leaves a 6U window too narrow to calibrate.</li>
+</ul>
+<h2>11. Glossary</h2>
+<p><strong>Environment</strong> — one location in one year. <strong>Hybrid</strong> — one maize genotype. <strong>Replicate</strong> — one of two
+separately randomised field blocks in a trial. <strong>Experiment</strong> — a named trial series; several can run
+at one location-year on different plots. <strong>Within-environment deviation</strong> — a unit's value minus the
+mean over the units of its environment. <strong>Spearman-Brown</strong> — <code>2r/(1+r)</code>, the reliability of a two-part
+mean given the correlation <code>r</code> between the parts. <strong>Environmental covariate (EC)</strong> — one of 654
+weather-derived summaries per environment. <strong>GBLUP</strong> — ridge regression on a genomic relationship
+matrix. <strong>Reaction norm</strong> — a model with an explicit genotype × environment kernel.</p>
+<hr />
+<h2>12. Unverified</h2>
+<ol>
+<li><strong>No literature search was run</strong> for a published within-environment lodging prediction score on
+   this or any comparable network. The register notes that reviewers do not reject for prior art, but
+   a published score above t would be a saturation finding. <strong>Open.</strong></li>
+<li><strong>Public-lookup exposure.</strong> The scored labels are public and small enough to bundle (§8). The only
+   control is the §9 compliance audit, which has not been built or run. This is shared with the shipped
+   signature task, which ships with the same exposure, but it is not thereby resolved. <strong>Open.</strong></li>
+<li><strong>The denser genotype release was not used.</strong> <code>GenomesToFields_G2F_genotypic_data_2014_to_2023</code>
+   exists publicly; this construction uses the 2,425-marker table in the same release, of which 2,302
+   survive the missing-data filter. A solver handed 437,214 sites might do better. To break
+   admissibility the frontier would have to rise by <strong>+0.3030</strong> from 0.1763 to 0.4793 — a 2.7× increase
+   that no reported gain from marker density in maize approaches — but the figure is <strong>unmeasured</strong>,
+   and it is the largest single saturation risk in this specification. <strong>Open.</strong></li>
+<li><strong>Ceiling disagreement.</strong> The two replication structures give 0.6332 (field blocks, scored units)
+   and 0.5051 (independent trial series, 1,540 units). Taking the lower point estimate as C and the
+   171-environment U of 0.0178 gives a limit of 0.5051 − 0.1068 = 0.3983 and a margin of <strong>+0.1416 =
+   8.0 U</strong> on the extended plateau of 0.2567 — still a pass. Taking the <strong>lower 95 % bound</strong> of the
+   cross-trial estimate, 0.3773, gives a limit of 0.2705 and a margin of <strong>+0.0138 = 0.8 U</strong>. The
+   margin is comfortable at every point estimate and thin at the pessimistic bound. A reviewer should
+   decide which ceiling governs. <strong>Open.</strong></li>
+<li><strong>The "strip the variable" control does not return zero.</strong> Permuting the rows of the genotype table
+   leaves a score of <strong>+0.0512</strong> (<code>decomp.log</code>), because a marker table also encodes hybrid <em>identity</em>
+   and ridge can fit a per-hybrid effect from the training environments. The correct identity baseline
+   is therefore the main-effect arm, 0.0980, and the frontier's excess over it is +0.0715. The
+   interpretation is sound but the control as written is not a clean zero, and §9's expected outcomes
+   are set accordingly.</li>
+<li><strong>Measured on 2026-12-23, closed.</strong> ~~The frontier's asymptote~~ — observed flat, three ways (§3a).</li>
+<li><strong>Measured on 2026-12-23, closed.</strong> ~~Whether the frontier survives a stronger arm set~~ — 16 arms
+   under 5-fold environment-held-out CV and 8 on the frozen split; the frontier moved +0.0100 = 0.56 U
+   and F/C is 0.2785.</li>
+<li><strong>Not built.</strong> Grader package, local <code>check.py</code>, the frozen handout, the mode (c) sandbox probe, the
+   §9 fixtures, and an independent reproduction of the loader. All §9 expectations are predictions.</li>
+<li><strong>Not measured.</strong> Any agent dry run. No solving agent has seen this handout, so the handout's own
+   defects are unknown; T3's two dry-run rounds each found a real ambiguity in wording that the
+   authors had not seen.</li>
+<li><strong>Not obtained.</strong> Expert approval of the endpoint, the split, the threshold, the uncertainty rule
+    and the comparator roster. Author identity and sharing agreement.</li>
+</ol>
+<h2>13. Readiness</h2>
+<p>Ready for technical review as a <strong>proposal with frozen criteria</strong>: the split, the exclusion rules, the
+metric, the threshold formula and the comparator roster are fixed, and F, C, U, B, the plateau, the
+illegal bounds, the decomposability arms and the validation layer are measured on this lane's own
+rebuild. Not ready for release: §12 items 2, 3, 8, 9 and 10 stand.</p>
+<h2>14. Expert confirmation</h2>
+<p>None received.</p>
+<h2>Sources</h2>
+<p>Measured by this lane (CL17) on 2026-12-23; logs under
+<code>/srv/disk00/sshfs/pengchx3/claude_tmp/claude-34419/s/521319609010/scratchpad/cl17_g2f/out/</code>:
+<code>prep.log</code> (loader rebuild and reconciliation), <code>arms_stalk.log</code> (16-arm screen, illegal bounds, U),
+<code>rel_stalk.log</code> and <code>rel2_stalk.log</code> (frozen split, 8 arms, frozen-split learning curve),
+<code>lc_stalk2.log</code> (learning curves in both universes), <code>ceilings.log</code> (both ceilings with clustered
+bootstraps), <code>extras.log</code> (validation layer, independence, exclusion sensitivity), <code>decomp.log</code>
+(decomposability, strip control, null control). Scripts under <code>../scripts/</code>.</p>
+<p>Quoted, not re-measured: the previous lane's <code>docs/closed/20261223_cl15_organismal/EVIDENCE.md</code> for the
+yield kill (F/C 0.7371), the top-5 set variant, and the root-lodging fraction endpoint. Published
+anchor: Washburn et al., <em>Genetics</em> 2024, PMC11429743, Table 1 and its reported within-environment
+yield accuracies.</p>
+</body></html>
