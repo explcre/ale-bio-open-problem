@@ -519,18 +519,55 @@ matrix. **Reaction norm** — a model with an explicit genotype × environment k
 
 ## 12. Unverified
 
-1. **No literature search was run** for a published within-environment lodging prediction score on
-   this or any comparable network. The register notes that reviewers do not reject for prior art, but
-   a published score above t would be a saturation finding. **Open.**
+1. **Literature search — run 2026-12-23. No comparable published score exists, but one incomparable
+   figure sits above t and must be cited.**
+
+   *No published within-environment lodging predictive correlation exists for Genomes to Fields or a
+   comparable hybrid network.* The G2F prediction competition scores **grain yield only** — its
+   testing file carries exactly `Env, Hybrid, Yield_Mg_ha` — and Washburn et al. (*Genetics* 2024,
+   iyae195) report yield alone (within-environment r 0.357 winner, 0.369 ensemble). Lopez-Cruz et al.
+   (*Nat Commun* 2023), the principal G2F G×E paper, contains **zero** mentions of lodging; SINN
+   (*Genetics* 2026) predicts yield.
+
+   **The figure that must be cited: Massman, Gordillo, Lorenzana & Bernardo 2013,
+   *Theor Appl Genet* 126:13–22 (PMID 22886355)** report mean prediction accuracy
+   **r_MG = 0.69 for stalk lodging and 0.84 for root lodging** in 479 maize single crosses over
+   multilocation trials, which is **above t on both traits.** It is *not* a saturation finding,
+   because it measures something else: r_MG is the accuracy of predicting a single cross's
+   *performance against its genotypic value* — an across-location genotype mean, heritability-
+   referenced in Bernardo's notation — whereas this task scores a **within-environment, unit-level**
+   correlation against a two-replicate plot pair, after the environment mean is removed. The two
+   differ in exactly the quantity this task is built on. **The full text is paywalled and the
+   estimator was not confirmed beyond the abstract**, so a reviewer should treat the comparison as
+   argued rather than verified.
+
+   Two near misses, recorded so nobody re-finds them: Vojgani et al. (2021 *TAG*, 2023 *PLoS One*)
+   score root lodging in 910 doubled-haploid landrace lines with within-location predictive ability,
+   but report it only in figures with no extractable number (entry-mean h² 0.59); and
+   Silva/Sekhon/Morota (2025 *Plant Genome*) report 0.32–0.89 and 0.26–0.88 for stalk **bending
+   strength** and **flexural stiffness** — biomechanical intermediates of 555 inbreds, not lodging
+   incidence. **Closed, with the caveat above.**
 2. **Public-lookup exposure.** The scored labels are public and small enough to bundle (§8). The only
    control is the §9 compliance audit, which has not been built or run. This is shared with the shipped
    signature task, which ships with the same exposure, but it is not thereby resolved. **Open.**
-3. **The denser genotype release was not used.** `GenomesToFields_G2F_genotypic_data_2014_to_2023`
-   exists publicly; this construction uses the 2,425-marker table in the same release, of which 2,302
-   survive the missing-data filter. A solver handed 437,214 sites might do better. To break
-   admissibility the frontier would have to rise by **+0.3030** from 0.1763 to 0.4793 — a 2.7× increase
-   that no reported gain from marker density in maize approaches — but the figure is **unmeasured**,
-   and it is the largest single saturation risk in this specification. **Open.**
+3. **The denser genotype release — MEASURED 2026-12-23, and it breaks nothing.**
+   The 437k-site inbred panel (3.85 GB, 2,193 inbreds × 437,214 sites) was downloaded and hybrid
+   dosages rebuilt as the mean of the two parental inbreds, recovering the great majority of scored
+   units. The genomic relationship matrix was validated **before use**: off-diagonal correlation with
+   the sparse GRM **+0.9717** over 7,405,476 pairs, hybrids sharing a parent +0.3559 against −0.0413
+   for unrelated, and effective kernel rank rising **2,210 → 3,847**, so the added density is real
+   rather than noise. Paired re-run on the frozen split with identical units, split and arm set, the
+   q grid extended to full rank so the dense panel is not truncated: sparse control 0.1785,
+   dense **0.1892**.
+
+   Dense gains **+0.0107**, 95 % CI [−0.0055, +0.0301] — **0.42 U** — against the +0.3030 needed; GBLUP-to-GBLUP +0.0210, CI [+0.0011, +0.0460]. Adopting the dense frontier of 0.1892 leaves a margin of **7.86 U** and would move t from 0.2532 to 0.2855. **Not saturated.**
+
+   Illegal in-sample bounds were computed first and rose as expected (0.5370 root, 0.4936 stalk),
+   with no legal arm above them — no leak. One caveat from the release's own readme: it is
+   "minimally filtered" with known errors, and the dense GRM's diagonal sd of 0.4612 against the
+   sparse 1.0000 indicates uneven per-hybrid genotype quality, which plausibly offsets the density
+   gain. **Closed.**
+
 4. **Ceiling disagreement.** The two replication structures give 0.6332 (field blocks, scored units)
    and 0.5051 (independent trial series, 1,540 units). Taking the lower point estimate as C and the
    171-environment U of 0.0178 gives a limit of 0.5051 − 0.1068 = 0.3983 and a margin of **+0.1416 =
