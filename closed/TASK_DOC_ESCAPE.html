@@ -152,7 +152,12 @@ value is therefore a direct, physical statement about that antibody's epitope.</
 <h3>Endpoints at a glance</h3>
 <ul>
 <li><strong>A</strong> is the measured escape profile: a vector over the 201 RBD sites 331–531 for one antibody.</li>
-<li><strong>S</strong> is the score: <code>mean_i |top5(pred_i) ∩ top5(A_i)| / 5</code>, the primary and only gating metric.</li>
+<li><strong>S</strong> is the score: <code>mean_i |top5(pred_i) ∩ top5(A_i)| / 5</code>, the primary and only gating metric. <code>top5</code> takes the
+  five highest values and <strong>breaks ties by ascending site number</strong>, applied to the measured profile and
+  the prediction alike; the shipped <code>check.py</code> implements exactly this with
+  <code>np.lexsort((np.arange(n), -row))</code>. The rule matters for 12 of 2,110 antibodies, which tie at the
+  fifth and sixth measured value; without a stated rule 11 of those would change rank between
+  implementations.</li>
 <li><strong>Calibration</strong> uses the null <strong>B</strong>, the measured off-the-shelf frontier <strong>F</strong>, the replicate
   ceiling <strong>C</strong> and the uncertainty <strong>U</strong>. The threshold is anchored to the frontier:
   <code>T = F + max(0.15 × (C − F), 3 × U)</code>, the rule T3 uses. Admissibility requires <code>F ≤ C − 6U</code>.</li>
@@ -717,7 +722,10 @@ clonotypes:</p>
 </tr>
 </tbody>
 </table>
-<p><strong>The candidate set is frozen at 30 % of clonotypes</strong> — about 529 clonotypes and 633 antibodies — which
+<p><strong>The candidate set is frozen at 30 % of clonotypes.</strong> The measured cut is <strong>633 candidate antibodies
+in 526 clonotypes</strong>, leaving <strong>1,477 development antibodies in 1,238 clonotypes</strong> — counted from the
+split itself, not taken as 0.3 × the total, which is where this document's earlier "about 529" came
+from. It is a cut which
 puts the threshold 7.1 single-run standard errors above the measured frontier while leaving 1,235
 clonotypes in development, within 15 % of the full-data point on the learning curve (§3a). A
 submission landing within about 0.013 of T is therefore inside the grading noise, and the grader
@@ -1015,8 +1023,22 @@ CDRH3 3-mers and one-hot V genes; cosine nearest neighbours with cubed-similarit
 blended at equal weight with a nearest-neighbour arm over concatenated ESM-2 35M, ESM-2 150M and
 AntiBERTa2 mean-pooled embeddings of the heavy chain, light chain and CDRH3. Each of the three
 component predictions is normalised to sum to one over the 201 sites, then combined 0.5 (blend) /
-0.3 (k-mer only) / 0.2 (K = 8 embedding). Deterministic apart from the fold assignment, whose
-contribution to the score is 0.0019 over five seeds (§3a).</p>
+0.3 (k-mer only) / 0.2 (K = 8 embedding).</p>
+<p>CDRH3 is <strong>not a supplied column.</strong> The reference arm recovers it from the supplied heavy-chain
+sequence with the frozen pattern <code>[YFH][YFH]C(.*?)WG[QKRA]G</code>, taking the first capture group — the
+residues between the conserved cysteine closing framework 3 and the WGxG motif opening framework 4. A
+solver may use any convention it prefers; this one is written down so the reference arm is reproducible.</p>
+<p>Two sources of run-to-run variation, both measured: the <strong>fold assignment</strong>, contributing 0.0019 over
+five seeds (§3a), and <strong>row order</strong> — reordering the 206 clonotypes that hold more than one antibody
+moves the score by 9.48 × 10⁻⁵. That is four orders of magnitude below U = 0.0308 and changes no number
+in this document, but the arm is <em>not</em> deterministic in the plain sense an earlier draft claimed, and a
+reimplementation that shuffles its input will not match bit-for-bit.</p>
+<p><strong>Archived score.</strong> Graded once on the §6.1 frozen split, the reference program scores
+<strong>S = 0.3735 (SE 0.01341)</strong> over 633 candidate antibodies in 526 clonotypes, in 10.7 s wall at 203 MB
+peak RSS. §9's reproduction requirement is checked against that figure and that split. It sits below
+F = 0.3929 for the reason §3a gives: F is a five-fold out-of-fold mean over all 2,110 antibodies, a
+submission is graded once, and the frozen split fits on 1,477 antibodies rather than 1,688 — a
+systematic −0.0147, not noise.</p>
 <h2>8. Shortcuts and how they are blocked</h2>
 <table>
 <thead>
@@ -1177,28 +1199,28 @@ reviewer should see what a first implementation actually hit.</p>
 </tr>
 <tr>
 <td>d</td>
-<td><strong>No tie rule for the measured profile.</strong> 12 of 2,110 antibodies tie at the 5th/6th measured value, and 11 of those change rank under an unstable <code>argsort</code></td>
-<td><strong>open</strong> — checked not to move F, but the rule must be frozen before release</td>
+<td>No tie rule was <em>stated</em> for the measured profile; 12 of 2,110 antibodies tie at the 5th/6th measured value</td>
+<td><strong>fixed (documentation only)</strong>: the rule was already frozen in the shipped <code>check.py</code>, which selects with <code>np.lexsort((np.arange(n), -row))</code> — <strong>ties broken by ascending site number</strong> — and applies it to the measured profile and the prediction alike. §3a now states it. The code never had the unstable <code>argsort</code>; the document simply never said which rule it used.</td>
 </tr>
 <tr>
 <td>e</td>
-<td>§7 calls the reference arm deterministic apart from fold assignment; it is also <strong>row-order sensitive</strong> — 206 clonotypes hold more than one antibody, and reordering moved the score by 0.0000948</td>
-<td><strong>open</strong>: small, but the claim as written is wrong</td>
+<td>§7 called the reference arm deterministic apart from fold assignment</td>
+<td><strong>fixed</strong>: §7 now says it is also <strong>row-order sensitive</strong>, by 9.48 × 10⁻⁵ when the 206 multi-antibody clonotypes are reordered. Four orders of magnitude below U = 0.0308, so no number changes — but the claim as written was wrong and is now correct.</td>
 </tr>
 <tr>
 <td>f</td>
-<td>§6.1's "529 clonotypes and 633 antibodies" are 0.3 × totals, not measured counts; the real cut is 633/526, leaving 1,477/1,238</td>
-<td><strong>open</strong></td>
+<td>§6.1's "529 clonotypes" was 0.3 × the total, not a measured count</td>
+<td><strong>fixed</strong>: the frozen cut is <strong>633 candidate antibodies in 526 clonotypes</strong>, leaving <strong>1,477 development antibodies in 1,238 clonotypes</strong>, counted from the split itself.</td>
 </tr>
 <tr>
 <td>g</td>
-<td>§9 requires "the reference solution reproducing its archived score", but no score is archived and no split is named</td>
-<td><strong>open</strong></td>
+<td>§9 required the reference solution to reproduce "its archived score", but none was archived and no split was named</td>
+<td><strong>fixed</strong>: the archived score is <strong>0.3735 (SE 0.01341)</strong>, the reference program graded once on the §6.1 frozen split — 633 candidates in 526 clonotypes — in 10.7 s at 203 MB peak RSS. §3a records why this is below F = 0.3929: F is a five-fold out-of-fold mean over all 2,110 antibodies, a submission is graded once, and the frozen split fits on 1,477 antibodies rather than 1,688, a systematic −0.0147.</td>
 </tr>
 <tr>
 <td>h</td>
-<td>CDRH3 is required by §7 and is <strong>not a supplied column</strong> — recoverable by the frozen regex, but the convention is undocumented</td>
-<td><strong>open</strong></td>
+<td>CDRH3 is required by §7 and is not a supplied column</td>
+<td><strong>fixed</strong>: the convention is now documented. CDRH3 is extracted from the supplied heavy-chain sequence by the frozen pattern <code>[YFH][YFH]C(.*?)WG[QKRA]G</code>, taking the first capture group — the residues between the conserved Cys of framework 3 and the WGxG motif opening framework 4. A solver may use any convention it likes; this one is stated so the reference arm is reproducible.</td>
 </tr>
 </tbody>
 </table>
