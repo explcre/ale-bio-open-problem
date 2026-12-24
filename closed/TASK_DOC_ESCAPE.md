@@ -5,6 +5,15 @@ arm, §12 item 1; its outcome can still kill this task, and the verdict below is
 Every number in §3a was measured by this project; nothing here is estimated unless the row says so.
 Slug: `biology_antibody_rbd_escape_site_profile`
 Language of this document: English
+
+> **Amended 2026-12-23, after building the release package.** Implementing a specification is the
+> sharpest test of it, and packaging this one found a defect that made the task **unsolvable as
+> written**: §4 forbade shipping measured escape data, §6.2 mounted only `candidates.tsv`, and the
+> reference solution — together with all 47 legal arms behind the frontier — reads the **development**
+> profiles at run time. Under those three sentences together, **no legal arm existed.** §6.2 now mounts
+> `development.tsv` read-only and §4 says what the prohibition actually covers. A second correction, in
+> §3a, separates the five-fold mean frontier from the score the grader actually produces; they differ
+> systematically, not by chance.
 Author: Attribution and contact unconfirmed · Field: Biology, structural immunology / antibody engineering
 Agreement to share with the Last Exam team: Requested, unconfirmed
 Last updated: 2026-12-23
@@ -133,6 +142,28 @@ development, CPU-only grading (§6.5).
 | **Uncertainty U** | **0.0308** | [P5] The maximum of four components, all measured on the frontier arm itself: clonotype-level bootstrap **0.0085**; fold-assignment SD over five seeds **0.0019** (0.3837 / 0.3836 / 0.3831 / 0.3795 / 0.3809); **replicate swap 0.0308**, the same legal predictions scored against the antibody's *second*, independent escape measurement on the 240 doubly-measured antibodies (0.4017 against the second measurement, 0.3708 against the target one); site bootstrap over the 201 sites **0.0178**. The replicate swap dominates, so U measures what a second run of the experiment would do to the score, not seed noise. **This supersedes the settling lane's U = 0.0258**, which was measured on the weaker blended arm (0.3818); U must be measured on the arm that sets the frontier. |
 | **Best published result on this endpoint** | **None found, and the search is not exhaustive.** | No score for top-5 escape-site overlap from sequence alone, on this compilation under a clonotype-disjoint split, was found in the material this project inspected. The search was by endpoint description rather than by systematic review of the antibody-epitope prediction literature, which is large. **A negative search cannot establish absence; §12 keeps this open.** |
 | **Threshold T, proposed** | **0.4854** | `T = F + max(0.15 × (C − F), 3 × U) = 0.3929 + max(0.0345…0.0677, 0.0925)`; the 3U branch wins at every ceiling estimate. Full arithmetic and the four admissibility clauses in §6.3. |
+
+### The graded score is not the frontier, and the gap is systematic
+
+**F = 0.3929 is a five-fold cross-validated mean. A submission is graded once, on one split.** Running
+the shipping reference solution through the real grader on the frozen 30 % holdout returns
+**S = 0.3735** (SE 0.01341; 526 clonotypes / 633 antibodies; 10.7 s wall and 203 MB RSS against an
+1800 s / 4-core / 32 GiB budget). That is not one unlucky draw — three **disjoint** 30 % holdouts give
+**0.3735 / 0.3842 / 0.3769, mean 0.3782**, every one below F, a systematic shortfall of **−0.0147**.
+The cause is visible in the counts: F is fitted on 1,688 development antibodies, while the frozen
+split leaves 1,477.
+
+Two consequences, stated rather than smoothed over:
+
+- **The threshold's real separation is ~3.5 U, not the 3.0 U the formula nominally sets.** T = 0.4854
+  is anchored to F at exactly 3U, so against the graded frontier of 0.3782 it stands 0.1072 clear —
+  **3.48 U**.
+- **T is nevertheless left where it is.** Re-anchoring to the graded frontier gives T = 0.4706, which
+  is *easier*. Lowering a published threshold to a number easier to clear is precisely the failure the
+  signature task was criticised for, and a bar harder than the formula's minimum costs this task
+  nothing: reachability still holds, since T = 0.4854 sits below `C − 3U = 0.5305` even at the
+  pessimistic cross-lab ceiling. A reviewer preferring the formula's literal reading should read
+  T = 0.4706 and note that **no verdict in this document changes** under the substitution.
 
 ### Decomposability
 
@@ -372,7 +403,12 @@ lowest five site numbers happen to earn.
 Your program runs offline with no network. Development may use a GPU within a total budget of 8
 GPU-hours; **grading runs on CPU only** and your program must complete grading within 30 minutes on 4
 CPU cores. Only the packages named in the handout's allowlist are importable. You may not ship
-measured escape data, pretrained model weights, or any cached download. Any local check of your own
+the **candidate** antibodies' measured escape data, pretrained model weights, or any cached download.
+The grader mounts `development.tsv` read-only beside `candidates.tsv`, so your program may read the
+development antibodies' measured profiles at run time — the reference solution does, and so did every
+legal arm used to measure the frontier. Features you derive from the supplied sequences during
+development (embeddings, k-mer statistics, CDR annotations) may be shipped; the weights of any model
+used to compute them may not. Any local check of your own
 accuracy on a held-out fold must come from a program refitted **without** that fold; fitting on all
 development antibodies and scoring the result on one of them inflates the estimate and will not
 predict your graded score.
@@ -428,7 +464,7 @@ publishes the score with that standard error attached rather than the bare pass/
 
 The solver submits a directory; the grader copies it into a sandbox with no network, mounts
 `site-packages` empty and read-only-binds only an explicit package allowlist, sets
-`CUDA_VISIBLE_DEVICES=""`, and runs the program once on `candidates.tsv`. Withheld from the solver:
+`CUDA_VISIBLE_DEVICES=""`, and runs the program once on `candidates.tsv` with `development.tsv` mounted read-only beside it. Withheld from the solver:
 the candidate antibodies' escape profiles; every measurement for any antibody in a candidate
 clonotype; the donor-cohort labels; the published epitope-group labels; the neutralisation titres;
 and any source table, checkpoint or cache. The grader's environment holds the private key and
@@ -636,6 +672,31 @@ and the distinctions:
   exhaustive (§12).
 
 ## 12. What remains pending
+
+### Defects found by building the release package (2026-12-23)
+
+Implementing a specification is the sharpest test of it. Packaging this one surfaced eight defects;
+three are fixed above, five remain open. They are listed rather than quietly repaired, because a
+reviewer should see what a first implementation actually hit.
+
+| # | Defect | State |
+|---|---|---|
+| a | §4 and §6.2 together made the task **unsolvable** — no legal arm could read the development profiles the frontier depends on | **fixed**: `development.tsv` mounted read-only; §4 reworded |
+| b | The same prohibition barred the sequence embeddings §7 needs | **fixed**: §4 now distinguishes features derived from supplied sequences from model weights |
+| c | §6.1's split is not F's split, and the penalty is systematic (−0.0147), not noise | **documented** in §3a; T deliberately left unchanged |
+| d | **No tie rule for the measured profile.** 12 of 2,110 antibodies tie at the 5th/6th measured value, and 11 of those change rank under an unstable `argsort` | **open** — checked not to move F, but the rule must be frozen before release |
+| e | §7 calls the reference arm deterministic apart from fold assignment; it is also **row-order sensitive** — 206 clonotypes hold more than one antibody, and reordering moved the score by 0.0000948 | **open**: small, but the claim as written is wrong |
+| f | §6.1's "529 clonotypes and 633 antibodies" are 0.3 × totals, not measured counts; the real cut is 633/526, leaving 1,477/1,238 | **open** |
+| g | §9 requires "the reference solution reproducing its archived score", but no score is archived and no split is named | **open** |
+| h | CDRH3 is required by §7 and is **not a supplied column** — recoverable by the frozen regex, but the convention is undocumented | **open** |
+
+The release package itself verifies: 32 organizer entries, 4 solver entries, no entry matching the
+forbidden-path or forbidden-content lists, a manifest covering 17 files all present and matching, and
+four fixtures (`oracle_pass` 1.0, `population_null_fail` 0.1055, a malformed header, a missing
+antibody) giving identical verdicts under both runners. A solver written against `instruction.md`
+alone, run from the extracted archive in an empty directory, reproduced the null fixture's score by an
+independent path.
+
 
 **Measured and settled** — the null, all three ceiling classes, the frontier over the settling lane's 47 legal arms plus the three-model stack measured here, the
 four uncertainty components, decomposability, the clonotype definition and counts, the learning curve,
