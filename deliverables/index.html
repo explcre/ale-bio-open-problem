@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALE biology track — deliverables index</title>
+<meta name="description" content="Every delivered task in the biology track: task documents, solver packages, the four calibration numbers, and compute tiers.">
+<style>
+  :root{--ink:#191919;--ink2:#666;--rule:#e5e5e5;--s1:#257de0;--s2:#f47230;--good:#0aac23;--crit:#dc3c3d;--bg:#fff;--panel:#fafafa}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid var(--rule);padding:56px 0 32px;margin-bottom:40px}
+  .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin:0 0 12px}
+  h1{font-size:34px;line-height:1.2;margin:0 0 16px;font-weight:700}
+  .lede{font-size:18px;color:#333;margin:0 0 8px;max-width:64ch}
+  h2{font-size:23px;margin:48px 0 14px;font-weight:700;padding-top:8px;border-top:1px solid var(--rule)}
+  h3{font-size:17px;margin:28px 0 8px}
+  p,li{max-width:72ch}
+  a{color:#105b91}
+  code{font:13px/1.4 Consolas,"Courier New",monospace;background:var(--panel);padding:1px 5px;border-radius:3px}
+  table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}
+  th,td{border:1px solid #cfd6dd;padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:var(--panel);font-weight:700}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .note{background:var(--panel);border-left:3px solid var(--s2);padding:12px 16px;margin:22px 0;font-size:15px}
+  .st{font-weight:700;white-space:nowrap}
+  .st.done::before{content:"\2713\00a0"}
+  .st.prog::before{content:"\25D1\00a0"}
+  .st.open::before{content:"\25CB\00a0"}
+  footer{border-top:1px solid var(--rule);margin:64px 0 0;padding:24px 0 64px;font-size:14px;color:var(--ink2)}
+  [lang="zh"]{display:none}
+  body.zh [lang="zh"]{display:revert}
+  body.zh [lang="en"]{display:none}
+  body.zh{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+  body.zh p,body.zh li{max-width:42em}
+  .langbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--rule);backdrop-filter:blur(4px)}
+  .langbar .wrap{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding-top:8px;padding-bottom:8px}
+  .langbtn{font:600 13px/1 inherit;padding:7px 13px;border:1px solid #9fc3e8;background:#fff;color:#105b91;border-radius:6px;cursor:pointer}
+  .langbtn[aria-pressed="true"]{background:var(--s1);color:#fff;border-color:var(--s1)}
+  @media print{.langbar{display:none}}
+</style>
+</head>
+<body>
+<div class="langbar"><div class="wrap">
+  <span lang="en" style="font-size:13px;color:#666;margin-right:auto">Language</span>
+  <span lang="zh" style="font-size:13px;color:#666;margin-right:auto">语言</span>
+  <button class="langbtn" id="btn-en" aria-pressed="true" onclick="setLang('en')">English</button>
+  <button class="langbtn" id="btn-zh" aria-pressed="false" onclick="setLang('zh')">中文</button>
+</div></div>
+
+<header><div class="wrap">
+<p class="kicker" lang="en">Agent Last Exam · biology track · deliverables index</p><p class="kicker" lang="zh">Agent Last Exam · 生物学赛道 · 交付物索引</p>
+<h1 lang="en">Biology track deliverables</h1><h1 lang="zh">生物学赛道交付物</h1>
+<p class="lede" lang="en">One signature (open) task and the closed tasks delivered alongside it. Every row below links to a task document and a solver package, and quotes the four calibration numbers the task was frozen against.</p>
+<p class="lede" lang="zh">一个 signature（开放）任务，以及与之一并交付的 closed 任务。下表每一行都给出任务文档与求解方程序包的链接，并列出该任务冻结时所依据的四个标定数字。</p>
+<p style="font-size:14px;color:#666;margin:16px 0 0" lang="en">Last updated 2026-12-25. Source: <a href="https://github.com/explcre/ale-bio-open-problem">github.com/explcre/ale-bio-open-problem</a></p>
+<p style="font-size:14px;color:#666;margin:16px 0 0" lang="zh">最后更新于 2026-12-25。源仓库：<a href="https://github.com/explcre/ale-bio-open-problem">github.com/explcre/ale-bio-open-problem</a></p>
+</div></header>
+
+<div class="wrap">
+
+<h2><span lang="en">1 · Signature (open) task</span><span lang="zh">1 · Signature（开放）任务</span></h2>
+
+<table>
+<tr><th style="width:17%"><span lang="en">Field</span><span lang="zh">项目</span></th><th><span lang="en">Value</span><span lang="zh">内容</span></th></tr>
+<tr><td><span lang="en">Task</span><span lang="zh">任务</span></td><td><strong lang="en">Off-target-safe synthetic enhancer selection across 12 human cell lines</strong><strong lang="zh">跨 12 种人类细胞系的脱靶安全型合成增强子筛选</strong></td></tr>
+<tr><td><span lang="en">Research question</span><span lang="zh">研究问题</span></td><td><span lang="en">Can an agent turn a cell context into a sequence-level rule that survives an off-target safety gate — the decision a gene-therapy team actually faces when choosing which designed enhancers to carry forward?</span><span lang="zh">智能体能否把"细胞背景"转化为一条能通过脱靶安全性关卡的序列层面规则——也就是基因治疗团队在挑选哪些人工设计的增强子可以推进时，真正要做的那个决定？</span></td></tr>
+<tr><td><span lang="en">Task document</span><span lang="zh">任务文档</span></td><td><a href="../doc/"><span lang="en">English</span><span lang="zh">英文版</span></a> · <a href="../doc/zh/"><span lang="en">中文</span><span lang="zh">中文版</span></a></td></tr>
+<tr><td><span lang="en">Solver package</span><span lang="zh">求解方程序包</span></td><td><a href="../t3_solver_package.zip">t3_solver_package.zip</a> (3&nbsp;MB)</td></tr>
+<tr><td>Claude artifact</td><td><a href="https://claude.ai/artifact/YPrpxVPDPFkGX1Z6MFQoRs">claude.ai/artifact/YPrpxVPDPFkGX1Z6MFQoRs</a></td></tr>
+<tr><td><span lang="en">Evidence &amp; scoring code</span><span lang="zh">证据包与评分代码</span></td><td><a href="https://huggingface.co/datasets/explcre/ale-bio-open-problem-t3-evidence">huggingface.co/datasets/explcre/ale-bio-open-problem-t3-evidence</a></td></tr>
+<tr><td><span lang="en">Source data</span><span lang="zh">原始数据</span></td><td><a href="https://zenodo.org/records/17410822">Zenodo 17410822</a> (CC BY 4.0)</td></tr>
+<tr><td><span lang="en">Compute</span><span lang="zh">算力</span></td><td><span lang="en">Open tier, far inside the 300 GPU-hour ceiling: every measured agent arm ran <strong>CPU-only</strong>, and grading one submission costs 20–45 seconds. No foundation-model training is permitted or needed.</span><span lang="zh">开放档，远低于 300 GPU 小时上限：所有已测量的智能体方案均为<strong>纯 CPU</strong> 运行，单次提交评分耗时 20–45 秒。不允许也不需要训练基础模型。</span></td></tr>
+</table>
+
+<h2><span lang="en">2 · Closed tasks</span><span lang="zh">2 · Closed 任务</span></h2>
+
+<table>
+<tr>
+  <th><span lang="en">Task</span><span lang="zh">任务</span></th>
+  <th><span lang="en">Task document</span><span lang="zh">任务文档</span></th>
+  <th><span lang="en">Solver package</span><span lang="zh">程序包</span></th>
+  <th><span lang="en">Type</span><span lang="zh">类型</span></th>
+  <th><span lang="en">State</span><span lang="zh">状态</span></th>
+</tr>
+<tr>
+  <td><span lang="en"><strong>Antibody escape-site profile prediction</strong><br>抗体逃逸位点谱预测</span><span lang="zh"><strong>抗体逃逸位点谱预测</strong><br>Antibody escape-site profile prediction</span></td>
+  <td><a href="../closed/TASK_DOC_ESCAPE.html">TASK_DOC_ESCAPE</a></td>
+  <td><a href="../escape_solver_package.zip">ZIP</a></td>
+  <td><span lang="en">Prediction</span><span lang="zh">预测</span></td>
+  <td><span class="st done" lang="en">Delivered</span><span class="st done" lang="zh">已交付</span></td>
+</tr>
+<tr>
+  <td><span lang="en"><strong>Maize stalk lodging, within-environment</strong><br>玉米茎倒伏田间预测</span><span lang="zh"><strong>玉米茎倒伏田间预测</strong><br>Maize stalk lodging, within-environment</span></td>
+  <td><a href="../closed/TASK_DOC_STALK.html">TASK_DOC_STALK</a></td>
+  <td><a href="../stalk_solver_package.zip">ZIP</a></td>
+  <td><span lang="en">Prediction</span><span lang="zh">预测</span></td>
+  <td><span class="st done" lang="en">Delivered</span><span class="st done" lang="zh">已交付</span></td>
+</tr>
+<tr>
+  <td><span lang="en"><strong>Maize root lodging, within-environment</strong><br>玉米根倒伏田间预测</span><span lang="zh"><strong>玉米根倒伏田间预测</strong><br>Maize root lodging, within-environment</span></td>
+  <td><a href="../closed/TASK_DOC_ROOT.html">TASK_DOC_ROOT</a></td>
+  <td><a href="../root_solver_package.zip">ZIP</a></td>
+  <td><span lang="en">Prediction</span><span lang="zh">预测</span></td>
+  <td><span class="st done" lang="en">Delivered</span><span class="st done" lang="zh">已交付</span></td>
+</tr>
+<tr>
+  <td><span lang="en"><strong>Yeast growth from genotype, 16-cross segregant panel</strong><br>酵母 16 杂交组合分离子代群体的基因型–生长预测</span><span lang="zh"><strong>酵母 16 杂交组合分离子代群体的基因型–生长预测</strong><br>Yeast growth from genotype, 16-cross segregant panel</span></td>
+  <td><span lang="en" style="color:#666">in preparation</span><span lang="zh" style="color:#666">编写中</span></td>
+  <td><span lang="en" style="color:#666">in preparation</span><span lang="zh" style="color:#666">编写中</span></td>
+  <td><span lang="en">Prediction</span><span lang="zh">预测</span></td>
+  <td><span class="st prog" lang="en">Calibrated, packaging</span><span class="st prog" lang="zh">已完成标定，打包中</span></td>
+</tr>
+</table>
+
+<h3><span lang="en">What each closed task asks</span><span lang="zh">各 closed 任务的具体问题</span></h3>
+<ul>
+<li lang="en"><strong>Antibody escape</strong> — given a development set of antibodies with measured per-site escape profiles, predict which five of 201 spike positions each held-out antibody escapes at. Scored by top-5 overlap on clonotype-disjoint folds, so a solver cannot win by recognising a close relative of a training antibody.</li>
+<li lang="zh"><strong>抗体逃逸</strong>——给定一组已测得逐位点逃逸谱的抗体作为开发集，预测每个留出抗体在刺突蛋白 201 个位点中的哪 5 个位点发生逃逸。按克隆型互斥划分下的 top-5 重合度评分，因此求解方无法靠"认出训练集中的近亲抗体"取胜。</li>
+<li lang="en"><strong>Maize stalk / root lodging</strong> — predict lodging for individual field plots <em>within</em> an environment, after the environment mean is removed, from genotype and management. The removal is the point: the easy across-environment signal is deleted, and what remains is the genotype-by-environment interaction that breeders actually need.</li>
+<li lang="zh"><strong>玉米茎／根倒伏</strong>——在扣除环境均值之后，依据基因型与田间管理，预测<em>同一环境内</em>各个小区的倒伏情况。"扣除"正是关键：跨环境那部分容易预测的信号被删掉了，剩下的是育种家真正需要的基因型×环境互作。</li>
+<li lang="en"><strong>Yeast growth from genotype</strong> — predict colony growth in YPD for individual segregants from their genotype, within each of 16 biparental crosses. 13,950 segregants, each measured in three separate experiment batches, which is what makes the ceiling a measurement rather than an assertion.</li>
+<li lang="zh"><strong>酵母基因型–生长预测</strong>——在 16 个双亲杂交组合各自内部，依据基因型预测单个分离子代在 YPD 培养基上的菌落生长。共 13,950 个分离子代，每个都在三个独立实验批次中各测量一次——正因如此，这里的上限（ceiling）是测出来的，而不是声称的。</li>
+</ul>
+
+<h2><span lang="en">3 · The four numbers</span><span lang="zh">3 · 四个标定数字</span></h2>
+<p lang="en">Every task is frozen against a null <strong>B</strong>, an off-the-shelf frontier <strong>F</strong>, a replicate ceiling <strong>C</strong> and an uncertainty <strong>U</strong>. The threshold is <code>t = F + max(0.15(C−F), 3U)</code>, and a task is admissible only when <code>F ≤ C − 6U</code>. The last column is how much room that inequality has, in units of U.</p>
+<p lang="zh">每个任务都针对零基准 <strong>B</strong>、现成方法前沿 <strong>F</strong>、重复测量上限 <strong>C</strong> 与不确定度 <strong>U</strong> 冻结。阈值为 <code>t = F + max(0.15(C−F), 3U)</code>，且仅当 <code>F ≤ C − 6U</code> 时任务才成立（admissible）。最后一列是该不等式剩余的余量，以 U 为单位。</p>
+
+<table>
+<tr><th><span lang="en">Task</span><span lang="zh">任务</span></th><th class="n">B</th><th class="n">F</th><th class="n">C</th><th class="n">U</th><th class="n">t</th><th><span lang="en">Margin on <code>F ≤ C − 6U</code></span><span lang="zh"><code>F ≤ C − 6U</code> 的余量</span></th></tr>
+<tr><td><span lang="en">Antibody escape</span><span lang="zh">抗体逃逸</span></td><td class="n">0.1154</td><td class="n">0.3929</td><td class="n">0.6229 <a href="#fn1">*</a></td><td class="n">0.0308</td><td class="n">0.4854</td><td class="n"><strong>+0.0452 = 1.5 U</strong></td></tr>
+<tr><td><span lang="en">Maize stalk lodging</span><span lang="zh">玉米茎倒伏</span></td><td class="n">0.0000 <a href="#fn2">**</a></td><td class="n">0.1763</td><td class="n">0.6332</td><td class="n">0.0256</td><td class="n">0.2532</td><td class="n"><strong>+0.3033 = 11.8 U</strong></td></tr>
+<tr><td><span lang="en">Maize root lodging</span><span lang="zh">玉米根倒伏</span></td><td class="n">0.0000 <a href="#fn2">**</a></td><td class="n">0.2154</td><td class="n">0.5407</td><td class="n">0.0324</td><td class="n">0.3125</td><td class="n"><strong>+0.1309 = 4.0 U</strong></td></tr>
+<tr><td><span lang="en">Yeast growth from genotype</span><span lang="zh">酵母基因型–生长</span></td><td class="n">≈ 0 <a href="#fn2">**</a></td><td class="n">0.6399</td><td class="n">0.9064 <a href="#fn3">†</a></td><td class="n">0.0308</td><td class="n">0.7324</td><td class="n"><strong>+0.0815 = 2.6 U</strong></td></tr>
+</table>
+
+<div id="fn1"><p style="font-size:14px;color:#444" lang="en"><strong>*</strong> The antibody document measures six ceiling figures across three independent replicate classes (0.8444 cross-library, 0.7888 cross-campaign, 0.7179 cross-lab, and restricted variants). Calibration is frozen against the <strong>most conservative</strong>, the cross-lab lower bound of 0.6229, which is why this margin is the thinnest. The <code>3U</code> branch of the threshold rule wins at every ceiling, so <strong>t does not depend on which ceiling is adopted</strong> — only admissibility does.</p>
+<p style="font-size:14px;color:#444" lang="zh"><strong>*</strong> 抗体任务文档在三类相互独立的重复测量上给出了六个上限数值（跨文库 0.8444、跨实验轮次 0.7888、跨实验室 0.7179，以及若干受限变体）。标定冻结在<strong>最保守</strong>的那个，即跨实验室下界 0.6229，这也是本行余量最窄的原因。在所有上限取值下阈值公式都由 <code>3U</code> 这一支决定，因此 <strong>t 不依赖于采用哪个上限</strong>——只有 admissibility 依赖。</p></div>
+
+<div id="fn2"><p style="font-size:14px;color:#444" lang="en"><strong>**</strong> Zero <em>by construction</em>, not by measurement: after per-environment (or per-cross) centring, any predictor that is constant within a group has zero variance there and therefore correlates exactly 0.0000 with the centred target. Random hybrid-level controls score −0.0071 (stalk) and +0.0057 (root).</p>
+<p style="font-size:14px;color:#444" lang="zh"><strong>**</strong> 这个零是<em>构造出来的</em>，不是测出来的：按环境（或按杂交组合）中心化之后，任何在组内取常数的预测器在组内方差为零，因此与中心化后的目标的相关系数恰为 0.0000。杂交种层面的随机对照得分为 −0.0071（茎倒伏）与 +0.0057（根倒伏）。</p></div>
+
+<div id="fn3"><p style="font-size:14px;color:#444" lang="en"><strong>†</strong> The conservative single-experiment ceiling. Against the three-experiment-mean ceiling of 0.9667 the same frontier has +4.6 U, so adopting the other ceiling only widens the margin.</p>
+<p style="font-size:14px;color:#444" lang="zh"><strong>†</strong> 这是保守的"单次实验"上限。若改用三次实验均值的上限 0.9667，同一前沿的余量为 +4.6 U，因此换成另一个上限只会让余量更宽。</p></div>
+
+<div class="note">
+<p style="margin:0" lang="en"><strong>Not saturated.</strong> Worth quoting if a reviewer asks whether the antibody task is already solved: end-to-end fine-tuning of a protein language model scores <strong>0.3890</strong>, <em>below</em> the frontier of 0.3929 and 0.0964 below the threshold, at 0.103 GPU-hours for a complete five-fold arm.</p>
+<p style="margin:0" lang="zh"><strong>未饱和。</strong>如果评审问抗体任务是不是已经被解决了，可以引用这一条：对蛋白质语言模型做端到端微调，得分为 <strong>0.3890</strong>，<em>低于</em> 0.3929 的前沿，比阈值低 0.0964，而完整的五折方案仅耗费 0.103 GPU 小时。</p>
+</div>
+
+<h2><span lang="en">4 · Compute</span><span lang="zh">4 · 算力</span></h2>
+<p lang="en">All closed tasks are closed-tier. Reference solutions run in <strong>125–167 seconds on 4 CPU cores</strong> (maize) and <strong>10.7 seconds</strong> (antibody). The one GPU arm measured cost <strong>0.103 GPU-hours</strong> for a complete five-fold fine-tune — a solver can run it eighty times inside the 8 GPU-hour ceiling and still not reach the threshold. No task requires training a foundation model.</p>
+<p lang="zh">所有 closed 任务均属 closed 档。参考解法在 <strong>4 个 CPU 核心上运行 125–167 秒</strong>（玉米）与 <strong>10.7 秒</strong>（抗体）。唯一测量过的 GPU 方案，完整五折微调耗费 <strong>0.103 GPU 小时</strong>——求解方在 8 GPU 小时上限内可以跑八十次，仍然达不到阈值。没有任何任务需要训练基础模型。</p>
+
+<footer><div class="wrap">
+<p lang="en">Agent Last Exam, biology track. Task documents, packages and the full negative-result record are at <a href="https://github.com/explcre/ale-bio-open-problem">github.com/explcre/ale-bio-open-problem</a>. The <a href="../">signature task's own page</a> carries its figures and the full screen.</p>
+<p lang="zh">Agent Last Exam 生物学赛道。任务文档、程序包与完整的负面结果记录见 <a href="https://github.com/explcre/ale-bio-open-problem">github.com/explcre/ale-bio-open-problem</a>。<a href="../">signature 任务自身的页面</a>载有其图表与完整筛查过程。</p>
+</div></footer>
+</div>
+<script>
+function setLang(l){document.body.classList.toggle('zh',l==='zh');
+ document.getElementById('btn-en').setAttribute('aria-pressed',l==='en');
+ document.getElementById('btn-zh').setAttribute('aria-pressed',l==='zh');
+ document.documentElement.lang=l; try{localStorage.setItem('ale-lang',l)}catch(e){}}
+try{var v=localStorage.getItem('ale-lang'); if(v) setLang(v);
+ else if((navigator.language||'').toLowerCase().indexOf('zh')===0) setLang('zh');}catch(e){}
+</script>
+</body>
+</html>
