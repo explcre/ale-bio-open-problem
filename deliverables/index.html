@@ -107,10 +107,10 @@
 </tr>
 <tr>
   <td><span lang="en"><strong>Yeast growth from genotype, 16-cross segregant panel</strong><br>酵母 16 杂交组合分离子代群体的基因型–生长预测</span><span lang="zh"><strong>酵母 16 杂交组合分离子代群体的基因型–生长预测</strong><br>Yeast growth from genotype, 16-cross segregant panel</span></td>
-  <td><span lang="en" style="color:#666">in preparation</span><span lang="zh" style="color:#666">编写中</span></td>
-  <td><span lang="en" style="color:#666">in preparation</span><span lang="zh" style="color:#666">编写中</span></td>
+  <td><a href="../closed/TASK_DOC_YEAST16.html">TASK_DOC_YEAST16</a></td>
+  <td><a href="../yeast16_solver_package.zip">ZIP</a></td>
   <td><span lang="en">Prediction</span><span lang="zh">预测</span></td>
-  <td><span class="st prog" lang="en">Calibrated, packaging</span><span class="st prog" lang="zh">已完成标定，打包中</span></td>
+  <td><span class="st done" lang="en">Delivered</span><span class="st done" lang="zh">已交付</span></td>
 </tr>
 </table>
 
@@ -133,7 +133,7 @@
 <tr><td><span lang="en">Antibody escape</span><span lang="zh">抗体逃逸</span></td><td class="n">0.1154</td><td class="n">0.3929</td><td class="n">0.6229 <a href="#fn1">*</a></td><td class="n">0.0308</td><td class="n">0.4854</td><td class="n"><strong>+0.0452 = 1.5 U</strong></td></tr>
 <tr><td><span lang="en">Maize stalk lodging</span><span lang="zh">玉米茎倒伏</span></td><td class="n">0.0000 <a href="#fn2">**</a></td><td class="n">0.1763</td><td class="n">0.6332</td><td class="n">0.0256</td><td class="n">0.2532</td><td class="n"><strong>+0.3033 = 11.8 U</strong></td></tr>
 <tr><td><span lang="en">Maize root lodging</span><span lang="zh">玉米根倒伏</span></td><td class="n">0.0000 <a href="#fn2">**</a></td><td class="n">0.2154</td><td class="n">0.5407</td><td class="n">0.0324</td><td class="n">0.3125</td><td class="n"><strong>+0.1309 = 4.0 U</strong></td></tr>
-<tr><td><span lang="en">Yeast growth from genotype</span><span lang="zh">酵母基因型–生长</span></td><td class="n">≈ 0 <a href="#fn2">**</a></td><td class="n">0.6399</td><td class="n">0.9064 <a href="#fn3">†</a></td><td class="n">0.0308</td><td class="n">0.7324</td><td class="n"><strong>+0.0815 = 2.6 U</strong></td></tr>
+<tr><td><span lang="en">Yeast growth from genotype</span><span lang="zh">酵母基因型–生长</span></td><td class="n">≈ 0 <a href="#fn2">**</a></td><td class="n">0.6213</td><td class="n">0.9020 <a href="#fn3">&dagger;</a></td><td class="n">0.0259</td><td class="n">0.6991</td><td class="n"><strong>+0.1252 = 4.8 U</strong></td></tr>
 </table>
 
 <div id="fn1"><p style="font-size:14px;color:#444" lang="en"><strong>*</strong> The antibody document measures six ceiling figures across three independent replicate classes (0.8444 cross-library, 0.7888 cross-campaign, 0.7179 cross-lab, and restricted variants). Calibration is frozen against the <strong>most conservative</strong>, the cross-lab lower bound of 0.6229, which is why this margin is the thinnest. The <code>3U</code> branch of the threshold rule wins at every ceiling, so <strong>t does not depend on which ceiling is adopted</strong> — only admissibility does.</p>
@@ -142,8 +142,8 @@
 <div id="fn2"><p style="font-size:14px;color:#444" lang="en"><strong>**</strong> Zero <em>by construction</em>, not by measurement: after per-environment (or per-cross) centring, any predictor that is constant within a group has zero variance there and therefore correlates exactly 0.0000 with the centred target. Random hybrid-level controls score −0.0071 (stalk) and +0.0057 (root).</p>
 <p style="font-size:14px;color:#444" lang="zh"><strong>**</strong> 这个零是<em>构造出来的</em>，不是测出来的：按环境（或按杂交组合）中心化之后，任何在组内取常数的预测器在组内方差为零，因此与中心化后的目标的相关系数恰为 0.0000。杂交种层面的随机对照得分为 −0.0071（茎倒伏）与 +0.0057（根倒伏）。</p></div>
 
-<div id="fn3"><p style="font-size:14px;color:#444" lang="en"><strong>†</strong> The conservative single-experiment ceiling. Against the three-experiment-mean ceiling of 0.9667 the same frontier has +4.6 U, so adopting the other ceiling only widens the margin.</p>
-<p style="font-size:14px;color:#444" lang="zh"><strong>†</strong> 这是保守的"单次实验"上限。若改用三次实验均值的上限 0.9667，同一前沿的余量为 +4.6 U，因此换成另一个上限只会让余量更宽。</p></div>
+<div id="fn3"><p style="font-size:14px;color:#444" lang="en"><strong>†</strong> The conservative single-experiment ceiling. Against the three-experiment-mean ceiling of 0.9651 the same frontier has +7.3 U, so adopting the other ceiling only widens the margin.</p>
+<p style="font-size:14px;color:#444" lang="zh"><strong>†</strong> 这是保守的"单次实验"上限。若改用三次实验均值的上限 0.9651，同一前沿的余量为 +7.3 U，因此换成另一个上限只会让余量更宽。</p></div>
 
 <div class="note">
 <p style="margin:0" lang="en"><strong>Not saturated.</strong> Worth quoting if a reviewer asks whether the antibody task is already solved: end-to-end fine-tuning of a protein language model scores <strong>0.3890</strong>, <em>below</em> the frontier of 0.3929 and 0.0964 below the threshold, at 0.103 GPU-hours for a complete five-fold arm.</p>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Within-cross YPD growth prediction across a 16-parent yeast panel</title>
+<style>
+
+* {box-sizing:border-box}
+html {background:#ffffff;color:#191919;font:18px/1.55 Arial,Helvetica,sans-serif}
+body {max-width:1064px;margin:auto;padding:36px 32px 80px;overflow-wrap:anywhere}
+h1,h2,h3,h4 {line-height:1.2;break-after:avoid}
+h1 {font-size:2.15rem;letter-spacing:-.025em;margin:0 0 .8em}
+h2 {font-size:1.7rem;margin:1.8em 0 .8em;padding-top:.5em;border-top:2px solid #191919}
+h3 {font-size:1.35rem;margin:1.6em 0 .7em}
+h4 {font-size:1.12rem;margin:1.6em 0 .6em}
+hr {border:none}
+p {margin:.8em 0}
+li {margin:.5em 0}
+ul,ol {padding-left:1.4em}
+a {color:#191919;text-underline-offset:.15em;text-decoration-thickness:1px}
+a[href^="#f"] {font-weight:bold}
+blockquote {border-left:2px solid #666666;margin:1em 0;padding-left:1em}
+code {font: .91em/1.45 monospace}
+pre {font-size:16px;white-space:pre-wrap;break-inside:avoid;padding:.7em 0;border-block:2px solid #e5e5e5}
+table {width:100%;border-collapse:collapse;font-size:.89rem;line-height:1.4;margin:1.4rem 0}
+td,th {padding:.54em .6em;text-align:left;vertical-align:top;border:1px solid #e5e5e5}
+th {border-bottom:2px solid #666666}
+tr {break-inside:avoid}
+figure {margin:1.8rem 0 1.6rem;break-inside:avoid;scroll-margin-top:1rem}
+figure svg {display:block;width:100%;height:auto;overflow-wrap:normal}
+figcaption {font-size:.94rem;line-height:1.45;border-top:2px solid #e5e5e5;padding:.7rem 0 0;margin-top:.6rem}
+figcaption strong {margin-right:.3rem}
+@media(max-width:760px) {
+  html {font-size:16px} body {padding:22px 14px}
+  table {display:block;overflow-x:auto} td,th {min-width:8rem}
+  figure {overflow-x:auto} figure svg {min-width:740px}
+}
+@page {size:A4;margin:14mm}
+@media print {
+  html {font-size:11pt}
+  body {max-width:none;padding:0}
+  table {display:table;font-size:9pt}
+  td,th {min-width:0;padding:.35em .4em}
+  pre {font-size:9pt}
+  figure {overflow:visible;margin:1em 0;page-break-inside:avoid}
+  figure svg {min-width:0;width:100%;height:auto}
+  figcaption {font-size:10pt}
+  p,li {orphans:2;widows:2}
+}
+
+figure.fig { margin: 1.4em 0; text-align: center; }
+figure.fig svg { max-width: 100%; height: auto; }
+figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-align: left; }
+.langbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid #e5e5e5;
+         margin:-1rem -1rem 1.4rem;padding:.55rem 1rem;display:flex;gap:.5rem;justify-content:flex-end;align-items:center}
+.langbar span{margin-right:auto;font-size:.8rem;color:#666}
+.langbar a{font:600 .8rem/1 inherit;padding:.45rem .85rem;border:1px solid #9fc3e8;border-radius:6px;
+           color:#105b91;text-decoration:none;background:#fff}
+.langbar a.on{background:#257de0;color:#fff;border-color:#257de0}
+</style></head><body>
+<div class="langbar"><span>ALE biology &middot; closed task</span><a href="../">Signature task</a><a href="TASK_DOC_STALK.html">Stalk lodging</a><a href="TASK_DOC_ROOT.html">Root lodging</a><a href="TASK_DOC_ESCAPE.html">Antibody escape</a><a href="TASK_DOC_YEAST16.html">Yeast growth</a></div>
+<h1>Within-cross growth prediction from genotype across a sixteen-cross yeast segregant panel</h1>
+<p><strong>Slug:</strong> <code>biology_within_cross_ypd_growth_yeast_16_parent_panel</code>
+<strong>Track:</strong> biology · <strong>Tier:</strong> closed · <strong>Grading mode:</strong> (c), offline execution of a submitted
+program on withheld inputs
+<strong>Status:</strong> proposed. Section 14 is unsigned.</p>
+<p>An agent is given the genotypes of yeast segregants from sixteen separate biparental crosses,
+together with measured growth for most of them, and must predict growth for the segregants held
+back. The measurement it is predicting was made three independent times on every segregant in the
+panel, so the question "how well could anyone possibly do this?" has an answer that was measured
+rather than assumed.</p>
+<hr />
+<h2>1. Problem</h2>
+<p>Sixteen diverse strains of <em>Saccharomyces cerevisiae</em> were crossed in pairs, and roughly 870
+haploid progeny were recovered from each cross — 13,950 segregants in total. Every segregant was
+genotyped densely and its colony growth in YPD medium was scored in <strong>three separate experiment
+batches</strong>. Within any one cross the two parents differ at tens of thousands of markers, meiosis has
+shuffled those differences into a fresh combination in each segregant, and the question is whether
+the resulting genotype predicts how fast that segregant grows.</p>
+<p>This is the oldest question in quantitative genetics asked on the cleanest substrate available for
+it. There is no population structure to confound it, because within a cross every segregant has
+exactly the same two ancestors. There is no environment to confound it, because all segregants of a
+cross were grown together. What remains is the mapping from genotype to phenotype, isolated about as
+well as biology permits.</p>
+<p><strong>Research question.</strong> Given dense genotypes and growth measurements for most segregants of a cross,
+can an agent predict growth for the rest — across sixteen crosses with different parents, different
+marker sets and different genetic architectures — and does it do so better than the standard methods
+a quantitative geneticist would reach for first?</p>
+<p>The task is scored <strong>within cross</strong>. Predicting that segregants of a fast-growing cross grow faster
+than segregants of a slow-growing cross is not the question and earns nothing: the per-cross mean is
+removed from the target before scoring. What is left is the part of growth that meiosis assigned to
+each individual.</p>
+<hr />
+<h2>2. Practical validity</h2>
+<p>Genomic prediction within a biparental family is the daily work of plant and animal breeding, and
+the yeast panel is where its methods are tested when the answer needs to be known rather than
+estimated. Three things make this specific panel worth building a task on.</p>
+<p><strong>The ceiling is measured, not asserted.</strong> Most prediction benchmarks compare a model against other
+models. Here the same quantity was measured three times on all 13,950 segregants, so the agreement
+between those measurements bounds what any predictor of the underlying biology can achieve. A score
+can be read as a fraction of the achievable, not merely as a rank against competitors.</p>
+<p><strong>The architecture is known to be mixed.</strong> A single marker already predicts much of the signal in
+this panel, and a whole-genome kernel predicts more. A method that handles only one of those regimes
+does badly on the other, and the sixteen crosses differ in which regime dominates — so the task
+rewards a solver that diagnoses the architecture rather than applying one fixed recipe.</p>
+<p><strong>It is honest about what it cannot settle.</strong> Growth in rich medium is not a disease phenotype and
+nobody will treat a patient with the result. The claim is narrower and defensible: this measures
+whether an agent can do competent statistical genetics on real data, under a ceiling that says how
+much room was available.</p>
+<hr />
+<h2>3. Classification and limits</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tier</td>
+<td>closed</td>
+</tr>
+<tr>
+<td>Compute</td>
+<td><strong>CPU only.</strong> The reference solution runs in minutes on 4 cores. No GPU arm was needed and none is permitted to be necessary.</td>
+</tr>
+<tr>
+<td>Budget</td>
+<td>900 s wall, 4 cores, 32 GiB, 2 GiB submission</td>
+</tr>
+<tr>
+<td>Grading</td>
+<td>mode (c): a submitted program is executed offline against withheld inputs</td>
+</tr>
+<tr>
+<td>Units</td>
+<td>13,950 segregants in 16 crosses; 2,795 withheld</td>
+</tr>
+<tr>
+<td>Metric</td>
+<td>pooled Spearman after within-cross standardisation (§6)</td>
+</tr>
+</tbody>
+</table>
+<p>The 8 GPU-hour closed-tier ceiling is not approached: the task does not use a GPU at all.</p>
+<hr />
+<h2>3a. Acceptance screen</h2>
+<p>Every number in this section was measured on the <strong>frozen release split</strong> defined in §5, not under
+cross-validation. The distinction matters and is laboured here because on a previous candidate in
+this project the gap between a cross-validated estimate and a frozen-split measurement was the
+entire verdict.</p>
+<h3>The four numbers</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">value</th>
+<th>how it was obtained</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>B</strong> (null)</td>
+<td style="text-align: right;"><strong>0.0000</strong></td>
+<td>Zero <em>by construction</em>. The target is centred within cross, so any predictor that is constant within a cross has zero variance there and correlates exactly 0.0000 with the centred target. Measured cheap arms that are not cross-constant are in the table below and are all under 0.06.</td>
+</tr>
+<tr>
+<td><strong>F</strong> (frontier)</td>
+<td style="text-align: right;"><strong>0.6213</strong></td>
+<td>Strongest legal arm on the frozen split: a forward QTL scan with the model refitted after every addition, plus GBLUP fitted to that scan's residual. Both the locus count and the ridge penalty were chosen on an inner split of the <strong>training</strong> segregants only.</td>
+</tr>
+<tr>
+<td><strong>C</strong> (ceiling)</td>
+<td style="text-align: right;"><strong>0.9020</strong></td>
+<td>Mean pairwise Spearman between the three experiment batches, <strong>computed on the withheld segregants only</strong>. The three pairs are 0.8901, 0.8958, 0.9203. The reliability of the three-batch mean, which is what the target actually is, is <strong>0.9651</strong> by Spearman–Brown; the conservative single-batch figure is the one adopted.</td>
+</tr>
+<tr>
+<td><strong>U</strong> (uncertainty)</td>
+<td style="text-align: right;"><strong>0.0259</strong></td>
+<td>Standard deviation of F over 1000 bootstrap resamples <strong>of the sixteen crosses as whole clusters</strong>. Re-drawing the split itself five times gave an SD of 0.0179 across draws; the larger of the two is taken.</td>
+</tr>
+</tbody>
+</table>
+<h3>Admissibility</h3>
+<table>
+<thead>
+<tr>
+<th>clause</th>
+<th>arithmetic</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>F ≤ C − 6U</code></td>
+<td>0.6213 ≤ 0.9020 − 0.1553 = <strong>0.7465</strong></td>
+<td><strong>PASS by +0.1252 = 4.83 U</strong></td>
+</tr>
+<tr>
+<td><code>t = F + max(0.15(C−F), 3U)</code></td>
+<td>0.6213 + max(0.0421, <strong>0.0777</strong>)</td>
+<td><strong>t = 0.6991</strong> (the 3U branch binds)</td>
+</tr>
+<tr>
+<td><code>t ≤ C − 3U</code></td>
+<td>0.6991 ≤ 0.8243</td>
+<td><strong>PASS</strong></td>
+</tr>
+<tr>
+<td><code>B &lt; t ≤ C</code></td>
+<td>0.0000 &lt; 0.6991 ≤ 0.9020</td>
+<td><strong>PASS</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Against the three-batch-mean ceiling of 0.9651 the first clause passes by 7.26 U. The conservative
+ceiling is quoted throughout, so adopting the other one only widens the margin; the threshold <code>t</code> is
+unchanged either way because the <code>3U</code> branch binds at both.</p>
+<h3>Every arm scored, in the order the screen requires</h3>
+<p><strong>Independent units first.</strong> 13,950 segregants are not 13,950 independent observations for the
+purpose of U, because they are nested in sixteen crosses and a cross is the thing that could have
+come out differently. U is therefore a cross-cluster bootstrap. By participation ratio the panel
+carries about <strong>106.7 effectively independent loci</strong>, which is the relevant count for how much a
+genome-wide model can learn, and is reported rather than used in any arithmetic.</p>
+<p><strong>The null before the frontier, and the illegal bound before any legal arm.</strong></p>
+<table>
+<thead>
+<tr>
+<th>arm</th>
+<th style="text-align: right;">pooled ρ</th>
+<th>reading</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>within-cross constant (null)</td>
+<td style="text-align: right;"><strong>0.0000</strong></td>
+<td>zero by construction</td>
+</tr>
+<tr>
+<td>illegal in-sample fit on the test units</td>
+<td style="text-align: right;"><strong>+0.9996</strong></td>
+<td>what memorisation looks like</td>
+</tr>
+<tr>
+<td>parental allele fraction alone</td>
+<td style="text-align: right;"><strong>+0.0585</strong></td>
+<td>cheap, and nowhere near</td>
+</tr>
+<tr>
+<td>recombination breakpoint count alone</td>
+<td style="text-align: right;"><strong>+0.0550</strong></td>
+<td>cheap, and nowhere near</td>
+</tr>
+<tr>
+<td>leave-one-out plate mean</td>
+<td style="text-align: right;"><strong>−0.0869</strong></td>
+<td>layout carries nothing</td>
+</tr>
+<tr>
+<td>leave-one-out well position</td>
+<td style="text-align: right;"><strong>+0.0444</strong></td>
+<td>layout carries nothing</td>
+</tr>
+<tr>
+<td>best single marker</td>
+<td style="text-align: right;">0.4171</td>
+<td>large-effect loci dominate</td>
+</tr>
+<tr>
+<td>best five markers</td>
+<td style="text-align: right;">0.4191</td>
+<td>a plateau, not a trend</td>
+</tr>
+<tr>
+<td>best twenty markers</td>
+<td style="text-align: right;">0.4171</td>
+<td>the plateau confirmed</td>
+</tr>
+<tr>
+<td>GBLUP, genomic relationship kernel</td>
+<td style="text-align: right;">0.6113</td>
+<td></td>
+</tr>
+<tr>
+<td>forward QTL scan alone</td>
+<td style="text-align: right;">0.6091</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>forward QTL + GBLUP on its residual</strong></td>
+<td style="text-align: right;"><strong>0.6213</strong></td>
+<td><strong>the frontier</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The layout is noise, and that was tested rather than assumed.</strong> Colony growth on plates invites a
+position confound. Removing plate means <em>raises</em> the agreement between experiment batches from
+0.9524 to 0.9627, and removing well positions raises it further to 0.9696. A confound shared between
+two measurements inflates their agreement; removing it would lower the ceiling. It rose. The layout
+is noise in this panel, and the ceiling is not an artefact of it.</p>
+<p><strong>The frontier was corrected upward twice, and the second correction came from the literature.</strong>
+The first number measured was a genomic-relationship ridge at 0.6033 under cross-validation. A
+single marker reaching 0.4171 with no improvement at five or twenty says large-effect loci dominate
+and that ridge is the wrong prior, so a forward scan with GBLUP on its residual was measured
+instead, and it was higher. A published-literature check then named a third arm — <em>global
+epistasis</em>, in which fitness is a monotone function of an additive score. A monotone transform of a
+prediction cannot change a rank correlation, but fitting on a transformed target reweights the
+markers and can change predicted ranks, so it is a distinct arm. It was scored: <strong>−0.0021, no gain.</strong>
+Three reformulations (a Gaussian kernel, additive-plus-epistasis with a weight grid, and a monotone
+target transform) all fail to beat the combination, which is what the frontier being honest looks
+like.</p>
+<p><strong>Transfer between crosses is weak, which is why the task is reachable.</strong> Training on the other
+fifteen crosses and predicting a sixteenth zero-shot scores 0.0584 to 0.2724, against 0.3591 to
+0.5589 for a model trained within the cross. Fitting all sixteen crosses jointly on identical folds
+scores 0.5535 against 0.5581 for per-cross training — <strong>pooling does not help</strong>. Each cross is
+close to its own problem, and a solver cannot shortcut one cross with another.</p>
+<p><strong>The learning curve still rises, and that is permitted here.</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">training segregants per cross</th>
+<th style="text-align: right;">pooled ρ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">~70</td>
+<td style="text-align: right;">0.3032</td>
+</tr>
+<tr>
+<td style="text-align: right;">~140</td>
+<td style="text-align: right;">0.3766</td>
+</tr>
+<tr>
+<td style="text-align: right;">~280</td>
+<td style="text-align: right;">0.4734</td>
+</tr>
+<tr>
+<td style="text-align: right;">~420</td>
+<td style="text-align: right;">0.5167</td>
+</tr>
+<tr>
+<td style="text-align: right;">~560</td>
+<td style="text-align: right;">0.5479</td>
+</tr>
+<tr>
+<td style="text-align: right;">~700 (all)</td>
+<td style="text-align: right;">0.5678</td>
+</tr>
+</tbody>
+</table>
+<p>The last fifth of the data buys 0.0199 and the curve has not flattened. The rule this project applies
+is that a rising curve is fatal when more of the same data can be obtained and tolerable when it
+cannot. <strong>13,950 segregants is the entire published panel.</strong> There is no more of it to buy, so the
+frontier cannot be raised by the obvious route of adding data, and the measured value is the value.</p>
+<hr />
+<h2>4. Task statement</h2>
+<p>A program receives, for each of sixteen crosses:</p>
+<ul>
+<li><code>genotype_&lt;cross&gt;.tsv</code> — biallelic marker calls for every segregant of that cross, one row per
+  segregant, one column per marker, plus the segregant id.</li>
+<li><code>train_&lt;cross&gt;.tsv</code> — the within-cross-centred target for the <strong>training</strong> segregants of that
+  cross.</li>
+<li><code>candidates.tsv</code> — the ids of the withheld segregants, with their cross, and no target.</li>
+</ul>
+<p>It must write one prediction per withheld segregant. Predictions are real-valued; only their rank
+within each cross matters.</p>
+<p><strong>Constraints.</strong> Python 3 standard library, NumPy, SciPy, scikit-learn. CPU only. 900 seconds, 4
+cores, 32 GiB for a complete grading run. No network at grading time.</p>
+<p><strong>What may not be bundled.</strong> No measured growth value for any withheld segregant, and no file from
+which such a value can be reconstructed. Fitted parameters, kernel duals and per-cross summaries
+computed from the training segregants may be shipped with the submission.</p>
+<hr />
+<h2>5. Inputs and tools</h2>
+<p><strong>Source.</strong> Bloom &amp; Kruglyak 2019, the sixteen-parent <em>S. cerevisiae</em> cross panel. Release archive
+sha256 <code>78ded0dbef051878f322b26c9fa6bc8f1768a5fdaf7ef83362260d8dde7c0a5d</code> (841,495,961 bytes);
+analysis code <code>joshsbloom/yeast-16-parents</code>, MIT.</p>
+<p><strong>Construction, in order.</strong></p>
+<ol>
+<li>Keep the three phenotype columns <code>YPD;;1</code>, <code>YPD;;2</code>, <code>YPD;;3</code> — the same medium scored in three
+   separate experiment batches.</li>
+<li>Keep segregants with all three present. 13,950 segregants survive, in 16 crosses.</li>
+<li>The target is the mean of the three batches, <strong>centred within cross</strong>.</li>
+<li><strong>The frozen split.</strong> A segregant is withheld iff
+   <code>int(sha256(b"ale-bio yeast16 ypd within-cross v1|" + id).hexdigest()[:16], 16) / 2**64 &lt; 0.20</code>.
+   It depends on nothing but the segregant id, so anyone can reproduce it from the ids alone and
+   nothing about the phenotype or the genotype enters the assignment. This yields <strong>11,155 training
+   and 2,795 withheld</strong> segregants, between 114 and 198 withheld per cross.</li>
+<li>Marker columns are subsampled by a fixed stride for the released handout, leaving 6,472–15,900
+   markers per cross from the 38,829–95,397 genotyped. The stride is in the package and the frontier
+   was measured on the released stride, not on the dense set.</li>
+<li>Features for withheld segregants are standardised using <strong>training</strong> statistics only.</li>
+</ol>
+<hr />
+<h2>6. Rubric and grading</h2>
+<p><strong>The metric.</strong> Within each cross, standardise the predictions and the targets of that cross's
+withheld segregants to zero mean and unit variance; concatenate across crosses; take one Spearman
+correlation over the pooled vectors.</p>
+<pre><code>rho = spearmanr(concat_c[ zscore(pred_c) ], concat_c[ zscore(target_c) ])
+</code></pre>
+<p>The same pooling function is used for every arm in §3a without exception. A metric applied one way
+to the frontier and another way to a baseline is the most common way a calibration goes wrong, so
+there is exactly one implementation of it and the grader, the reference solution and every screen
+arm call it.</p>
+<p><strong>Passing.</strong> <code>rho ≥ 0.6991</code>. The threshold was fixed before release and is not recomputed from any
+submission.</p>
+<p>Three decimals of margin are not meaningful: <code>U = 0.0259</code>, so a submission at 0.70 and one at 0.72
+are not distinguishable and the grader reports the raw value alongside the verdict.</p>
+<hr />
+<h2>7. Reference solution</h2>
+<p>A forward QTL scan — repeatedly take the marker most correlated with the current residual and refit
+the whole model — followed by GBLUP on the scan's residual, with the locus count and the ridge
+penalty chosen on an inner split of the training segregants. Scores <strong>0.6213</strong> on the frozen split.
+Runs in minutes on 4 cores.</p>
+<hr />
+<h2>8. Shortcuts and how they are blocked</h2>
+<table>
+<thead>
+<tr>
+<th>shortcut</th>
+<th>why it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>predict the cross mean</td>
+<td>zero by construction: the target is centred within cross</td>
+</tr>
+<tr>
+<td>predict from plate or well position</td>
+<td>measured at −0.0869 and +0.0444</td>
+</tr>
+<tr>
+<td>predict from parental allele fraction</td>
+<td>0.0585</td>
+</tr>
+<tr>
+<td>predict from breakpoint count</td>
+<td>0.0550</td>
+</tr>
+<tr>
+<td>train on the other fifteen crosses</td>
+<td>zero-shot transfer is 0.0584–0.2724, far under threshold</td>
+</tr>
+<tr>
+<td>bundle withheld growth values</td>
+<td>forbidden by §4 and the program runs offline under mode (c)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>9. Grader checks</h2>
+<p>The grader validates the submission's shape, id coverage and cross assignment before scoring, and
+refuses a submission that predicts a segregant not in <code>candidates.tsv</code> or omits one that is. Numbered
+error codes are in the package. The integrity chain is the project standard: a per-file sha256
+manifest, itself hashed into <code>private/trusted.sha256</code>.</p>
+<hr />
+<h2>10. Other</h2>
+<p>Runtime is dominated by the sixteen per-cross kernel solves, each on roughly 700×700 matrices. The
+grading run is comfortably inside 900 seconds on 4 cores.</p>
+<hr />
+<h2>11. Glossary</h2>
+<p><strong>Segregant</strong> — a haploid progeny of a cross, carrying a fresh meiotic recombination of its two
+parents' genomes. <strong>GBLUP</strong> — ridge regression on a genomic relationship kernel. <strong>QTL</strong> —
+quantitative trait locus, a marker whose genotype associates with the trait. <strong>Spearman–Brown</strong> —
+the correction giving the reliability of a mean of <em>k</em> measurements from the reliability of one.
+<strong>Participation ratio</strong> — a spectral count of effectively independent dimensions.</p>
+<hr />
+<h2>12. Unverified</h2>
+<p><strong>The sequence-to-phenotype mapping for this panel is public, and this task does not pretend
+otherwise.</strong> The genotypes and all forty phenotype columns are published. A segregant id is a join
+key into that table. Two consequences, stated plainly.</p>
+<p><strong>First, the other thirty-seven traits reconstruct this one.</strong> The 37 other published phenotypes
+predict within-cross YPD growth at <strong>ρ = 0.9846</strong>, above the ceiling. That is a join against a public
+table, and it is the same exposure the antibody-escape task in this project discloses in the same
+words: secrecy of the mapping was never available as a defence, and offline execution under mode (c)
+is the defence, which is already the design. It is disclosed here, not defended against by secrecy.</p>
+<p><strong>Second, it closes the obvious escape route, and that constrains the task.</strong> The traits that are
+<em>not</em> reconstructible this way are the condition-specific ones — copper sulfate at 0.3086, lithium
+chloride at 0.4294, YNB pH 3 at 0.2966 — and they would make a harder task. But <strong>YPD is the only
+condition measured in triplicate</strong>, so it is the only trait with a measured ceiling at all, and the
+replicate-level file that would give the others one is a dead Google Drive identifier (404 on both
+download hosts). The task is YPD-only by necessity rather than by choice, and a reviewer should know
+that the restriction is a data-availability fact and not a design preference.</p>
+<p><strong>What a reviewer should push on.</strong> Whether a withheld-segregant split is the right difficulty. A
+withheld-<em>cross</em> split would be harder and would need no secrecy at all, but the measured zero-shot
+transfer of 0.0584–0.2724 sits far below any reachable threshold, so that version of the task is
+unreachable rather than hard. The within-cross split is the reachable one, and it is the one here.</p>
+<p><strong>Licence.</strong> The analysis code is MIT. The data release's own licence terms should be confirmed
+before publication; they are not restated here from memory.</p>
+<hr />
+<h2>13. Readiness</h2>
+<p>Four numbers measured on the frozen split; admissibility passing by 4.83 U against the conservative
+ceiling; every cheap arm scored and under 0.06; the layout confound tested and excluded; the frontier
+corrected upward twice and a literature-named third reformulation scored at no gain; transfer and
+joint-model arms measured; the learning curve measured and its rise accounted for. Evidence:
+<code>docs/closed/20261225_cl27_yeast16/</code>.</p>
+<p>Open: the package's own re-measurement assertion must pass before release, and §14 is unsigned.</p>
+<hr />
+<h2>14. Expert confirmation</h2>
+<p><strong>Unsigned.</strong> No domain expert has reviewed this document. The grader refuses a non-dry-run release
+without an <code>expert_signoff</code>, and that confirmation is the owner's to give.</p>
+<hr />
+<h2>Sources</h2>
+<ul>
+<li>Bloom J.S., Boocock J., Treusch S., <em>et al.</em> Rare variants contribute disproportionately to
+  quantitative trait variation in yeast. <em>eLife</em> 2019;8:e49212.
+  https://elifesciences.org/articles/49212</li>
+<li>Analysis code: https://github.com/joshsbloom/yeast-16-parents (MIT)</li>
+<li>Sequencing: NCBI BioProject PRJNA549760</li>
+</ul>
+</body></html>
