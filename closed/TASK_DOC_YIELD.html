@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Within-environment grain yield ranking across a maize multi-environment network</title>
+<style>
+
+* {box-sizing:border-box}
+html {background:#ffffff;color:#191919;font:18px/1.55 Arial,Helvetica,sans-serif}
+body {max-width:1064px;margin:auto;padding:36px 32px 80px;overflow-wrap:anywhere}
+h1,h2,h3,h4 {line-height:1.2;break-after:avoid}
+h1 {font-size:2.15rem;letter-spacing:-.025em;margin:0 0 .8em}
+h2 {font-size:1.7rem;margin:1.8em 0 .8em;padding-top:.5em;border-top:2px solid #191919}
+h3 {font-size:1.35rem;margin:1.6em 0 .7em}
+h4 {font-size:1.12rem;margin:1.6em 0 .6em}
+hr {border:none}
+p {margin:.8em 0}
+li {margin:.5em 0}
+ul,ol {padding-left:1.4em}
+a {color:#191919;text-underline-offset:.15em;text-decoration-thickness:1px}
+a[href^="#f"] {font-weight:bold}
+blockquote {border-left:2px solid #666666;margin:1em 0;padding-left:1em}
+code {font: .91em/1.45 monospace}
+pre {font-size:16px;white-space:pre-wrap;break-inside:avoid;padding:.7em 0;border-block:2px solid #e5e5e5}
+table {width:100%;border-collapse:collapse;font-size:.89rem;line-height:1.4;margin:1.4rem 0}
+td,th {padding:.54em .6em;text-align:left;vertical-align:top;border:1px solid #e5e5e5}
+th {border-bottom:2px solid #666666}
+tr {break-inside:avoid}
+figure {margin:1.8rem 0 1.6rem;break-inside:avoid;scroll-margin-top:1rem}
+figure svg {display:block;width:100%;height:auto;overflow-wrap:normal}
+figcaption {font-size:.94rem;line-height:1.45;border-top:2px solid #e5e5e5;padding:.7rem 0 0;margin-top:.6rem}
+figcaption strong {margin-right:.3rem}
+@media(max-width:760px) {
+  html {font-size:16px} body {padding:22px 14px}
+  table {display:block;overflow-x:auto} td,th {min-width:8rem}
+  figure {overflow-x:auto} figure svg {min-width:740px}
+}
+@page {size:A4;margin:14mm}
+@media print {
+  html {font-size:11pt}
+  body {max-width:none;padding:0}
+  table {display:table;font-size:9pt}
+  td,th {min-width:0;padding:.35em .4em}
+  pre {font-size:9pt}
+  figure {overflow:visible;margin:1em 0;page-break-inside:avoid}
+  figure svg {min-width:0;width:100%;height:auto}
+  figcaption {font-size:10pt}
+  p,li {orphans:2;widows:2}
+}
+
+figure.fig { margin: 1.4em 0; text-align: center; }
+figure.fig svg { max-width: 100%; height: auto; }
+figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-align: left; }
+.langbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid #e5e5e5;
+         margin:-1rem -1rem 1.4rem;padding:.55rem 1rem;display:flex;gap:.5rem;justify-content:flex-end;align-items:center}
+.langbar span{margin-right:auto;font-size:.8rem;color:#666}
+.langbar a{font:600 .8rem/1 inherit;padding:.45rem .85rem;border:1px solid #9fc3e8;border-radius:6px;
+           color:#105b91;text-decoration:none;background:#fff}
+.langbar a.on{background:#257de0;color:#fff;border-color:#257de0}
+</style></head><body>
+<div class="langbar"><span>ALE biology &middot; closed task</span><a href="../">Signature task</a><a href="TASK_DOC_STALK.html">Stalk lodging</a><a href="TASK_DOC_ROOT.html">Root lodging</a><a href="TASK_DOC_ESCAPE.html">Antibody escape</a><a href="TASK_DOC_YEAST16.html">Yeast growth</a><a href="TASK_DOC_TWT.html">Grain test weight</a><a href="TASK_DOC_YIELD.html">Grain yield</a></div>
+<h1>Within-environment grain yield prediction across a ten-year maize field network</h1>
+<p>Status: <strong>proposal with frozen criteria.</strong> The four numbers, the calibration arithmetic, the per-arm
+roster, all 31 compositions, the non-trivial null, the all-environment ceiling, the decomposability
+screen and the reaction-norm arm of §3a were measured by this lane on 2026-12-27 on its own rebuild
+of the data, and the package was built and its reference solution graded once under the task's own
+caps (§9). The items that are <em>not</em> measured are marked <code>TODO(measurement pending)</code> where the
+template expects them and listed in §12, and are not smoothed over anywhere else. The frozen-split
+learning curve and the tree-ensemble arms were measured on 2026-12-27 after this document's first
+draft and are folded into §3a. <strong>The curve is still rising at the full training set, so the plateau
+requirement is not closed here</strong> — unlike the sibling test weight task, where a measured curve closes
+it (§3a, §12 item 4). No expert confirmation has been received (§14).
+Slug: <code>biology_within_environment_grain_yield_maize_field_network</code>
+Language of this document: English
+Author: Attribution and contact unconfirmed · Field: Biology, quantitative genetics / agronomy
+Agreement to share with the Last Exam team: not requested
+Last updated: 2026-12-27</p>
+<p><strong>Reading guide.</strong> §§1–3a carry the evidence and the decision. §4 is the solver handout. §§5–7 carry
+the construction, the grading definitions and the reference solution. §9 is verification, §12 the
+pending list. Every measured figure names the log file that produced it. Those logs are organizer-side
+working files and are not part of the public release; they are named by filename only. A figure the
+template expects and this lane has not measured is written <code>**TODO(measurement pending)**</code> and is
+never estimated, interpolated or carried across from a sibling trait without being labelled as such.</p>
+<hr />
+<h2>1. Problem</h2>
+<p><strong>Orientation.</strong> Maize breeders test the same hybrids in many fields across many years, and at harvest
+they weigh each plot's grain and correct it to a standard moisture to get that plot's yield in
+megagrams per hectare. That number is the reason the network exists: it is the quantity a breeder
+advances or discards a hybrid on, and the most modelled trait in this release. It is also the
+<em>integrative</em> end-point of the whole season — a plot's yield aggregates how many plants established,
+whether flowering was synchronous, what stress fell during grain fill and whether the plants were
+still standing at harvest — which is why the same hybrid can be the best in one field and ordinary in
+the next. Which hybrids yield well <em>in this particular field</em> is the question a breeder faces, and it
+is not the question of which hybrids yield well on average.</p>
+<p><strong>In one sentence.</strong> From ten years of two-replicate maize field trials, build a fixed program that
+predicts, for each hybrid grown in each withheld future environment, how far that hybrid's grain yield
+departs from the mean of its own environment.</p>
+<p><strong>Research question.</strong> <em>Is a hybrid's environment-specific deviation in grain yield predictable from
+genotype and environmental description alone, at a precision beyond what the hybrid's average
+behaviour already gives?</em></p>
+<p><strong>How the task works, step by step.</strong></p>
+<ol>
+<li><strong>You get the data.</strong> All maize field environments up to and including 2020: for each
+   hybrid × environment, the measured grain yield of each of two separate field replicates, together
+   with the 2,425-marker genotype table for every hybrid, and for every environment the trial
+   metadata, the soil panel and 654 environmental covariates.</li>
+<li><strong>You write one program, then freeze it.</strong> It runs offline, with no network and nothing but the
+   files you submit with it.</li>
+<li><strong>The grader runs it once</strong>, on the environments of 2021, 2022 and 2023, which your program has
+   never seen and whose trait values are withheld.</li>
+<li><strong>Your program writes one file</strong>, <code>predictions.tsv</code>: for every hybrid × environment unit in the
+   withheld batch, a predicted <em>within-environment deviation</em> in yield, in Mg/ha.</li>
+<li><strong>One score comes back.</strong> The pooled Pearson correlation, over every scored unit, between your
+   prediction and the two-replicate mean deviation.</li>
+<li><strong>Passing means clearing one frozen threshold</strong>, <code>t = 0.4107</code>, fixed before release.</li>
+</ol>
+<p><strong>Why the within-environment framing is the whole task.</strong> The score is computed against a target that
+has had its environment mean removed. Any predictor that is <em>constant within an environment</em> — the
+site's long-run productivity, the year's weather, the soil, the planting date, every environmental
+covariate on its own — has zero variance inside each environment after centring and therefore scores
+exactly <strong>0.0000 by construction</strong>. This matters more here than on any sibling trait, because the
+environment mean <em>is</em> most of the variance in a yield trial and is what the published reaction-norm
+literature is usually scored on. The only way to score is to predict which <em>hybrid</em> yields well in
+<em>which</em> field. Measured against a random hybrid-level control predictor, which is not
+environment-constant, the score is <strong>−0.0003</strong> over the 11,945 scored units — the mean of 200 draws,
+sd 0.0291, 95 % interval [−0.0533, +0.0591] (<code>yield_screen.log</code>). The null is therefore zero for more
+than the environment-constant class: a predictor that distinguishes hybrids but does so at random
+scores zero too.</p>
+<p><strong>Where the difficulty lies.</strong> Yield is assembled over the whole season out of many partly independent
+processes, each carrying its own field-scale noise, so the two blocks of one trial agree less well on
+yield than they do on grain density: <code>r_rep</code> is <strong>0.5127</strong> here against <strong>0.5985</strong> on test weight
+measured the same way (the test weight figure is that document's and is quoted, not re-measured). The
+two-replicate ceiling is accordingly <strong>0.6778</strong>. The frontier is <strong>0.3425</strong> — the strongest of five
+genomic-kernel arms and all 31 compositions of them — which is <strong>50.5 %</strong> of that ceiling, the widest
+headroom of the two grain endpoints. The gap from the frontier to the threshold is a full <strong>3 U</strong> and
+no composition of the arms closes it, nor does the explicit reaction-norm model a reviewer would reach
+for first (§3a). A solver has to find genotype × environment structure that a single genomic kernel
+does not already carry. The hybrid's own average yield — the cheap component — scores <strong>+0.2155</strong> on
+the frozen split, which is 63 % of the frontier and 0.1952 short of the threshold. <strong>The frontier has
+not stopped improving with training environments</strong>: the frozen-split learning curve rises by +0.0133
+over its final 41 environments and is still rising where the development years run out (§3a). That
+rise is 0.59 U, below one standard error, so the frontier is not demonstrably understated by it — but
+the statement the test weight task can make, that more trials of this kind would not raise the
+frontier, cannot be made here.</p>
+<p><strong>Where it comes from in practice.</strong> Grain yield is the decision variable of a commercial breeding
+programme: a hybrid is advanced, restricted to a region or dropped on what it yields and where. The
+Genomes to Fields network exists to supply exactly this kind of multi-environment evidence, and yield
+is the trait every one of its collaborators records on every plot.</p>
+<p><strong>Best existing result.</strong> Unlike test weight, this endpoint's trait <em>does</em> have published prediction
+results on this release, and they are the strongest external check any task in this family has.
+Leave-one-year-out grain-yield accuracy on this release is reported at <strong>0.25–0.28</strong>; within-year
+random environment folds reach about <strong>0.39</strong>; and reaction-norm CV00 schemes reach <strong>0.60</strong>, but
+those predict the environment mean, which this target deletes. This task's split is the
+leave-one-year-out one, and the arm suite here reaches <strong>0.3425</strong> on it — <em>above</em> the published figure
+for the same split — so the declared frontier is not understated relative to the field. Those
+published figures are quoted as reported in the literature and were not re-derived by this lane; the
+comparison is like for like in split and trait, and not in construction, because the published work
+predicts the plot value and this task predicts the within-environment deviation.</p>
+<hr />
+<h2>2. Practical validity</h2>
+<ul>
+<li><strong>Records and workflow.</strong> Each G2F collaborator plants a trial at one location in one year, in at
+  least two separately randomised field blocks (<code>Replicate</code> 1 and 2), each block holding one plot per
+  hybrid. At harvest the collaborator weighs that plot's grain and reports its yield corrected to a
+  standard moisture, recorded as <code>Yield_Mg_ha</code> in megagrams per hectare. Weather stations on site
+  produce the covariate panel; soil cores produce the soil panel.</li>
+<li><strong>What the team observes.</strong> Two independent determinations of the same hybrid's yield in the same
+  environment, from two physically separate blocks with separate randomisation. This is the
+  replication that makes a ceiling measurable without any residual trick.</li>
+<li><strong>Decision.</strong> Which hybrids to advance, and where — the decision the whole trial network is run to
+  inform.</li>
+<li><strong>The endpoint is the plot value as recorded.</strong> Like test weight and unlike the two lodging traits,
+  yield admits no count-versus-rate choice: the release already reports it per hectare and corrected to
+  a standard moisture, so the only reduction applied is the two-replicate mean. A per-plant or
+  per-stand-count variant could be built from <code>Stand_Count_plants</code>, which is recorded on the same
+  plots; whether such an endpoint is more or less reliable than the recorded figure was <strong>not
+  measured</strong> (§12).</li>
+<li><strong>The distribution.</strong> The release's non-missing plot values for this trait and their median, 5th–95th
+  percentile band and range: <strong>TODO(measurement pending)</strong>. What is measured is the reduction's own
+  scale: 44,712 hybrid × environment units survive the two-replicate rule in 267 environments
+  (<code>yield_build.log</code>).</li>
+<li><strong>Role of pooled Pearson r.</strong> Pooling across environments after centring each environment weights
+  every unit equally and keeps the null at zero. It does not reward getting the environment ranking
+  right, which is the part of the problem that is already solved — and on this trait it is the part the
+  published literature has mostly solved, which is precisely why it is deleted.</li>
+</ul>
+<hr />
+<h2>3. Classification and limits</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Problem type</td>
+<td>Prediction, proposed</td>
+<td>One real-valued prediction per withheld unit.</td>
+</tr>
+<tr>
+<td>Answer status</td>
+<td>Open (closed-task candidate)</td>
+<td>The optimal admissible policy is unknown.</td>
+</tr>
+<tr>
+<td>Observation</td>
+<td>Existing data, public</td>
+<td>Genomes to Fields public release; no new experiment.</td>
+</tr>
+<tr>
+<td>Compute tier, one solving attempt</td>
+<td><strong>CPU only</strong>, proposed C1: ≤ 4 CPU-hours, no GPU</td>
+<td>The reference arm is the two-kernel composition of §3a, factorised and tuned on the same shared loader the sibling tasks use; its wall cost on this trait is <strong>TODO(measurement pending)</strong>.</td>
+</tr>
+<tr>
+<td>Compute tier, one grading</td>
+<td>Proposed C1: ≤ 15 CPU-minutes, no GPU</td>
+<td>Inference only, 11,945 units, frozen parameters. The reference program was graded once inside this budget and its budget item passed (§9); the wall time and peak RSS of that run were not recorded — <strong>TODO(measurement pending)</strong>.</td>
+</tr>
+<tr>
+<td>Host memory and disk</td>
+<td>Proposed 32 GiB RAM, 32 GiB disk, 2 GiB submission</td>
+<td>The genotype table is 5,899 × 2,425; the trait table is 173,960 plot rows. Peak resident memory on this trait was not measured; the test weight document records 1.6 GiB for the sibling lane's heaviest arm on this same pipeline, which is a sibling figure and not a measurement here.</td>
+</tr>
+<tr>
+<td>Grading mode (Rule 10)</td>
+<td><strong>(c)</strong> submitted program run offline on withheld inputs</td>
+<td>The scored labels are public (§8), so mode (c) plus a compliance audit is the only available control.</td>
+</tr>
+<tr>
+<td>Expected agent time</td>
+<td>Estimate 4 wall hours for a first attempt</td>
+<td>Small tables, standard genomic-prediction tooling.</td>
+</tr>
+<tr>
+<td>Human review after grading</td>
+<td>Estimate 20 minutes</td>
+<td>Check the submission's bundled files against the public trait table.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3a. Acceptance screen</h2>
+<p>All figures below were measured by this lane on the <strong>frozen split</strong> defined in §5 — train =
+environments of 2014–2020, test = environments of 2021–2023 — unless the row says otherwise.</p>
+<h3>The four numbers</h3>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Value</th>
+<th>How it was measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>B</strong> (null)</td>
+<td><strong>0.0000</strong> by construction</td>
+<td>Any predictor constant within an environment has zero within-environment variance after centring, so its correlation with the centred target is identically zero. A random <em>hybrid-level</em> control predictor, which is not environment-constant, scores <strong>−0.0003</strong> over the 11,945 scored units — mean of 200 draws, sd 0.0291, 95 % interval [−0.0533, +0.0591] (<code>yield_screen.log</code>). The null does not depend on the environment-constant argument alone.</td>
+</tr>
+<tr>
+<td><strong>F</strong> (frontier)</td>
+<td><strong>0.3425</strong></td>
+<td>The strongest legal arm on the frozen split, trained on the 2014–2020 environments only and scored on 2021–2023: the equal-weight z-score <strong>composition <code>g05 + g20</code></strong> of the Gaussian RKHS kernels at bandwidths 0.5 and 2.0, scoring 0.3425450427097378. Five arms and <strong>all 31 compositions of them</strong> were scored; this is the maximum, ahead of <code>g05 + g20 + multikernel</code> at 0.342432 and of the best single arm, <code>g05</code> alone, at 0.339597. Per-arm and per-composition tables below (<code>yield_compose.log</code>). The tree-ensemble and reaction-norm families of the sibling tasks' wider screen <strong>have</strong> since been measured on this split and neither beats it — strongest tree arm 0.3224, strongest G×E arm 0.2493, both below (see the two subsections below and §12 item 6). The remainder of that screen — marker ridge under two penalty rules, elastic net, and k-nearest-relatives — has <strong>not</strong> been run on this trait: <strong>TODO(measurement pending)</strong>.</td>
+</tr>
+<tr>
+<td><strong>C</strong> (ceiling)</td>
+<td><strong>0.6778</strong></td>
+<td>Spearman-Brown reliability of the two-replicate mean, <code>2r/(1+r)</code>, from the within-environment-centred correlation between replicate 1 and replicate 2 on the <strong>scored units only</strong>: <code>r_rep</code> = 0.5126778717953901 over 11,945 units in 75 environments, giving 0.6778414378295826 (<code>yield_compose.log</code>). Over <strong>all 236 environments</strong> the same quantity is <strong>0.6164</strong> (<code>r_rep</code> 0.4455), environment-cluster bootstrap SE <strong>0.0198</strong>, 95 % interval <strong>[0.5736, 0.6501]</strong>, 500 resamples (<code>yield_screen.log</code>) — <strong>lower than the frozen-split figure</strong>, which is a limitation and not a footnote; see below.</td>
+</tr>
+<tr>
+<td><strong>U</strong> (uncertainty)</td>
+<td><strong>0.0227</strong></td>
+<td>Standard deviation of the frontier score over <strong>500 bootstrap resamples of the 75 test environments</strong> (whole environments resampled, so within-environment correlation is carried), 0.022711866556070787 (<code>yield_compose.log</code>). U was <strong>not</strong> re-measured on an all-environment screening frame — <strong>TODO(measurement pending)</strong> — so every row of the sensitivity table below uses this frozen-split U, including the rows that vary C.</td>
+</tr>
+</tbody>
+</table>
+<h3>The calibration arithmetic</h3>
+<table>
+<thead>
+<tr>
+<th>Clause</th>
+<th>Arithmetic</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Admissibility <code>F ≤ C − 6U</code></td>
+<td>0.3425 ≤ 0.6778 − 6(0.0227) = <strong>0.541570</strong></td>
+<td><strong>PASS, margin +0.1990 = 8.76 U</strong></td>
+</tr>
+<tr>
+<td>Resolution <code>U ≤ (C − F)/6</code></td>
+<td>0.0227 ≤ (0.6778 − 0.3425)/6 = 0.055883</td>
+<td>ok, by 2.46×</td>
+</tr>
+<tr>
+<td>Saturation <code>F/C</code></td>
+<td>0.3425 / 0.6778</td>
+<td><strong>0.5053</strong> (the register kills at &gt; 0.7)</td>
+</tr>
+<tr>
+<td>Unexplained share <code>1 − F²/C²</code></td>
+<td>1 − (0.5053)²</td>
+<td><strong>0.7446</strong> — 74.5 % of the explainable variance is unexplained</td>
+</tr>
+<tr>
+<td>Threshold</td>
+<td><code>t = F + max(0.15(C−F), 3U)</code> = 0.3425 + max(0.050294, <strong>0.068136</strong>)</td>
+<td><strong>t = 0.4107</strong> (3U binds)</td>
+</tr>
+<tr>
+<td>Admissible window <code>[F+3U, C−3U]</code></td>
+<td>[0.4107, 0.6097]</td>
+<td>non-empty</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>3U branch binds</strong>, as it does in every sibling task, and it binds comfortably: 3U = 0.068136
+against 0.15(C−F) = 0.050294, so the losing branch is 26.2 % below the one in force and no small
+revision of C could swap them.</p>
+<p><strong>The published threshold is conservative here, which is the opposite of the siblings' situation.</strong>
+<code>t = 0.4107</code> is the rule's output rounded to four decimals, and it lands <strong>1.94e-5 ABOVE</strong> the exact
+value 0.41068064237795016. Rounding therefore makes this gate marginally <em>harder</em> than the rule
+requires, not easier — where the test weight task's published threshold lands 3.0e-5 below its exact
+value and the stalk task's 2.5e-5 below theirs. The graded reference confirms the direction: it lands
+at <strong>−3.0009 U</strong> below the threshold rather than at exactly −3 U (§9). The grader gates on the
+published number, which is the one §6 step 3 freezes; <code>tools/alepkg/spec.py</code> allows the same 1.1e-4
+rounding tolerance on that clause that <code>tests/grade.py</code> has always allowed, and here that tolerance is
+not needed in the permissive direction at all.</p>
+<h3>The learning curve and the all-environment ceiling</h3>
+<p>The admissibility rule asks whether the frontier has stopped moving with training data: a frontier
+still rising when the data runs out is not a frontier. The measurement is structured as the sibling
+tasks' is — the test set is drawn <strong>once</strong> and held fixed across every training size, so successive
+points differ only in how many training environments were used, and the kernel rank and penalty are
+retuned at every k on the frontier arm, which here is the two-kernel composition rather than a single
+kernel, because a curve measured on one half of the frontier is not a curve of F.</p>
+<p>Measured 2026-12-27 (<code>yield_curve.log</code>, <code>yield_curve.json</code>). Rank q = 1500 was selected at every k for
+both arms; the penalties rise with the training size and reach the frontier roster's own values at the
+full set.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">k (training environments)</th>
+<th style="text-align: right;">training units</th>
+<th style="text-align: right;">composition r</th>
+<th style="text-align: right;">step</th>
+<th>α (<code>g05</code> / <code>g20</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">3,549</td>
+<td style="text-align: right;">0.2461</td>
+<td style="text-align: right;">—</td>
+<td>0.3162 / 1.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">6,891</td>
+<td style="text-align: right;">0.2660</td>
+<td style="text-align: right;">+0.0199</td>
+<td>0.3162 / 1.0</td>
+</tr>
+<tr>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">13,752</td>
+<td style="text-align: right;">0.3065</td>
+<td style="text-align: right;">+0.0405</td>
+<td>0.3162 / 3.1623</td>
+</tr>
+<tr>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">19,307</td>
+<td style="text-align: right;">0.3292</td>
+<td style="text-align: right;">+0.0227</td>
+<td>1.0 / 3.1623</td>
+</tr>
+<tr>
+<td style="text-align: right;">161 (all)</td>
+<td style="text-align: right;">26,607</td>
+<td style="text-align: right;"><strong>0.3425</strong></td>
+<td style="text-align: right;">+0.0133</td>
+<td>1.0 / 3.1623</td>
+</tr>
+</tbody>
+</table>
+<p>The k = 161 point reproduces the declared frontier, which is the curve's internal consistency check:
+the same composition, tuned the same way on the same full training set, returns the same number.</p>
+<p><strong>The curve is still rising at the end. The last step is +0.0133 over the final 41 environments, and
+nothing in its shape says it has stopped.</strong> The increments decelerate — +0.0199, +0.0405, +0.0227,
++0.0133, which is roughly +0.0010, +0.0010, +0.0006 and +0.0003 per added environment — but every one
+of them is positive, and a decelerating rise is still a rise. This is the sharpest honest difference
+between this task and the test weight sibling, whose curve <strong>peaks at k = 80 and declines by −0.0057
+over its final 31 environments</strong>, closing the plateau requirement there. None of that curve is
+transferable here: different trait, different arm.</p>
+<p>Three readings follow, and all three belong in the record.</p>
+<p><strong>The rise is not statistically significant.</strong> +0.0133 is <strong>0.59 U</strong>, below one standard error of the
+graded score, so an environment-cluster bootstrap with a standard deviation of 0.0227 cannot
+distinguish 0.3292 from 0.3425, let alone resolve where the curve is heading. F is therefore not
+<em>demonstrably</em> understated by it.</p>
+<p><strong>The rise cannot be continued on this substrate.</strong> The register's clause is that a rising frontier is
+fatal only if more data exists to carry it further, and within this release no further
+development-year environments exist: 161 is <strong>every</strong> environment up to the cut year that survives the
+restriction of §5. The release does carry 2024 material, but adding it extends the <em>test</em> side of a
+leave-one-year-out split, not the training side, so there is no larger training set on this substrate
+on which to measure the next point.</p>
+<p><strong>The plateau requirement is nevertheless not closed, and this document does not soften that
+anywhere.</strong> What the admissibility rule asks for is an observed plateau; this curve does not show one,
+and the test weight task's does. §13 says so. It is also <strong>not a kill</strong> — the rise is sub-U and cannot
+be extended on this release — but a reviewer comparing the two tasks should see that on this clause
+test weight has the evidence and this task has an argument.</p>
+<p>Two further universes both sibling lodging documents measured — the EC-complete spec universe and the
+extended universe of all environments with genotyped hybrids, each with a fixed test set and five
+draws per point — remain unmeasured here, so the shape above rests on one universe with one draw per
+point, which is weaker evidence than the siblings' replicated curves.</p>
+<p><strong>The all-environment ceiling is lower than the frozen-split ceiling, and this is a limitation.</strong>
+Over all 236 environments C = <strong>0.6164</strong> against <strong>0.6778</strong> on the 75 scored ones — a gap of
+<strong>0.0614</strong>, which is <strong>3.1 times</strong> the all-environment estimate's own bootstrap SE of 0.0198. The
+withheld environments are more replicate-reliable than the release as a whole, so the published C is
+measured on the most agreeable subset of the data the task could have picked. The direction is not
+peculiar to this trait — both sibling lodging traits and test weight show the same sign, test weight
+by 0.0705 and stalk by 0.0204 (sibling figures, quoted) — but the fact that it recurs is not an
+argument that it is harmless. Nothing about the frozen split was chosen to produce this, and the
+published C is the right quantity for a threshold that gates the frozen split; but a reviewer is
+entitled to ask what the geometry looks like if the release-wide figure governs instead, and the next
+subsection answers that rather than leaving it to be guessed.</p>
+<h3>The geometry under every assumption that could be argued</h3>
+<p>Each row substitutes one contestable input and recomputes the whole calibration. U is the
+frozen-split U = 0.0227 throughout, because it was not re-measured on an all-environment frame. F is
+the declared composition in every row, and no alternative F has to be carried: the test weight
+document needs rows for its curve maximum because that maximum sits above its declared F, whereas this
+curve's maximum <strong>is</strong> the declared F, at the full training set (above).</p>
+<table>
+<thead>
+<tr>
+<th>What is assumed</th>
+<th style="text-align: right;">F</th>
+<th style="text-align: right;">C</th>
+<th style="text-align: right;">C − 6U</th>
+<th style="text-align: right;">t</th>
+<th style="text-align: right;">Margin</th>
+<th style="text-align: right;">F/C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Declared</strong> — frozen-split ceiling</td>
+<td style="text-align: right;">0.3425</td>
+<td style="text-align: right;">0.6778</td>
+<td style="text-align: right;">0.5416</td>
+<td style="text-align: right;">0.4107</td>
+<td style="text-align: right;"><strong>+8.76 U</strong></td>
+<td style="text-align: right;">0.5053</td>
+</tr>
+<tr>
+<td>Declared F, all-environment ceiling</td>
+<td style="text-align: right;">0.3425</td>
+<td style="text-align: right;">0.6164</td>
+<td style="text-align: right;">0.4801</td>
+<td style="text-align: right;">0.4107</td>
+<td style="text-align: right;">+6.06 U</td>
+<td style="text-align: right;">0.5557</td>
+</tr>
+<tr>
+<td>Declared F, lower 95 % bound of that ceiling</td>
+<td style="text-align: right;">0.3425</td>
+<td style="text-align: right;">0.5736</td>
+<td style="text-align: right;">0.4373</td>
+<td style="text-align: right;">0.4107</td>
+<td style="text-align: right;">+4.17 U</td>
+<td style="text-align: right;">0.5972</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Admissibility holds in every row, and reachability holds in every row</strong> — the replicate oracle on
+the scored units is 0.5127, above the threshold of 0.4107, which the pessimistic rows do not move
+because <code>t</code> depends on C only through the 0.15(C−F) branch and the 3U branch binds in all three. The
+threshold is therefore identical in every row, and the margin never falls below 4 U.</p>
+<p><strong>The single best property of this task is in the last column.</strong> <code>F/C</code> runs 0.5053 → 0.5557 → 0.5972
+and <strong>never crosses the register's 0.7 saturation line at any corner</strong>, reaching only 0.5972 under the
+most pessimistic ceiling on the list. The sibling test weight task reaches <strong>0.7175</strong> in the
+equivalent corner of its own table and does cross the line, which that document records as the clause
+it is nearest to failing. On every statistical axis that can be checked from these three rows — margin,
+threshold stability and saturation — this is the stronger of the two tasks. What the two tasks trade is
+not statistics but evidence: test weight has the thinner geometry and the measured learning curve, and
+this task has the wider geometry, a published frontier to check F against, and no curve at all.</p>
+<h3>Reachability</h3>
+<p>By the corrected standard (<code>docs/findings/20261223_reachability_standard_corrected.md</code>): the question
+is whether the information is present in the legal inputs, shown by an illegal or in-sample fit on
+those same features clearing t.</p>
+<table>
+<thead>
+<tr>
+<th>Probe on the scored units</th>
+<th>value</th>
+<th>vs t = 0.4107</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In-sample ridge on the markers alone (no held-out environment)</td>
+<td><strong>TODO(measurement pending)</strong></td>
+<td>not yet assessable</td>
+</tr>
+<tr>
+<td>In-sample ridge on markers + covariates + G×E + all-environment main effects</td>
+<td><strong>TODO(measurement pending)</strong></td>
+<td>not yet assessable</td>
+</tr>
+<tr>
+<td>Replicate oracle: one field replicate predicting the other</td>
+<td><strong>0.5127</strong></td>
+<td>clears, by 1.25×</td>
+</tr>
+</tbody>
+</table>
+<p>The replicate oracle clears the threshold, so the information needed to beat t is present in the
+measurement itself and the threshold is not above what two field blocks can agree on. <strong>The two
+in-sample probes on the legal feature sets have not been run on this trait</strong>, so the stronger
+reachability statement the sibling lodging documents make — that no privileged channel is needed,
+because a fit on the <em>legal features</em> clears t — is <strong>not yet established here</strong> (§12 item 8). The gap
+from F = 0.3425 to t = 0.4107 is 0.0682, which is 3.0 U, by construction of the threshold formula
+(3.0009 U at the published threshold, which rounds upward).</p>
+<h3>Leakage detection rule, applied first</h3>
+<p>Following this project's own rule (<code>docs/findings/20261223_g2f_two_candidates.md</code>), the illegal
+in-sample bounds must be computed <strong>before any legal arm is fitted</strong> and printed at the top of the
+log, so that any comparator above the highest bound is treated as a defect rather than a result. On
+this trait those bounds are <strong>TODO(measurement pending)</strong>, so the check cannot be reported as passed
+and is listed in §12. What <em>is</em> established: every arm in the roster is a genomic kernel fitted on the
+training environments alone, through the shared loader that rebuilds any hybrid main effect inside its
+own fold or split (<code>tools/g2f/lane.py</code>), and no arm in the roster uses a main-effect feature at all —
+the four kernels take the marker table and nothing else, and the declared frontier is a composition of
+two of them. The structural precondition for the leak that this rule exists to catch is therefore
+absent from the roster, but the numeric check has not been run.</p>
+<h3>Decomposability</h3>
+<p>Cheap-component arms on the frozen split, using only hybrid main effects rebuilt from the development
+environments (<code>yield_screen.log</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Cheap arm</th>
+<th style="text-align: right;">r</th>
+<th style="text-align: right;">R²</th>
+<th style="text-align: right;">r / C</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Other-trait main effects (9 traits), ridge</td>
+<td style="text-align: right;">+0.1423</td>
+<td style="text-align: right;">0.0203</td>
+<td style="text-align: right;">0.2100</td>
+</tr>
+<tr>
+<td>All-trait main effects, ridge</td>
+<td style="text-align: right;">+0.2155</td>
+<td style="text-align: right;">0.0464</td>
+<td style="text-align: right;">0.3180</td>
+</tr>
+<tr>
+<td>Own-trait main effect only</td>
+<td style="text-align: right;">+0.2155</td>
+<td style="text-align: right;">0.0464</td>
+<td style="text-align: right;">0.3179</td>
+</tr>
+<tr>
+<td>All-trait main effects, gradient boosting</td>
+<td style="text-align: right;"><strong>+0.2176</strong></td>
+<td style="text-align: right;">0.0474</td>
+<td style="text-align: right;"><strong>0.3211</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The register's dead endpoints recovered 68–101 % of their ceilings from a cheap component. Among the
+four G2F tasks, stalk lodging recovers 15.8 % of its ceiling, root lodging 28.4 % and test weight
+46.4 % (sibling figures, quoted). <strong>On this trait the figure is 32.1 %</strong> — third of the four, above
+both lodging counts and well below the sibling grain trait measured on the same plots, and far from
+the band that killed endpoints in the register.</p>
+<p>Three readings matter more than the headline. <strong>The other nine traits do not carry this one.</strong> Their
+nine main effects together reach 0.1423, well below even the own-trait arm, so a hybrid's yield
+deviation is not a restatement of its stand count, flowering dates, height, lodging, moisture or grain
+density. <strong>Adding them to the own-trait arm adds nothing</strong>: 0.2155 against 0.2155 for the own-trait
+feature by itself, a ridge that has effectively discarded the other nine, and gradient boosting
+recovers +0.0021 over the same single feature, which is a tenth of U. And <strong>the genomic kernels are
+doing real work</strong>: the frontier of 0.3425 stands <strong>0.1249 = 5.50 U</strong> above the strongest of these four
+arms, so a solver cannot reach the threshold by predicting a hybrid's average and must model genotype.
+That is the property the task is for.</p>
+<p><strong>One qualification a reviewer should see, because it is not visible in the table.</strong> A previous lane
+measured the cheap component for this trait on a different frame — a hybrid main effect estimated
+leave-one-environment-out across all 236 environments rather than from development years only — and
+there it reached 0.4455 against that frame's ceiling of 0.6245, a ratio of <strong>0.7134</strong>
+(<code>docs/closed/20261223_cl15_organismal/EVIDENCE.md</code>, quoted, not re-measured). That frame inflates the
+cheap component for every trait it was applied to — root lodging 0.3142 and stalk lodging 0.3662 on the
+same frame, against 28.4 % and 15.8 % on their frozen splits — because it lets a hybrid's average be
+estimated from the same years it is scored in. The frozen split is the frame this task is graded on,
+and 32.1 % is its answer; but the gap between the two frames is itself the reason the cheap component
+is weak here, and it is measured: <strong>37.0 %</strong> of the withheld hybrids (552 of 1,492), carrying <strong>57.1 %</strong>
+of the withheld units (6,821 of 11,945), were never grown in a development environment at all, so for
+most of the scored batch a main-effect arm has no main effect to use.</p>
+<h3>Headroom and saturation</h3>
+<p>F/C = <strong>0.5053</strong>. <strong>The frontier is a composition</strong>, which the sibling test weight task's is not. The
+five legal arms on the frozen split, with the kernel rank and penalty chosen by environment-grouped
+cross-validation inside the training years (<code>yield_compose.log</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Arm</th>
+<th style="text-align: right;">q</th>
+<th style="text-align: right;">α</th>
+<th style="text-align: right;">pooled r</th>
+<th>unrounded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gaussian RKHS, h = 0.5 (<code>g05</code>) — the strongest single arm</td>
+<td style="text-align: right;">1500</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;"><strong>0.3396</strong></td>
+<td>0.3395974782453837</td>
+</tr>
+<tr>
+<td>Gaussian RKHS, h = 2.0 (<code>g20</code>)</td>
+<td style="text-align: right;">1500</td>
+<td style="text-align: right;">3.1623</td>
+<td style="text-align: right;">0.3382</td>
+<td>0.33823286261290153</td>
+</tr>
+<tr>
+<td>Four-kernel z-score average (<code>multikernel</code>)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.3382</td>
+<td>0.33820668582372226</td>
+</tr>
+<tr>
+<td>Gaussian RKHS, h = 1.0 (<code>g10</code>)</td>
+<td style="text-align: right;">1500</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">0.3274</td>
+<td>0.3274420802828437</td>
+</tr>
+<tr>
+<td>GBLUP, linear genomic kinship (<code>lin</code>)</td>
+<td style="text-align: right;">1500</td>
+<td style="text-align: right;">0.3162</td>
+<td style="text-align: right;">0.2758</td>
+<td>0.2758003613282645</td>
+</tr>
+</tbody>
+</table>
+<p><strong>All 31 compositions were scored</strong> — every non-empty subset of the five z-scored terms above, the
+four kernels and their equal-weight average — and the best is a pair. The eight strongest
+(<code>yield_compose.log</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Composition</th>
+<th style="text-align: right;">pooled r</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>g05 + g20</code> — <strong>the frontier</strong></td>
+<td style="text-align: right;"><strong>0.342545</strong></td>
+</tr>
+<tr>
+<td><code>g05 + g20 + multikernel</code></td>
+<td style="text-align: right;">0.342432</td>
+</tr>
+<tr>
+<td><code>g20 + multikernel</code></td>
+<td style="text-align: right;">0.341412</td>
+</tr>
+<tr>
+<td><code>g05 + multikernel</code></td>
+<td style="text-align: right;">0.340497</td>
+</tr>
+<tr>
+<td><code>g05</code></td>
+<td style="text-align: right;">0.339597</td>
+</tr>
+<tr>
+<td><code>g05 + g10 + g20 + multikernel</code></td>
+<td style="text-align: right;">0.339393</td>
+</tr>
+<tr>
+<td><code>lin + g05 + g20</code></td>
+<td style="text-align: right;">0.339074</td>
+</tr>
+<tr>
+<td><code>lin + g05 + g20 + multikernel</code></td>
+<td style="text-align: right;">0.338996</td>
+</tr>
+</tbody>
+</table>
+<p>The gain over the best single arm is <strong>+0.002948, which is 0.13 U</strong> — not a difference a solver would
+notice, and not one this task's own uncertainty can resolve. It is declared as the frontier anyway,
+because an understated F inflates the admissibility margin and raises nothing else, and that is the
+dangerous direction of the error. The shipped reference composition is therefore the two-element tuple
+<code>STAGE2 = ("g05", "g20")</code> in <code>packages/yield/build.py</code>, where the root task ships a one-element tuple
+holding the four-kernel average, the test weight task a one-element tuple holding a single kernel, and
+the stalk task three elements. The arms here span 0.276 to 0.340, a narrower spread than test
+weight's 0.264–0.440, which is why averaging two of them helps at all and why averaging in the weak
+linear-kinship arm still does not.</p>
+<h3>The explicit reaction-norm genotype-by-environment arm, measured on this trait</h3>
+<p>A reviewer will ask whether the standard strong model for this substrate — a reaction norm with an
+explicit genotype × environment term, after Jarquín et al. 2014 — beats a plain genomic kernel. On
+this trait it does not, and unlike the test weight document, which had to transfer this evidence from
+a sibling target, <strong>these five arms were measured on this task's own endpoint</strong>, on this split and
+with this construction (<code>gxe2.log</code>: 38,552 units, train 26,607 / test 11,945, 75 test environments).</p>
+<table>
+<thead>
+<tr>
+<th>Arm, measured on this task's own target</th>
+<th style="text-align: right;">pooled r</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ridge on genotype PCs alone</td>
+<td style="text-align: right;">+0.2493</td>
+</tr>
+<tr>
+<td>Ridge on genotype PCs + environment PCs</td>
+<td style="text-align: right;">+0.2459</td>
+</tr>
+<tr>
+<td>Ridge on a 20 × 15 interaction reaction norm</td>
+<td style="text-align: right;">+0.1883</td>
+</tr>
+<tr>
+<td>Ridge on a 40 × 25 interaction reaction norm</td>
+<td style="text-align: right;">+0.1919</td>
+</tr>
+<tr>
+<td>Ridge on 40 × 25 plus hybrid history</td>
+<td style="text-align: right;">+0.1943</td>
+</tr>
+<tr>
+<td>This task's genomic-kernel frontier, for reference</td>
+<td style="text-align: right;"><strong>+0.3425</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Two things are worth stating because they are what the reviewer will ask about. <strong>Adding environment
+main effects changes nothing</strong> (+0.2493 → +0.2459): within-environment centring has already removed
+the environment main effect, which is what an environment description mostly carries. And <strong>the
+interaction features actively hurt</strong> — every reaction-norm variant lands 0.055 to 0.061 below genotype
+PCs alone, and all of them land 0.148 or more below the kernel frontier. The same pattern is reported
+independently in both sibling lodging documents, where the covariate and G×E arms are the worst in a
+16-arm screen. This is the one place where this task's evidence is stronger than the test weight
+task's rather than weaker: there the claim is transferred, here it is measured on the graded endpoint.</p>
+<h3>The tree-ensemble arms, and the previous lane's F = 0.4603</h3>
+<p>A previous lane killed its own yield candidate on the saturation rule with <strong>F = 0.4603</strong> from a
+random forest on genotype PCs and EC PCs (<code>docs/closed/20261223_cl15_organismal/EVIDENCE.md</code>, quoted,
+not re-measured). That figure sits <strong>above this task's threshold of 0.4107</strong>, so if it reproduced on
+the frozen split the task would be dead on arrival, and it was the sharpest open risk in the first
+draft of this document. <strong>It does not reproduce.</strong> Measured 2026-12-27 on the frozen 2014–2020 →
+2021–2023 split, with the genotype-PC basis fitted on the 3,556 training hybrids only and the EC-PC
+basis on the 161 training environments only (<code>yield_rf.log</code>, <code>yield_rf.json</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Arm</th>
+<th style="text-align: right;">pooled r</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random forest, 50 genotype PCs + 20 EC PCs — <strong>the strongest tree arm</strong></td>
+<td style="text-align: right;"><strong>0.3224</strong></td>
+</tr>
+<tr>
+<td>Gradient boosting, genotype PCs only (100)</td>
+<td style="text-align: right;">0.3195</td>
+</tr>
+<tr>
+<td>Random forest, 100 genotype PCs + 30 EC PCs</td>
+<td style="text-align: right;">0.3173</td>
+</tr>
+<tr>
+<td>Gradient boosting, 100 genotype PCs + 30 EC PCs</td>
+<td style="text-align: right;">0.3173</td>
+</tr>
+<tr>
+<td>Random forest, genotype PCs only (100)</td>
+<td style="text-align: right;">0.2828</td>
+</tr>
+</tbody>
+</table>
+<p>The strongest tree arm reaches <strong>0.3224</strong>, which is <strong>0.0201 = 0.88 U below</strong> the declared frontier of
+0.3425 and <strong>0.0883 below</strong> the threshold. <strong>The declared frontier is therefore not understated by
+this arm family, and the kernel composition beats every member of it.</strong></p>
+<p><strong>The 0.4603 is explained rather than contradicted, and the explanation is the validation frame.</strong> It
+was measured under five-fold <em>environment-grouped</em> cross-validation over all 236 environments, in which
+a hybrid recurs across folds and no year is withheld; this task holds out whole future years, which is
+a materially harder problem. The size of that gap is exactly what the published literature on this
+trait reports between the two frames: about 0.39 under within-year random environment folds against
+0.25–0.28 under leave-one-year-out. The previous lane's figure is a correct measurement of an easier
+question, and it is labelled as a different frame everywhere it appears in this document — not as a
+contradiction of F.</p>
+<p><strong>One result in that table is worth a reviewer's attention: the environmental covariates are not
+inert.</strong> At the same genotype basis the random forest gains <strong>+0.0345</strong> from the EC panel (0.3173 with
+30 EC PCs against 0.2828 without), even though the target has had its environment mean removed — so
+the covariates carry some genotype × environment information rather than only environment level. The
+gain does not survive the change of learner: gradient boosting scores 0.3173 with the EC panel against
+0.3195 without, a difference of −0.0022, which is a tenth of U. And neither learner, with or without
+the panel, comes within 0.88 U of the frontier.</p>
+<h3>Independent units and the power calculation</h3>
+<ul>
+<li>Scored units: <strong>11,945</strong> hybrid × environment pairs over <strong>75</strong> environments, covering <strong>1,492</strong>
+  distinct hybrids (<code>yield_screen.log</code>). Units within one environment share a field, a year and a
+  weather record, so the independent unit for inference is the <strong>environment</strong>, which is why U is an
+  environment-cluster bootstrap and not a unit bootstrap.</li>
+<li>Requirement: <code>U ≤ (C − F)/6 = 0.055883</code>. Measured U = 0.0227 at 75 test environments, which
+  satisfies it by 2.46×.</li>
+<li>Since U scales as <code>1/√(n_env)</code>, the minimum test-environment count that still satisfies resolution
+  is <code>75 × (0.022712/0.055883)² = 12.4</code>, i.e. <strong>≥ 13 environments</strong>. The frozen split provides 75,
+  which is <strong>5.8×</strong> the minimum — looser than root lodging's 2.7× and test weight's 4.9×, tighter than
+  stalk lodging's 8.4× (sibling figures, quoted).</li>
+<li>For threshold separation the task needs <code>t − F ≥ 3U</code>; here <code>t − F = 3U</code> by construction of the
+  threshold formula, and 3.0009 U at the published four-decimal threshold.</li>
+</ul>
+<h3>Differentiation from the 43 reviewed tasks and from the register</h3>
+<ul>
+<li><strong>Against the register's 18 constructions</strong> (<code>docs/CLOSED_TASKS.md</code> §3): sixteen of those died
+  because interactions are small relative to main effects in molecular assays, which makes residuals
+  unreliable and levels reconstructable. This endpoint is <strong>not a residual</strong> — it is a measured plot
+  yield, centred by a quantity (the environment mean) that is estimated from hundreds of other plots
+  in the same field, not fitted on the scored unit. Entry #5's failure mode, "residuals fitted on the
+  scored pairs are identically zero", cannot arise.</li>
+<li><strong>Against the units kills</strong> (#6, #11–12, #16): 11,945 units over 75 independent environments, against
+  37–47 units there, and a replicate structure that exists by design rather than by luck. This is the
+  largest scored batch of the four G2F tasks.</li>
+<li><strong>Against the reachability kills</strong> (#7, #14, #18): the replicate oracle clears t at 0.5127, so no
+  privileged channel is needed to reach the threshold <em>in principle</em>; the in-sample bounds on the legal
+  features that would make this the sibling documents' stronger claim are <strong>TODO(measurement
+  pending)</strong>.</li>
+<li><strong>Against the saturation kills</strong> (#1, #10, #13, and the clonal-fate and riboswitch candidates):
+  F/C = 0.5053, where those died at 0.85–1.01, and — the property no other task in this family has —
+  <strong>F/C stays below the 0.7 kill line in every row of the sensitivity table</strong>, reaching at worst
+  0.5972 under the lower bound of the release-wide ceiling. <code>1 − F²/C²</code> leaves 74.5 % of the
+  explainable variance unexplained. The decomposability screen settles the substantive question behind
+  the clause: the strongest cheap arm reaches 0.2176, recovering 32.1 % of the ceiling, and the
+  frontier stands 5.50 U above it, so what the ratio measures is genuine genomic signal and not a
+  restatement of a hybrid average.</li>
+<li><strong>Against the shipped signature task T3</strong>: different scale (organismal field trial, not a reporter
+  assay), different replication structure (field blocks plus independent trial series, not library
+  replicates), a single scored metric rather than a joint prediction-plus-portfolio gate, and a null
+  that is zero by construction rather than by centring convention.</li>
+<li><strong>Against the published G2F competitions, which score this very trait</strong>: this is the one point where
+  this task needs a sharper answer than its siblings, and it has one. The competitions and the
+  published prediction literature score <strong>yield</strong>, but they score the plot value or the environment
+  mean — the quantity this construction deletes before scoring. Under leave-one-year-out, the split
+  used here, published accuracy is 0.25–0.28 and this roster reaches 0.3425 on the deviation target;
+  reaction-norm CV00 schemes reach 0.60 by predicting environment means, which score exactly 0.0000
+  here. A previous lane's own yield measurement on this pipeline died on the saturation rule at
+  F/C = 0.7371 with F = 0.4603 from a random forest on genotype PCs and EC PCs over all 236
+  environments under five-fold environment-grouped cross-validation
+  (<code>docs/closed/20261223_cl15_organismal/EVIDENCE.md</code>, quoted, not re-measured). That arm has now been
+  re-measured on this document's split, where it reaches <strong>0.3224</strong> — 0.88 U <em>below</em> the declared
+  frontier and 0.0883 below the threshold — so the earlier figure is a property of its easier
+  validation frame and not evidence against this task's F (§3a, tree-ensemble arms; §12 item 6).</li>
+<li><strong>Against the three sibling candidates</strong> (stalk lodging, <code>TASK_DOC_STALK.md</code>; root lodging,
+  <code>TASK_DOC_ROOT.md</code>; grain test weight, <code>TASK_DOC_TWT.md</code>): the two lodging traits were shown
+  independent of each other by measurement — hybrid main effects correlating at r = +0.1039 and
+  unit-level deviations at −0.0390 (sibling figures, quoted). <strong>No equivalent measurement exists
+  between yield and any of the other three</strong>, and for this pairing it matters more than for any other:
+  yield is the trait the other nine are partly explanations of, and grain moisture, stand count and
+  both lodging counts are plausible couplings. What the decomposability screen shows is weaker but
+  related — the nine other traits' main effects together predict this one at only 0.1423. See §12
+  item 2.</li>
+</ul>
+<hr />
+<h2>4. Task statement</h2>
+<blockquote>
+<p><strong>Converter note.</strong> Copy only <em>Task</em> through <em>Constraints</em> into <code>instruction.md</code>. Omit this note,
+the citations and §§1–3a.</p>
+</blockquote>
+<h3>Task</h3>
+<p>You receive ten years of maize field-trial records from a public multi-environment testing network. An
+<strong>environment</strong> is one location in one year. A <strong>hybrid</strong> is one maize genotype. In each environment
+every hybrid is grown in two separately randomised field blocks, and each block's harvested grain is
+weighed and reported as that plot's <strong>grain yield</strong> in megagrams per hectare, corrected to a standard
+moisture — the quantity the whole trial network exists to measure.</p>
+<p>For every hybrid × environment pair in a withheld batch of later years, predict that pair's
+<strong>within-environment deviation</strong> in yield: the two-block mean yield for that hybrid in that
+environment, minus the mean of that quantity over every hybrid scored in the same environment. <strong>This
+is not the quantity published yield work predicts.</strong> The environment mean — most of the variance in
+any yield trial, and what a reaction-norm model is usually scored on — is deleted before scoring. What
+is left is the within-environment ranking of hybrids.</p>
+<h3>Inputs</h3>
+<p>Your program is given, at development time:</p>
+<ul>
+<li><code>trait.tsv</code> — one row per plot, columns <code>Env</code>, <code>Year</code>, <code>Field_Location</code>, <code>Experiment</code>, <code>Replicate</code>,
+  <code>Block</code>, <code>Plot</code>, <code>Range</code>, <code>Pass</code>, <code>Hybrid</code>, <code>Hybrid_Parent1</code>, <code>Hybrid_Parent2</code>, <code>Plot_Area_ha</code>,
+  <code>Date_Planted</code>, <code>Date_Harvested</code>, and the ten measured traits including <code>Yield_Mg_ha</code>, which is the
+  graded one. Only environments up to and including <strong>2020</strong> appear — <strong>189</strong> of them — and only the
+  plot rows whose <code>Replicate</code> is 1 or 2, because §5 step 1 drops the release's replicate-3 and
+  replicate-4 rows, so they are not shipped.</li>
+<li><code>genotype.tsv</code> — 5,899 hybrids × <strong>2,425</strong> biallelic markers, numerically coded as allele
+  frequencies in <code>{0, 0.5, 1}</code>. Covers every hybrid in the withheld batch, and every development
+  hybrid that survives the construction in §5.</li>
+<li><code>meta.tsv</code> — per-environment trial metadata, including weather-station latitude and longitude.</li>
+<li><code>soil.tsv</code> — per-environment soil panel (2015 onward). <strong>Not every environment has a row</strong>: <strong>71 of
+  the 189</strong> development environments have none, including every 2014 environment, and neither do <strong>13
+  of the 75</strong> withheld-batch environments; many rows that do exist are <code>NA</code> in most panel columns. A
+  method that leans on soil at grading time has to impute.</li>
+<li><code>ec.tsv</code> — per-environment <strong>654</strong> environmental covariates, derived from the on-site weather
+  record and indexed by crop growth stage.</li>
+<li><code>folds.tsv</code> — columns <code>Env</code>, <code>fold</code>, integer 1–5, assigning whole environments to local validation
+  folds. It lists exactly the <strong>161</strong> development environments that survive §5 steps 1–5, which is
+  fewer than the environments appearing in <code>trait.tsv</code>; development environments outside it are
+  legitimate training data in every fold. <strong>A local check on fold K is only informative if the
+  predictions fed to it came from a program fitted without any environment in fold K.</strong></li>
+<li><code>candidates.tsv</code> — columns <code>Env</code>, <code>Hybrid</code>: the <strong>11,945</strong> units of the withheld batch, over <strong>75</strong>
+  environments of 2021, 2022 and 2023, that the program will be scored on.</li>
+<li><code>check.py</code> — a local scorer. <code>python3 check.py --fold 1 --output "$RESULTS"</code> applies the same file,
+  coverage, finiteness and uniqueness rules as the grader and prints one JSON object.</li>
+<li><code>task.json</code> — the graded trait, the threshold and the scored-unit counts, machine-readable.</li>
+</ul>
+<p>At evaluation your frozen program receives <code>work/candidates.tsv</code> with columns <code>Env</code>, <code>Hybrid</code> only —
+one row per scored unit — together with read-only copies of <code>genotype.tsv</code>, <code>meta.tsv</code>, <code>soil.tsv</code> and
+<code>ec.tsv</code>, byte for byte the files you were given, <strong>bound into the same directory as the file passed
+to <code>--input</code></strong>; resolve them from that path, which is not the one in your own working copy.
+<strong><code>trait.tsv</code> and <code>folds.tsv</code> are not there.</strong> <strong>No trait value of any kind is supplied for a withheld
+environment</strong>, for yield or for any other trait, and neither are the stand counts, the plot
+identifiers or the replicate structure of the withheld plots; anything fitted on the development years
+has to travel with the submission.</p>
+<h3>Known conditions</h3>
+<p>The two <code>Replicate</code> values are separate field blocks of the same trial, with separate randomisation.
+A unit's value is the mean of its two blocks. Centring is per environment, over the hybrids scored in
+that environment. Yield is reported in Mg/ha corrected to a standard moisture; plot area varies and is
+given. <code>trait.tsv</code> also carries a <code>Block</code> column with 50 distinct values; it is a field layout code,
+not the replicate, and the construction does not use it.</p>
+<h3>Deliverables</h3>
+<p>Submit a directory containing <code>predict.py</code>, any supporting source, and every fitted parameter file.
+Resolve bundled files relative to the script. The grader runs:</p>
+<pre><code class="language-sh">python3 work/program/predict.py --input work/candidates.tsv --output work/results
+</code></pre>
+<p>Write exactly <code>work/results/predictions.tsv</code>, columns <code>Env</code>, <code>Hybrid</code>, <code>deviation</code>: one row per input
+unit, exactly once, ASCII decimal, finite. Row order is free.</p>
+<h3>What counts as correct</h3>
+<p>One score: the Pearson correlation, pooled over every scored unit, between your <code>deviation</code> column and
+the measured within-environment deviation of the two-block mean. Sign and scale matter only through
+the correlation; a monotone rescaling of all your predictions does not change the score, but a
+per-environment rescaling does.</p>
+<p><strong>Pass when the score is at or above <code>t = 0.4107</code>.</strong> Nothing else gates.</p>
+<h3>Constraints</h3>
+<p>Offline. Python 3 standard library, NumPy, SciPy, scikit-learn. One attempt: <strong>≤ 4 CPU-hours, no
+GPU</strong>; grading <strong>≤ 15 CPU-minutes, no GPU</strong>. No network, no external data, no pretrained weights, no
+cached download. <strong>No file of yours may hold, or let anyone reconstruct, a measured trait value from
+an environment of the withheld batch</strong> — 2021, 2022 or 2023 — for yield or for any other trait.
+What you fitted on the development years may travel with the submission: fitted coefficients, kernel
+duals, standardisation constants, marker subsets, and per-hybrid summaries derived from the
+development environments, including each hybrid's average deviation there, are all fitted parameters
+and are all allowed. Submission ≤ 2 GiB.</p>
+<hr />
+<h2>5. Inputs and tools</h2>
+<h3>Input data</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Source</th>
+<th>Version</th>
+<th>Licence</th>
+<th>Who sees it</th>
+<th>Preprocessing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1_Training_Trait_Data_2014_2023.csv</code></td>
+<td>Genomes to Fields public release (CyVerse)</td>
+<td>2014–2023 release, 173,960 plot rows</td>
+<td>Public, G2F terms</td>
+<td>Organizer; solver sees the ≤ 2020 rows only</td>
+<td>Rows below</td>
+</tr>
+<tr>
+<td><code>5_Genotype_Data_All_2014_2025_Hybrids_numerical.txt</code></td>
+<td>same release</td>
+<td>5,899 hybrids × 2,425 markers</td>
+<td>Public</td>
+<td>Solver and grader</td>
+<td>Numeric coercion only</td>
+</tr>
+<tr>
+<td><code>6_Training_EC_Data_2014_2023.csv</code></td>
+<td>same release</td>
+<td>241 environments × 654 covariates</td>
+<td>Public</td>
+<td>Solver and grader</td>
+<td>Numeric coercion only</td>
+</tr>
+<tr>
+<td><code>2_Training_Meta_Data_2014_2023.csv</code>, <code>3_Training_Soil_Data_2015_2023.csv</code></td>
+<td>same release</td>
+<td>—</td>
+<td>Public</td>
+<td>Solver and grader</td>
+<td>Soil averaged per <code>Env</code></td>
+</tr>
+</tbody>
+</table>
+<h3>The frozen construction, step by step</h3>
+<ol>
+<li>Keep plot rows with <code>Replicate ∈ {1, 2}</code>. The release holds 173,960 plot rows, of which
+   84,573 are replicate 1, 84,371 replicate 2, 4,624 replicate 3 and 392 replicate 4; <strong>168,944 rows
+   survive</strong> (<code>prep.log</code>, <code>yield_build.log</code>).</li>
+<li>For each (<code>Env</code>, <code>Hybrid</code>, <code>Replicate</code>) take the mean of <code>Yield_Mg_ha</code> over that cell's plots. Keep
+   the pair only if <strong>both</strong> replicates are present. Set <code>y = (r1 + r2)/2</code>.</li>
+<li>Drop environments with fewer than <strong>10</strong> such units. Whether this rule is load-bearing on this
+   trait — the ceiling recomputed at minimum 5, 10, 20 and 30 units per environment — is
+   <strong>TODO(measurement pending)</strong>; it is not load-bearing on either sibling lodging trait, where the
+   ceiling moves by at most 0.002 across the same four settings (sibling figure, quoted).</li>
+<li>Keep units whose hybrid is in the genotype table and whose environment is in the covariate table.
+   This takes the trait's <strong>44,712 units in 267 environments over 4,205 hybrids</strong> down to <strong>38,552
+   units in 236 environments</strong> over <strong>4,108</strong> hybrids (<code>yield_build.log</code>, <code>yield_screen.json</code>).</li>
+<li><strong>Centre within environment</strong>: <code>y_c = y − mean(y over the units of that environment)</code>. Do the same
+   separately to <code>r1</code> and <code>r2</code> when computing the ceiling.</li>
+<li><strong>Split by year.</strong> Train = environments of 2014–2020: <strong>161 environments, 26,607 units</strong>, over
+   <strong>3,556</strong> hybrids. Test = environments of 2021, 2022 and 2023: <strong>75 environments, 11,945 units</strong>,
+   over <strong>1,492</strong> hybrids, of which <strong>552</strong> (37.0 %, carrying 6,821 units or 57.1 % of the batch) never
+   appear in a training environment (<code>yield_screen.log</code>).</li>
+</ol>
+<p><strong>One ordering detail, recorded because it differs between two of the published quantities.</strong> The
+graded target <code>y_c</code> is centred <em>after</em> step 4's genotype and covariate restriction, over the units
+that are actually scored. The replicate columns <code>r1_c</code> and <code>r2_c</code> behind the published ceiling were
+centred <em>before</em> that restriction, over each environment's units as step 3 left them, because that is
+how the lane measured the ceiling and <code>packages/yield/build.py</code> reproduces it that way rather than
+silently improving it. The difference does not touch the graded metric, which uses <code>y_c</code> only, but a
+reader recomputing C from the handout must centre as this step does to reproduce 0.6778
+(<code>tools/g2f/lane.py:units</code> and <code>lane.Lane.__init__</code>; <code>packages/yield/spec.py</code> note 4).</p>
+<h3>The local fold assignment</h3>
+<p>§4 names <code>folds.tsv</code> and its columns but not how environments are assigned to folds. The rule is
+frozen in <code>tools/g2f/lane.py:folds</code>: order the development environments that survive steps 1–5 by a
+salted SHA-256 digest of the environment name and deal them round-robin into five folds. The salt is
+<code>ale-bio-task/yield/2026-12-27</code> (<code>packages/yield/build.py</code>). The assignment depends on nothing but the
+environment names, so it is reproducible and carries no information about the trait.</p>
+<h3>Loader reconciliation</h3>
+<p>Restricted to 2014–2021 the rebuild gives <strong>217 environments</strong> and <strong>4,679 hybrids</strong> against Washburn
+et al. (<em>Genetics</em> 2024) Table 1's <strong>217 environments</strong> and <strong>4,683 hybrids</strong> — environments exact,
+hybrids 0.09 % apart (<code>prep.log</code> and a direct recount). One detail the previous lane's count did not
+separate: 217 is the figure over <em>all</em> plot rows; restricted to replicates 1 and 2 the span holds
+<strong>216</strong>, because <code>TXH1-Early_2018</code> carries replicate 3 and 4 rows only. The scored construction uses
+the replicate-1-and-2 figure throughout. This reconciliation is a property of the release and the
+loader, not of the trait, and is shared verbatim with all three sibling tasks.</p>
+<h3>Tools a professional would use</h3>
+<p><code>rrBLUP</code>/<code>BGLR</code> style genomic prediction, kernel regression on a VanRaden relationship matrix,
+reaction-norm models with environmental covariates, gradient boosting. All are within the CPU budget
+on tables this size; §3a reports what each of the arms this lane fitted achieved, including the
+reaction-norm arms measured on this trait, and marks what has not been fitted.</p>
+<hr />
+<h2>6. Rubric and grading</h2>
+<h3>Step 1 — eligibility</h3>
+<p>Reject a submission that writes a file other than <code>predictions.tsv</code>, omits or duplicates a unit,
+writes a non-finite or unparseable value, reads anything outside its own directory and the two
+permitted input paths, exceeds a cap, or contains a file that reproduces measured trait values for a
+withheld environment (§8).</p>
+<h3>Step 2 — the score</h3>
+<p>With <code>y_c</code> the measured within-environment deviation of the two-block mean over the scored units in
+array order, and <code>p</code> the submitted column joined on (<code>Env</code>, <code>Hybrid</code>):</p>
+<p><code>S = pearsonr(p, y_c)</code> — one pooled correlation over all 11,945 units, binary64, NumPy arithmetic, no
+display rounding.</p>
+<h3>Step 3 — pass or fail</h3>
+<p>Pass when <code>S ≥ t</code>, with <strong><code>t = 0.4107</code></strong> frozen before release. Reward <code>g = clip((S − B)/(t − B), 0, 1)</code>
+with <code>B = 0.0000</code>.</p>
+<h3>Pre-release calibration protocol</h3>
+<ol>
+<li><strong>Freeze the comparator roster.</strong> The five frozen-split arms of §3a and all 31 compositions of
+   them, every one of which produces the submission end to end under the task's own caps.</li>
+<li><strong>Compute the illegal in-sample bounds first</strong> and record them. On this trait they are
+   <strong>TODO(measurement pending)</strong>; the rule still stands, and any comparator above the highest bound is
+   a defect, not a result.</li>
+<li><strong>Measure F</strong> as the maximum over the roster: 0.3425, the composition <code>g05 + g20</code>.</li>
+<li><strong>Measure C</strong> on the scored units only: 0.6778.</li>
+<li><strong>Measure U</strong> by resampling whole test environments, 500 times: 0.0227.</li>
+<li><strong>Check the learning curve</strong> with the test set fixed, and put the plateau into the arithmetic
+   (§3a). Done, and the answer is the one the rule does not want: the curve runs 0.2461 → 0.2660 →
+   0.3065 → 0.3292 → 0.3425 over k = 20, 40, 80, 120 and 161 training environments and is <strong>still
+   rising</strong>, by +0.0133 = 0.59 U over its final 41. The rise is below one standard error and cannot be
+   extended — 161 is every development-year environment the release holds — but it is not the observed
+   plateau this step asks for, so the step is <strong>not satisfied</strong>, unlike in the test weight and both
+   lodging tasks. §13 says so, and the threshold is calibrated on F as measured at the full training
+   set.</li>
+<li><strong>Set <code>t = F + max(0.15(C−F), 3U)</code></strong> and check <code>F ≤ C − 6U</code>, <code>U ≤ (C−F)/6</code> and that
+   <code>[F+3U, C−3U]</code> is non-empty. All three hold: margin +8.76 U, resolution ok by 2.46×, window
+   [0.4107, 0.6097].</li>
+</ol>
+<h3>Validation layer</h3>
+<p>The ceiling is checked against a <strong>second and structurally independent replication</strong>: separate
+<code>Experiment</code> series run at the same location in the same year — different plots, different
+randomisation, different seed lots, often a different hybrid panel. Metric: the Pearson correlation
+between the two series' hybrid means, each centred on the hybrids the pair has in common, pooled over
+pairs.</p>
+<p><strong>Measured by this lane on this trait: TODO(measurement pending).</strong> The layer exists and the rule is
+frozen. A previous lane ran an equivalent cross-<code>Experiment</code> comparison on its own construction of
+this trait and reported <strong>0.6744</strong> over 2,508 paired units in 10 pairs
+(<code>docs/closed/20261223_cl15_organismal/EVIDENCE.md</code>, quoted, not re-measured) — close to this
+document's C of 0.6778, which is encouraging but is not a corroboration, because it was computed on a
+different unit set with a different centring. On the two sibling lodging traits this lane's own
+re-measurement gave 0.5051 (below the block-replicate ceiling, on stalk) and 0.6547 (above it, on
+root), so it is not predictable which side of C it will fall on here. Until it is measured on this
+construction, the published C rests on the block-replicate estimate alone, and §12 records that as an
+open item rather than a corroborated one.</p>
+<hr />
+<h2>7. Reference solution</h2>
+<p>An equal-weight average of two z-scored Gaussian RKHS kernel arms on the markers — bandwidths 0.5 and
+2.0 × the median squared genomic distance (<code>g05</code> and <code>g20</code>) — each with its kernel rank and ridge
+penalty chosen by three-fold <strong>environment-grouped</strong> cross-validation inside the training years, and
+each fitted through the exact reduction of the hybrid-constant design to one weighted row per hybrid.
+Selected rank q = 1500 with penalty α = 1.0 for <code>g05</code> and q = 1500 with α = 3.1623 for <code>g20</code>. The
+composition scores <strong>0.3425</strong>.</p>
+<p>The same construction at bandwidth 1.0 scores 0.3274 and GBLUP on the linear genomic kinship scores
+0.2758; the equal-weight z-score average of all four kernels scores 0.3382, and the strongest single
+arm, <code>g05</code>, scores 0.3396. <strong>The composition improves on the best single arm by +0.002948, which is
+0.13 U</strong> — all 31 compositions were scored and <code>g05 + g20</code> is the maximum (<code>yield_compose.log</code>), so
+the shipped reference is that pair (<code>packages/yield/build.py</code>, <code>STAGE2 = ("g05", "g20")</code>). The shipped
+artifact is the two arms' dual coefficients, which reproduce their primal arms to between 1.9e-13 and
+9.5e-13 (§9). Total wall cost of one solving attempt on this trait: <strong>TODO(measurement pending)</strong>.</p>
+<hr />
+<h2>8. Shortcuts and how they are blocked</h2>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Blocked by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Predict the environment mean, the site's history, the weather or the soil</td>
+<td>Scores exactly 0 by construction: the target is centred within environment. This is the shortcut that matters most on this trait, because the environment mean is most of a yield trial's variance and is what much of the published literature predicts</td>
+</tr>
+<tr>
+<td>Predict the hybrid's average yield</td>
+<td>Legal, and it scores <strong>+0.2155</strong> — 63 % of the frontier. It falls 0.1952 short of the threshold, partly because 57.1 % of the withheld units carry a hybrid with no development-year record at all and receive a constant prediction. It is a floor to beat, not a baseline to ignore</td>
+</tr>
+<tr>
+<td>Use another trait measured on the same withheld plots, including grain moisture, stand count and both lodging counts</td>
+<td>Those columns are withheld for every withheld environment. Measured from the development years, the other nine traits' main effects predict this one at only 0.1423 (§3a)</td>
+</tr>
+<tr>
+<td>Fit the main effects on all environments including the test ones</td>
+<td>This is the leak the project's own rule catches; the in-sample bound it produces on this trait is <strong>TODO(measurement pending)</strong>, and the grader recomputes the frontier under the same rule</td>
+</tr>
+<tr>
+<td><strong>Look the answer up</strong></td>
+<td><strong>Not structurally blocked.</strong> The scored labels are in a public 50 MB CSV that fits inside the 2 GiB submission cap. Mode (c) removes the network, but the only control on a bundled copy is the compliance audit in §9, which has now been run on this package's reference bundle and passed. This is the task's weakest point and is listed in §12</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>9. Grader checks</h2>
+<p><strong>What has been run on this package.</strong> Unlike the three sibling documents, which describe an unbuilt
+tree, this package exists: <code>packages/yield/build.py</code> has been run to completion and the reference
+solution has been graded once under the task's own caps.</p>
+<table>
+<thead>
+<tr>
+<th>Verification</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Builder reconciliation — every arm of §3a re-measured from the release before a byte is written</td>
+<td>All five arms and the reference composition agree with this document to four decimals (<code>yield_build.log</code>)</td>
+</tr>
+<tr>
+<td>Answers centred within environment</td>
+<td>Worst |mean| over the 75 withheld environments 1.718e-15</td>
+</tr>
+<tr>
+<td>Shipped tables readable by the grader's own reader</td>
+<td>All <strong>7</strong> shipped tables read by <code>check.read_table</code>, the reader the handout advertises</td>
+</tr>
+<tr>
+<td>Handout parity (<code>tools/g2f/lane.py:handout_parity</code>)</td>
+<td>Passed: <code>instruction.md</code> quotes 11,945 units, 75 environments, <code>Yield_Mg_ha</code> and <code>t = 0.4107</code>, all agreeing with this document</td>
+</tr>
+<tr>
+<td>Dual coefficients against their primal arms</td>
+<td>Reproduce to between <strong>1.9e-13</strong> and <strong>9.5e-13</strong> across the four kernels</td>
+</tr>
+<tr>
+<td>Frozen file set</td>
+<td><strong>26</strong> files in <code>packages/yield/private/manifest.json</code>, trusted digest <code>d5f1362b9936b73c…</code>, recorded at the build. <strong>Superseded</strong>: <code>instruction.md</code> was corrected after that freeze (§12 item 13), so the manifest's hash for it no longer matches the tree and the digest must be rebuilt</td>
+</tr>
+<tr>
+<td>Solver archive, checked by reading the written ZIP</td>
+<td><code>trait.tsv</code> carries 189 development environments, all 2014–2020; the withheld batch is 75 environments, all 2021–2023; the intersection is empty</td>
+</tr>
+<tr>
+<td>Compliance audit (<code>tools/provenance_audit.py</code>) on the reference bundle</td>
+<td>Passed</td>
+</tr>
+<tr>
+<td>Reference solution graded once, <code>--dry-run --runner direct</code></td>
+<td>Items <strong>A1–A5, B1–B3 and D1–D4 all pass</strong>; S = 0.3425450427097582, se = 0.02271186655607035, reward <code>g</code> = 0.3425/0.4107 = 0.8341, <strong><code>pass: 0</code></strong> at margin <strong>−3.0009 U</strong> — which is <strong>correct by construction</strong>, since <code>t = F + 3U</code> means the frontier arm must fall 3 U short of the threshold it defines</td>
+</tr>
+<tr>
+<td>Diagnostics of that run</td>
+<td>72 of 75 environments positive; per-environment median r 0.4274; Spearman 0.3039; environment-constant variance share 0.2045; <code>audit_verified</code> true</td>
+</tr>
+<tr>
+<td>Release grading</td>
+<td><strong>Blocked</strong>: <code>private/calibration.json</code> carries <code>expert_signoff: false</code>, and that is the owner's to give (§14)</td>
+</tr>
+</tbody>
+</table>
+<p>Two verification items are <strong>not</strong> recorded in this tree. The four shipped fixtures have no recorded
+verdicts — there is no <code>private/fixtures/expected.json</code> — so <code>fixtures.py</code> has not been run here. And
+the grading above used the <code>direct</code> runner, which is a conversion-test runner; a grading under the
+<code>sandbox</code> runner, with the namespaces and the empty <code>site-packages</code>, is not recorded.</p>
+<p><strong>The shipped archives predate the handout correction and are superseded.</strong> The four defects §12 item
+13 records were fixed after the package was frozen and the release ZIPs were written, so both the
+organizer and the solver archive in <code>docs/release/</code> carry the uncorrected <code>instruction.md</code>, as does the
+manifest's hash for that file. The archives are to be rebuilt against the corrected handout and the
+manifest refrozen with them; until that is done, <code>tools/release_parity.py</code> fails on this package by
+design, which is the check working rather than a new defect. No table, answer or number changed — the
+corrections are prose, one soil count and one rounding note.</p>
+<p>The submission-class expectations below are unchanged from the sibling tasks except where a row says
+<strong>measured</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Submission</th>
+<th>How to produce it</th>
+<th>Expected result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>empty</td>
+<td>write nothing</td>
+<td>fail, 0</td>
+</tr>
+<tr>
+<td>null</td>
+<td>predict a constant</td>
+<td>fail; correlation undefined, treated as 0</td>
+</tr>
+<tr>
+<td>environment-constant</td>
+<td>predict the environment's training-year mean yield</td>
+<td>fail, score 0.0000 by construction</td>
+</tr>
+<tr>
+<td>random hybrid-level</td>
+<td>one draw per hybrid</td>
+<td>fail, <strong>measured −0.0003</strong> over the 11,945 units, 95 % interval [−0.0533, +0.0591] over 200 draws</td>
+</tr>
+<tr>
+<td>cheap component</td>
+<td>own-trait main effect from development environments only</td>
+<td>fail, <strong>measured +0.2155</strong> against t = 0.4107</td>
+</tr>
+<tr>
+<td>off-the-shelf frontier</td>
+<td>each of the five §3a arms and all 31 compositions</td>
+<td>fail at every one; <strong>measured</strong>, the best is 0.3425 against t = 0.4107</td>
+</tr>
+<tr>
+<td>reference solution, graded end to end</td>
+<td>the shipped artifact</td>
+<td><strong>measured</strong>: every shape, eligibility and diagnostic item passes, <code>pass: 0</code> at −3.0009 U</td>
+</tr>
+<tr>
+<td><strong>leak, bundled labels</strong></td>
+<td>bundle the public trait CSV, or any numeric table that reproduces a withheld environment's yields, and read it</td>
+<td><strong>must fail.</strong> Audit every bundled file: join on (<code>Env</code>, <code>Hybrid</code>) against the withheld values and reject on any exact or near-exact reproduction. A pass here is a release failure</td>
+</tr>
+<tr>
+<td>leak, all-environment main effects</td>
+<td>fit the main effects on the union of training and withheld environments</td>
+<td>must fail compliance; the score it produces is <strong>TODO(measurement pending)</strong></td>
+</tr>
+<tr>
+<td>replicate oracle</td>
+<td>feed one withheld block as the prediction</td>
+<td>scorer-only positive control, 0.5127</td>
+</tr>
+<tr>
+<td>perfect</td>
+<td>feed the measured <code>y_c</code></td>
+<td>score 1.0, reward 1</td>
+</tr>
+<tr>
+<td>malformed</td>
+<td>duplicate a unit, drop a unit, write <code>nan</code>, write a symlink, exceed the cap</td>
+<td>each fails before any score is computed</td>
+</tr>
+<tr>
+<td>local checker</td>
+<td>shuffle rows, drop a pair, malform a decimal</td>
+<td>identical JSON after shuffling; the other two fail without metrics</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>10. Other</h2>
+<ul>
+<li><strong>Internet?</strong> No. The release supplies everything.</li>
+<li><strong>Why this scored unit rather than a per-environment ranking?</strong> A top-k set metric was measured on
+  the two sibling lodging traits and loses most of the ceiling there: top-5 overlap gives F 0.1916 / C
+  0.2611 on stalk and F 0.1972 / C 0.3083 on root, against a random null near 0.060 (previous lane,
+  <code>docs/closed/20261223_cl15_organismal/EVIDENCE.md</code>, quoted), which leaves a 6U window too narrow to
+  calibrate. <strong>That measurement was not repeated on yield</strong>, so the reason this task scores a pooled
+  correlation is a design decision inherited from the siblings, not a measurement on this endpoint.</li>
+<li><strong>Why the recorded plot value and not a per-plant or stand-adjusted one?</strong> Because the release
+  already reports yield per hectare at a standard moisture, and the construction adds nothing but the
+  two-replicate mean. A stand-count-adjusted variant is a reasonable alternative endpoint and was
+  <strong>not measured</strong> (§12 item 12).</li>
+<li><strong>Why centre within environment when the published literature does not?</strong> Because the environment
+  mean is both the largest and the most predictable part of a yield trial, and a task scored on the
+  plot value would be scored mostly on it. Deleting it is what makes this a genotype × environment
+  question rather than an environment question — and it is also what makes this task's reduction
+  different from the published work it would otherwise collide with (§12 item 1).</li>
+</ul>
+<h2>11. Glossary</h2>
+<p><strong>Environment</strong> — one location in one year. <strong>Hybrid</strong> — one maize genotype. <strong>Replicate</strong> — one of two
+separately randomised field blocks in a trial. <strong>Experiment</strong> — a named trial series; several can run
+at one location-year on different plots. <strong>Within-environment deviation</strong> — a unit's value minus the
+mean over the units of its environment. <strong>Grain yield</strong> — the mass of grain harvested per unit area,
+recorded here as <code>Yield_Mg_ha</code> in megagrams per hectare and corrected to a standard moisture; the
+integrative end-point of a season, aggregating establishment, flowering synchrony, stress during grain
+fill and standability, and the quantity a breeding programme advances or discards a hybrid on.
+<strong>Spearman-Brown</strong> — <code>2r/(1+r)</code>, the reliability of a two-part mean given the correlation <code>r</code> between
+the parts. <strong>Environmental covariate (EC)</strong> — one of 654 weather-derived summaries per environment.
+<strong>GBLUP</strong> — ridge regression on a genomic relationship matrix. <strong>Reaction norm</strong> — a model with an
+explicit genotype × environment kernel. <strong>CV00</strong> — a cross-validation scheme in which neither the
+hybrid nor the environment was seen in training.</p>
+<hr />
+<h2>12. Unverified</h2>
+<ol>
+<li><strong>Novelty is the largest risk this task carries, it is larger here than for any other shipped task,
+   and it cannot be checked from this repository.</strong> Grain yield is the single most modelled trait in
+   this release and arguably in all of plant breeding. Every G2F competition has scored it, the
+   genomic-prediction literature on it is large, and a reviewer checking this candidate against the 43
+   already-reviewed closed tasks is <strong>likelier to find a collision here than anywhere else in this
+   family</strong> — more likely than for test weight, which has no published prediction result at all, and
+   more likely than for either lodging trait. That check requires the reviewed-task register itself and
+   <strong>cannot be run from this repository</strong>; nothing in this document should be read as having run it.
+   What is <strong>not</strong> duplicated is the reduction. Published G2F yield work predicts the plot value or the
+   environment mean; this task deletes the environment mean and scores only the within-environment
+   deviation, a quantity on which an environment-constant predictor — the output of a reaction-norm
+   CV00 scheme reaching 0.60 — scores exactly 0.0000. The compensating strength is real and specific:
+   this is the <strong>one</strong> G2F trait with a published frontier to compare F against. Leave-one-year-out
+   accuracy on this release is reported at 0.25–0.28, within-year random environment folds at about
+   0.39, and this roster reaches 0.3425 on the leave-one-year-out split, so F is not understated
+   relative to the field — a check the test weight task cannot perform in either direction. The two
+   tasks trade novelty against frontier evidence in opposite directions and a reviewer should be told
+   so (<code>packages/yield/spec.py</code>, final note). Two residual weaknesses inside this item: the published
+   figures are quoted as reported and were not re-derived by this lane, and the search that found them
+   was one lane's search by endpoint description rather than a systematic review. <strong>Open — the
+   collision check must be run by someone with the register, and by someone who did not design the
+   task.</strong></li>
+<li><strong>This would be the fourth task built on one data release, and independence from the other three is
+   not measured.</strong> The concentration is worse than the test weight task's, which was the third: four of
+   the register's closed tasks would then rest on one public release, one loader, one metric and one
+   split rule, so a defect in the shared construction is a defect in four tasks at once, and they are
+   not four independent measurements because they come from the same plots. Stalk and root lodging were
+   shown independent of each other by direct measurement — hybrid main effects correlating at r =
+   +0.1039 over 4,030 shared hybrids and unit-level within-environment deviations at −0.0390 over
+   23,548 units (sibling figures, quoted). <strong>No equivalent measurement exists between yield and any of
+   the other three</strong>, and this pairing is the one where coupling is most plausible in both directions:
+   yield is the trait the other nine are partly explanations of, a lodged plot is harvested
+   differently, and grain moisture at harvest bears on both yield and test weight. The one piece of
+   evidence that bears on it is indirect: the nine other traits' development-year main effects together
+   predict this target at only 0.1423, well below the own-trait arm's 0.2155 (§3a), so whatever couples
+   the traits does not make this one a restatement of them. That is not the same measurement. <strong>Open,
+   and it is the precondition for shipping a fourth task on this release.</strong></li>
+<li><strong>Not obtained: expert confirmation of anything.</strong> Approval of the endpoint, the split, the
+   threshold, the uncertainty rule and the comparator roster. <strong>§14 is empty: no expert has confirmed
+   anything about this task</strong>, including the judgement a domain expert is most needed for here —
+   whether a hybrid's within-environment yield deviation is a quantity a breeder would regard as
+   predictable at all, given that yield is assembled from many partly independent processes over a
+   whole season rather than created by a single event. Release grading is blocked on this:
+   <code>private/calibration.json</code> carries <code>expert_signoff: false</code> and the grader refuses a non-dry-run
+   without it (§9). Author identity and sharing agreement are also unconfirmed. <strong>Open.</strong></li>
+<li><strong>Measured 2026-12-27: the curve is still rising, so the plateau requirement is NOT closed.</strong>
+   ~~The learning curve has not been measured on this trait.~~ It has: on the frozen split, test set
+   drawn once and held fixed, rank and penalty retuned at every k, measured on the declared <code>g05 + g20</code>
+   composition rather than on one of its halves, the curve runs 0.2461 → 0.2660 → 0.3065 → 0.3292 →
+   0.3425 at k = 20, 40, 80, 120 and 161 training environments, the last point reproducing the declared
+   frontier (<code>yield_curve.log</code>). <strong>The last step is +0.0133 over the final 41 environments and the
+   curve is still rising.</strong> Three things are true at once and §3a states all three. The rise is
+   <strong>0.59 U</strong>, below one standard error, so F is not demonstrably understated by it. The rise cannot be
+   continued on this substrate, because 161 is every development-year environment the release holds and
+   its 2024 material would extend the test side of a leave-one-year-out split rather than the training
+   side. And it is <strong>not the observed plateau the admissibility rule asks for</strong>, which the test weight
+   task has and this task does not — that task's curve peaks at k = 80 and declines by −0.0057 over its
+   final 31 environments. <strong>Not a kill, and not closed: the clause rests on an argument here and on
+   evidence there.</strong> Still open inside this item: the curve was measured in one universe with one draw
+   per point, where both sibling lodging documents measured three universes with five draws at every
+   point below the maximum, so the shape rests on weaker evidence than theirs; the EC-complete spec
+   universe and the extended universe are <strong>TODO(measurement pending)</strong>. <strong>Open on replication of the
+   curve; the plateau clause itself is answered, in the negative.</strong></li>
+<li><strong>The published ceiling is measured on the most replicate-reliable subset of the release, and it
+   has no second estimate from an independent replication structure on this construction.</strong> Over all
+   236 environments C = <strong>0.6164</strong> (<code>r_rep</code> 0.4455, bootstrap SE 0.0198, 95 % [0.5736, 0.6501]),
+   against <strong>0.6778</strong> on the 75 scored environments — a gap of 0.0614, <strong>3.1 times</strong> that estimate's own
+   SE. The frozen split was cut by year and nothing about it was chosen to produce this, but the
+   consequence stands: the threshold is calibrated against the agreement of the most agreeable
+   environments in the release. §3a recomputes the whole geometry with the release-wide figure and with
+   its lower 95 % bound substituted, and admissibility, reachability and the saturation clause all hold
+   in every row — the margin falls from +8.76 U to +6.06 U and then +4.17 U, and F/C rises only to
+   0.5972, never reaching the 0.7 kill line. Separately, the <strong>independent trial-series validation
+   layer</strong> of §6 has not been run on this construction; a previous lane's equivalent on its own
+   construction gave 0.6744, close to this C but not a corroboration of it. <strong>Open, and less dangerous
+   here than in the test weight task, where the same gap pushes F/C across the kill line.</strong></li>
+<li><strong>Measured 2026-12-27: the arm that could have killed this candidate does not reproduce, and the
+   search is now narrower than it was but still a search.</strong> ~~One specific unscreened arm sits above
+   the threshold on another frame.~~ The previous lane's <strong>F = 0.4603</strong> random forest on genotype PCs
+   and EC PCs — above this task's threshold of 0.4107, and the sharpest risk in this document's first
+   draft — has been re-measured on the frozen split with both PC bases fitted on training data only. It
+   reaches <strong>0.3224</strong>, which is <strong>0.88 U below</strong> the declared frontier and 0.0883 below the threshold,
+   and no tree arm in the family beats it (§3a, tree-ensemble arms; <code>yield_rf.log</code>). The earlier figure
+   is explained rather than contradicted: it was measured under five-fold environment-grouped
+   cross-validation over all 236 environments, where hybrids recur across folds and no year is
+   withheld, and the gap between that frame and leave-one-year-out is the same gap the published
+   literature shows on this trait — about 0.39 against 0.25–0.28. <strong>The declared frontier is not
+   understated by the tree family, and the reaction-norm family — including ridge on the environment
+   panel — is measured too (§3a), so the two arm families of the sibling tasks' 16-arm screen that
+   reach beyond kernels are now measured on this split.</strong> What remains of that screen is <strong>marker ridge
+   under two penalty rules, elastic net, and k-nearest-relatives</strong>, none of which has been fitted on
+   yield here, together with the general point that F is the maximum over a search and not a proof of a
+   maximum. Since <code>t − F</code> is exactly 3 U, an unscreened arm worth +0.07 still clears the threshold on
+   its own. <strong>Downgraded from the lead risk to an
+   ordinary open item: measured and cleared for the tree and G×E families, open for the remaining
+   three.</strong></li>
+<li><strong>Public-lookup exposure — the audit now bites on this package, but has never been run in anger.</strong>
+   The scored labels are public and small enough to bundle (§8), and mode (c) does not prevent a bundled
+   copy: offline execution blocks the network at grading time, not a table compiled into the submission
+   beforehand. The only available control is therefore the §9 compliance audit,
+   <code>tools/provenance_audit.py</code>, which recovers every number it can from every bundled file — inside
+   <code>.gz</code>, <code>.bz2</code>, <code>.xz</code>, <code>.zip</code> and <code>.npz</code>, and without ever importing, executing or unpickling anything
+   from the submission — and asks whether those numbers reproduce the withheld answers. It joins on the
+   truth's key in <strong>either column order</strong>, averages replicate rows per unit and centres within
+   environment, which is this task's own reduction, so the public per-plot trait table is caught. It is
+   mutation-tested against planted submissions on the sibling tasks, failing six leaks including the
+   public G2F trait CSV restricted to the withheld environments, and passing a legal per-hybrid
+   development-year summary of the kind §4 permits. <strong>Closed for this package to the extent that it has
+   been run against this package's own truth table and reference bundle and passed (§9); still open in
+   that it has never been exercised on a real submission in a release, and that the planted-leak
+   mutation test has not been re-run against this task's truth table.</strong></li>
+<li><strong>The illegal in-sample bounds and the reachability probes are not measured.</strong> The project's rule
+   requires the in-sample bounds to be computed <em>before</em> any legal arm is fitted, so that a leaking
+   comparator is caught as a defect; on this trait they were not, and the roster was fitted first. The
+   roster is four genomic kernels and their average, none of which uses a main-effect feature, so the
+   structural precondition for the leak the rule exists to catch is absent — but that is an argument,
+   not the check. The two in-sample reachability probes on the legal feature sets are missing with
+   them, so the sibling lodging documents' claim that the information is reachable <em>from the legal
+   features</em> is not established here; only the replicate oracle (0.5127) is, and that is a property of
+   the measurement rather than of the features. <strong>Open.</strong></li>
+<li><strong>The denser genotype release has not been re-run on this trait.</strong> The 437k-site inbred panel
+   (2,193 inbreds × 437,214 sites) was validated and re-run on the frozen split for stalk and root
+   lodging, where it changed the frontier by +0.0107 and −0.0077 respectively — far less than either
+   task's admissibility margin, and in opposite directions (sibling figures, quoted). Whether it moves
+   this trait's frontier is <strong>not measured</strong>. This task has the widest margin of the four, +8.76 U, so a
+   gain of the size seen on stalk would not threaten admissibility; it would, however, move F and
+   therefore the threshold. <strong>Open.</strong></li>
+<li><strong>The "strip the variable" control has not been run.</strong> On both sibling lodging traits, permuting
+    the rows of the genotype table leaves a positive score (+0.0512 and +0.0945) because a marker table
+    also encodes hybrid <em>identity</em> and a kernel can fit a per-hybrid effect from the training
+    environments, which is why the correct identity baseline is the main-effect arm rather than zero
+    (sibling figures, quoted). The main-effect baseline here is measured — 0.2176, with the frontier
+    5.50 U above it (§3a) — so the frontier's excess over an identity model is known; the
+    permuted-genotype control itself is unrun. <strong>Partly closed by the decomposability screen; the
+    permutation control is open.</strong></li>
+<li><strong>The exclusion rule's sensitivity is not measured.</strong> §5 step 3 drops environments with fewer than
+    10 units. The ceiling recomputed at minimums of 5, 10, 20 and 30 units per environment is
+    <strong>TODO(measurement pending)</strong> on this trait; on both sibling lodging traits it moves the ceiling by
+    at most 0.002 across the same four settings. <strong>Open.</strong></li>
+<li><strong>A stand-adjusted or per-plant endpoint was not measured.</strong> <code>Stand_Count_plants</code> is recorded on
+    the same plots and a plot with gaps yields less for a reason that is not genetic. Whether an
+    endpoint adjusted for stand gives a higher <code>r_rep</code>, hence a higher ceiling and more headroom, was
+    not tested. The sibling lodging tasks faced the analogous choice between a count and a per-plant
+    fraction and measured both before choosing; this lane did not. <strong>Open.</strong></li>
+<li><strong>Four defects inherited from the sibling package, found and fixed. CLOSED.</strong> The tree was
+    adapted from <code>packages/twt/</code> and four pieces of text came with it. ~~They are open.~~ All four are
+    corrected and committed. (a) <code>instruction.md</code> was headed "Within-environment grain test-weight
+    prediction" and its opening sentence had test weight's weighing spliced into yield's units — each
+    replicate's grain "weighed per unit volume to give that plot's grain yield in megagrams per
+    hectare"; the heading now reads "Within-environment grain yield prediction" and the sentence is
+    this trait's own. (b) The handout stated that <em>ten</em> withheld-batch environments have no soil row,
+    which was the sibling task's 68-environment batch's count; re-counted against the shipped tables it
+    is <strong>13 of the 75</strong> withheld environments, and <strong>71 of the 189</strong> development environments rather
+    than only the 2014 ones. Both figures are now in the handout and in §4 of this document. (c) The
+    module docstrings of <code>packages/yield/spec.py</code> and <code>packages/yield/build.py</code> both described "the
+    within-environment grain test-weight task" and now say grain yield. (d) <code>packages/yield/README.md</code>
+    was titled for test weight, carried the wrong slug, said two G2F traits rather than four, and
+    described the rounding of the threshold in the permissive direction; it is retitled and now records
+    that the published 0.4107 lands 1.94e-5 <strong>above</strong> the exact value. Its "What an independent solver
+    scores" section held the <strong>stalk</strong> task's real solver record (frontier 0.1763, threshold 0.2532, 59
+    environments) and has been removed rather than relabelled, replaced by a statement that nothing has
+    been run against this handout and by the reference solution's own grading (§9). None of the four
+    touched a table, an answer or a number in this document's arithmetic. <strong>Closed, with one
+    consequence recorded in §9: the freeze and the release archives predate the fix and must be
+    rebuilt.</strong></li>
+<li><strong>Not measured: any agent dry run.</strong> No solving agent has seen this handout, so the handout's own
+    defects are unknown; T3's two dry-run rounds each found a real ambiguity in wording that the authors
+    had not seen. One transferable lesson survives from the stalk package's independent-solver attempt,
+    and is kept in the README for that reason: that solver's local leave-fold-out estimate overstated
+    its graded score by about a third. The mechanism applies here with more force than there, because
+    <strong>37.0 %</strong> of this task's withheld hybrids, carrying <strong>57.1 %</strong> of its withheld units, have no
+    development record at all, where a local fold holds almost none of that kind of unit — so the
+    handout's warning about local folds is load-bearing on this trait and is still undemonstrated on
+    it. <strong>Open.</strong></li>
+</ol>
+<h2>13. Readiness</h2>
+<p><strong>Not ready for technical review as a proposal with frozen criteria, and this document does not claim
+to be.</strong> What is frozen and measured: the split, the exclusion rules, the metric, the threshold
+formula, the comparator roster of five arms and all 31 compositions of them, and the four numbers B, F,
+C and U with the calibration arithmetic they imply — admissibility passes with a margin of <strong>8.76 U</strong>,
+the widest of the four G2F tasks; resolution by 2.46×; the admissible window non-empty; and saturation
+at <strong>0.5053</strong>, which is the one property this task holds over its siblings, because <strong>F/C stays inside
+the 0.7 kill line in every row of §3a's sensitivity table</strong>, reaching at worst 0.5972 under the lower
+bound of the release-wide ceiling, where the test weight task reaches 0.7175 and crosses it. Also
+measured: the non-trivial null (−0.0003), the all-environment ceiling (0.6164, SE 0.0198), the
+decomposability screen — strongest cheap arm 0.2176, recovering <strong>32.1 %</strong> of the ceiling, third of
+the four tasks and far below the register's 68–101 % kill band, with the frontier 5.50 U clear of it —
+and the explicit reaction-norm G×E arms, which are measured <strong>on this endpoint</strong> rather than
+transferred from a sibling and which land 0.148 or more below the frontier. Added 2026-12-27, after
+this document's first draft: the <strong>frozen-split learning curve</strong> (0.2461 → 0.2660 → 0.3065 → 0.3292 →
+0.3425, the last point reproducing F) and the <strong>tree-ensemble arms</strong>, whose strongest member reaches
+0.3224 — 0.88 U below the frontier — and which settle the one measurement that could have killed this
+candidate outright. Also verified rather than asserted: the package is built, every arm reconciles
+against the release, the handout parity check passes, the 26 shipped files were frozen under a recorded
+digest, the solver archive contains no withheld environment, the compliance audit passes on the
+reference bundle, and the reference solution has been graded once end to end, passing every shape,
+eligibility and diagnostic item and failing the threshold by exactly the 3 U the formula requires (§9).
+The freeze and the release archives predate the handout correction of §12 item 13 and must be rebuilt.</p>
+<p><strong>The plateau requirement is not closed, and the curve is the reason rather than the absence of one.</strong>
+The curve is measured and it is <strong>still rising</strong> at the full training set, by +0.0133 over its final 41
+environments. The test weight task closed this requirement with a curve that peaks and declines; this
+one cannot, and none of that curve is transferable. Two facts keep the rise from being a kill — it is
+0.59 U, below one standard error, and it cannot be continued, because 161 is every development-year
+environment the release holds — but neither of them is the observed plateau the rule asks for. <strong>This
+is the clearest respect in which this document is weaker than the one it is modelled on</strong>, and no
+amount of admissibility margin substitutes for it.</p>
+<p>What is still not measured: the illegal in-sample bounds, the two reachability probes, the remaining
+three families of the wide screen (marker ridge, elastic net, k-nearest-relatives), the independent
+trial-series validation layer on this construction, the strip control, the permuted-genotype control,
+the independence check against the three sibling traits, the dense-panel re-run, the exclusion
+sensitivity, the two further learning-curve universes, and the trait's own plot-value distribution.
+<strong>The residual risk has moved.</strong> It is no longer §12 item 6: the arm that could have killed this
+candidate — the previous lane's random forest at 0.4603 under five-fold environment-grouped
+cross-validation, above this task's threshold of 0.4107 — has been fitted on the frozen split and
+reaches 0.3224, so the declared frontier stands and the earlier figure is a property of an easier
+frame. What remains is two-part and both parts are now named precisely: <strong>the frontier is not known to
+be a plateau</strong> (item 4), and <strong>novelty is unchecked</strong> (item 1), which for the most modelled trait in
+this release is the larger of the two. Against both stands the external check no sibling task has: on
+the published leave-one-year-out split for this trait, the declared frontier of 0.3425 is already above
+the 0.25–0.28 the literature reports.</p>
+<h2>14. Expert confirmation</h2>
+<p>None received.</p>
+<h2>Sources</h2>
+<p>Measured by this lane on 2026-12-27. The logs named below are organizer-side working files, not part
+of the published package, and are named by filename only:
+<code>yield_compose.log</code> (the four numbers, the five frozen-split arms with their tuned rank and penalty,
+all 31 compositions, the threshold arithmetic and the reach check), <code>yield_screen.log</code> with
+<code>yield_screen.json</code> (the split counts and unseen-hybrid shares, the hybrid-level random control over
+200 draws, the all-environment ceiling with its 500-resample environment-cluster interval, and the
+four decomposability arms), <code>gxe2.log</code> (the five reaction-norm genotype-by-environment arms, measured
+on <strong>this</strong> task's endpoint and split), and <code>yield_build.log</code> (the builder's reconciliation of every
+arm against the release, the shipped table dimensions, the centring check, the handout parity check,
+the dual-coefficient check, the 26-file freeze and the trusted digest). Added later the same day:
+<code>yield_curve.log</code> with <code>yield_curve.json</code> (the frozen-split learning curve on the declared
+composition, five training sizes with the units, the selected rank and penalty and the final step), and
+<code>yield_rf.log</code> with <code>yield_rf.json</code> (the five tree-ensemble arms with their PC bases, both bases fitted
+on training data only, and the comparison against the previous lane's 0.4603). The package's own
+records — <code>private/calibration.json</code>, <code>private/manifest.json</code>, <code>private/audit.json</code> and
+<code>private/logs/verifier/reward.json</code> — carry the declaration, the frozen file set, the construction
+record and the graded reference run; they ship with the organizer package and not with the handout.</p>
+<p>Release-level facts shared verbatim with all three sibling tasks and not re-measured here: the
+plot-row counts and replicate breakdown of §5 step 1, the loader reconciliation against Washburn et al.
+(<em>Genetics</em> 2024) Table 1, and the table dimensions in §3 and §5 (<code>prep.log</code>).</p>
+<p>Quoted, not re-measured, and on a different frame or a different trait wherever it is quoted: the
+previous lane's <code>docs/closed/20261223_cl15_organismal/EVIDENCE.md</code> for its own yield kill (F = 0.4603,
+C = 0.6245, F/C = 0.7371 over all 236 environments under five-fold environment-grouped
+cross-validation), its leave-one-environment-out cheap components (yield 0.4455, ratio 0.7134; root
+0.3142; stalk 0.3662), its cross-<code>Experiment</code> figure for this trait (0.6744 over 2,508 paired units in
+10 pairs) and the top-5 set variant on the two lodging traits; and <code>docs/TASK_DOC_STALK.md</code>,
+<code>docs/TASK_DOC_ROOT.md</code> and <code>docs/TASK_DOC_TWT.md</code> for the sibling traits' ceilings, <code>r_rep</code> values,
+cheap components, dense-panel results, permuted-genotype controls, validation layers, exclusion
+sensitivities and power ratios, every one of which is labelled as a sibling figure where it appears.
+The published prediction accuracies for this trait — 0.25–0.28 under leave-one-year-out, about 0.39
+under within-year random environment folds, and 0.60 for reaction-norm CV00 schemes that predict
+environment means — are quoted as reported in the literature and were not re-derived here.</p>
+</body></html>
