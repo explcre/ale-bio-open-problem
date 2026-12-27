@@ -57,7 +57,7 @@ figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-a
            color:#105b91;text-decoration:none;background:#fff}
 .langbar a.on{background:#257de0;color:#fff;border-color:#257de0}
 </style></head><body>
-<div class="langbar"><span>ALE biology &middot; closed task</span><a href="../">Signature task</a><a href="TASK_DOC_STALK.html">Stalk lodging</a><a href="TASK_DOC_ROOT.html">Root lodging</a><a href="TASK_DOC_ESCAPE.html">Antibody escape</a><a href="TASK_DOC_YEAST16.html">Yeast growth</a></div>
+<div class="langbar"><span>ALE biology &middot; closed task</span><a href="../">Signature task</a><a href="TASK_DOC_STALK.html">Stalk lodging</a><a href="TASK_DOC_ROOT.html">Root lodging</a><a href="TASK_DOC_ESCAPE.html">Antibody escape</a><a href="TASK_DOC_YEAST16.html">Yeast growth</a><a href="TASK_DOC_TWT.html">Grain test weight</a></div>
 <h1>Within-environment stalk-lodging prediction across a ten-year maize field network</h1>
 <p>Status: <strong>proposal with frozen criteria.</strong> Every number in §§3a, 6 and 12 below was measured by this
 lane (CL17) on 2026-12-23 on its own rebuild of the data; the items that are <em>not</em> measured are listed
@@ -69,8 +69,8 @@ Agreement to share with the Last Exam team: not requested
 Last updated: 2026-12-23</p>
 <p><strong>Reading guide.</strong> §§1–3a carry the evidence and the decision. §4 is the solver handout. §§5–7 carry
 the construction, the grading definitions and the reference solution. §9 is verification, §12 the
-pending list. Every measured figure names the log file that produced it, under
-<code>/srv/disk00/sshfs/pengchx3/claude_tmp/claude-34419/s/521319609010/scratchpad/cl17_g2f/out/</code>.</p>
+pending list. Every measured figure names the log file that produced it. Those logs are organizer-side
+working files and are not part of the public release.</p>
 <hr />
 <h2>1. Problem</h2>
 <p><strong>Orientation.</strong> Maize breeders test the same hybrids in many fields across many years. In some fields
@@ -801,9 +801,30 @@ matrix. <strong>Reaction norm</strong> — a model with an explicit genotype × 
    Silva/Sekhon/Morota (2025 <em>Plant Genome</em>) report 0.32–0.89 and 0.26–0.88 for stalk <strong>bending
    strength</strong> and <strong>flexural stiffness</strong> — biomechanical intermediates of 555 inbreds, not lodging
    incidence. <strong>Closed, with the caveat above.</strong>
-2. <strong>Public-lookup exposure.</strong> The scored labels are public and small enough to bundle (§8). The only
-   control is the §9 compliance audit, which has not been built or run. This is shared with the shipped
-   signature task, which ships with the same exposure, but it is not thereby resolved. <strong>Open.</strong>
+2. <strong>Public-lookup exposure — the audit now exists, 2026-12-26.</strong> The scored labels are public and
+   small enough to bundle (§8), and mode (c) does not prevent a bundled copy: offline execution blocks
+   the network at grading time, not a table compiled into the submission beforehand. The only available
+   control is therefore the §9 compliance audit, and it is now <strong>built and tested</strong>:
+   <code>tools/provenance_audit.py</code>, which recovers every number it can from every bundled file — inside
+   <code>.gz</code>, <code>.bz2</code>, <code>.xz</code>, <code>.zip</code> and <code>.npz</code>, and without ever importing, executing or unpickling anything
+   from the submission — and asks whether those numbers reproduce the withheld answers. It joins on the
+   truth's key in <strong>either column order</strong>, averages replicate rows per unit and centres within
+   environment, which is this task's own reduction, so the public per-plot trait table is caught even
+   though raw plot counts correlate with a centred deviation at only 0.72 before that reduction.</p>
+<p>Mutation-tested against seven planted submissions. It <strong>fails</strong> all six leaks: the verbatim truth
+   table (join 1.0000), the same table gzipped (1.0000), values with keys stripped and rows shuffled
+   (exact coverage 1.0000), the table rounded to two decimals with columns reordered and junk added
+   (1.0000), the answers hidden in a <code>model.npz</code> (vector 1.0000), and — the leak §9 actually names — the
+   <strong>public G2F trait CSV restricted to the withheld environments (0.9837)</strong>. It <strong>passes</strong> this task's
+   own reference artifact and a legal per-hybrid development-year summary of the kind §4 permits.</p>
+<p>One thing it deliberately does not do: decide on rounded coverage. The answers lie on a coarse grid
+   at two decimals, so an unrelated array hits much of it by chance — the reference solution's 15,253
+   kernel duals reach 0.53 that way while reaching 0.0006 at full precision. That figure is reported
+   and never scored; a rounded leak is caught by the join and vector tests instead.</p>
+<p><strong>Still open:</strong> the audit has not been exercised on a real submission in a release, because there has
+   not been one, and the signature task's <code>private/</code> tree is a build product so its truth table must be
+   built before it can be audited. The control exists and bites; it has not yet been run in anger.
+   This exposure is shared with the shipped signature task, which the same tool now covers.
 3. <strong>The denser genotype release — MEASURED 2026-12-23, and it breaks nothing.</strong>
    The 437k-site inbred panel (3.85 GB, 2,193 inbreds × 437,214 sites) was downloaded and hybrid
    dosages rebuilt as the mean of the two parental inbreds, recovering the great majority of scored
@@ -853,8 +874,8 @@ rebuild. Not ready for release: §12 items 2, 3, 8, 9 and 10 stand.</p>
 <h2>14. Expert confirmation</h2>
 <p>None received.</p>
 <h2>Sources</h2>
-<p>Measured by this lane (CL17) on 2026-12-23; logs under
-<code>/srv/disk00/sshfs/pengchx3/claude_tmp/claude-34419/s/521319609010/scratchpad/cl17_g2f/out/</code>:
+<p>Measured by this lane (CL17) on 2026-12-23. The logs named below are organizer-side working files, not part of the
+published package:
 <code>prep.log</code> (loader rebuild and reconciliation), <code>arms_stalk.log</code> (16-arm screen, illegal bounds, U),
 <code>rel_stalk.log</code> and <code>rel2_stalk.log</code> (frozen split, 8 arms, frozen-split learning curve),
 <code>lc_stalk2.log</code> (learning curves in both universes), <code>ceilings.log</code> (both ceilings with clustered
