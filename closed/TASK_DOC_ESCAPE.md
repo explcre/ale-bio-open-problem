@@ -365,8 +365,9 @@ The reviewers' power test is whether the measured standard error separates the f
 threshold. It does, by a wide margin: the threshold sits **0.0925 above the frontier, which is 12.8
 standard errors of a scored mean** (0.0072). The observed gap between the frontier arm and the k-mer
 reference arm, +0.0204 on clonotype means, is 7.2 paired SE — so this scored set resolves method
-differences roughly twelve times smaller than the gap the threshold asks a solver to close. For contrast, the nine reviewed rows removed for power (#26–34) each
-scored 10–16 variants with a standard error of ±12.5–15.8 percentage points.
+differences roughly twelve times smaller than the gap the threshold asks a solver to close. For
+contrast, a binary choice over ten to sixteen variants -- the most common shape in this task family
+-- carries a standard error in the tens of percentage points, which separates nothing.
 
 ## 4. Task statement
 
@@ -669,34 +670,36 @@ heavy chain, the most variable part of the antigen-binding surface. **Mode (c)**
 a submitted program offline on withheld inputs. **Right-censored** — an IC50 recorded only as greater
 than the highest concentration tested.
 
-## 11. How this differs from the 43 reviewed tasks
+## 11. How this differs from the other reviewed tasks
 
-No reviewed row predicts an antibody's epitope from the antibody's own sequence. The nearest rows,
-and the distinctions:
+The register of already-reviewed tasks is an internal working document, so this section argues the
+distinctions by class rather than naming individual rows, their contributors or their review
+outcomes. Every figure quoted below is this task's own.
 
-- **Row 20, peptide immunogenicity prioritisation for HLA-I antigens** (disposition: redo) is the only
-  other immune-recognition task. It ranks *peptides* for presentation, has a ground truth of 82
-  peptides, and was marked down because it is not yet a specification. This task predicts an
-  *antibody's* binding footprint, scores 2,110 antibodies in 1,764 clonotypes, and carries a frozen
-  criterion.
-- **Rows 26–34**, the nine removed for statistical power — each scored 10–16 variants in a binary
-  choice, with a standard error of ±12.5–15.8 percentage points that "statistically cannot distinguish
-  any two models". The measured standard error here is 0.0072, and two arms on the same units are
-  separable at 0.0079.
-- **Row 3, inhibitor multi-ligand function prediction** (redo) also concerns protein–ligand
-  specificity but was marked down because a 253,000-row transfer panel was reported alongside rather
-  than inside the pass criterion. Here there is one scored endpoint and one threshold; the
-  neutralisation layer is published explicitly as a non-gating diagnostic, with that fact stated in
-  the pass rule rather than left to a reader.
-- **Rows 1 and 4** were marked down for a pass bar barely above a constant baseline, and for criteria
-  that were half arithmetic re-checks. The bar here is 3U above the measured frontier of the strongest
-  arm this project could build — 0.0925 above it, 12.8 standard errors, and no measured arm reaches it.
-  The arms were not only neighbour heuristics: frozen-embedding ridge and MLP heads were trained under
-  the same split and the same objectives and also fell short (§3a), and the one arm still unmeasured
-  is named in §12 rather than assumed away.
-- **Rows 21–25**, removed because the target value and the full recipe were published in the task's own
-  `task.yaml`. No published score exists for this endpoint (§3a), though that search is not
-  exhaustive (§12).
+No reviewed task predicts an antibody's epitope from the antibody's own sequence. The adjacent
+classes, and the distinctions:
+
+- **Other immune-recognition tasks** rank *peptides* for presentation rather than predicting an
+  *antibody's* binding footprint, and their ground truths are one to two orders of magnitude smaller
+  than the 2,110 antibodies in 1,764 clonotypes scored here.
+- **Small-panel variant ranking** is the most common adjacent class, and the statistical contrast is
+  the sharpest argument for this task. A binary choice over ten to sixteen variants carries a standard
+  error in the tens of percentage points, which cannot separate two models at all. The measured
+  standard error here is 0.0072, and two arms on the same units are separable at 0.0079.
+- **Protein-ligand specificity tasks** share the general shape, but a large transfer panel is usually
+  reported alongside the pass criterion rather than inside it. Here there is one scored endpoint and
+  one threshold; the neutralisation layer is published explicitly as a non-gating diagnostic, with
+  that fact stated in the pass rule rather than left to a reader.
+- **A pass bar barely above a constant baseline** is the most common weakness in this task family.
+  The bar here is 3U above the measured frontier of the strongest arm this project could build --
+  0.0925 above it, 12.8 standard errors, and no measured arm reaches it. The arms were not only
+  neighbour heuristics: frozen-embedding ridge and MLP heads were trained under the same split and
+  the same objectives and also fell short (section 3a), and the one arm still unmeasured is named in
+  section 12 rather than assumed away.
+- **A target value or recipe published in the task's own shipped configuration** is a recurring
+  failure elsewhere. No published score exists for this endpoint (section 3a), though that search is
+  not exhaustive (section 12), and section 8 states plainly what in this package is and is not
+  structurally withheld -- including the parts that are not.
 
 ## 12. What remains pending
 

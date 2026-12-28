@@ -244,10 +244,10 @@ kernels and averaging them.
   unreliable and levels reconstructable. This endpoint is **not a residual** — it is a measured plot
   count, centred by a quantity estimated from hundreds of other plots in the same field. Entry #5's
   failure, "residuals fitted on the scored pairs are identically zero", cannot arise.
-- **Against the units kills** (#6, #11–12, #16): 9,272 units over 57 independent environments, against
-  37–47 units there, and a replicate structure that exists by design rather than by luck (#16 died for
-  having none).
-- **Against the reachability kills** (#7, #14, #18): no privileged channel; the in-sample bound on the
+- **Against the units kills**: 9,272 units over 57 independent environments, against
+  37–47 units there, and a replicate structure that exists by design rather than by luck (one screened
+  candidate died for having none).
+- **Against the reachability kills**: no privileged channel; the in-sample bound on the
   legal features is 0.4597, 1.5× the threshold.
 - **Against the saturation kills** (#1, #10, #13, the clonal-fate and riboswitch candidates):
   F/C = 0.3983 after 24 arms across two frames, where those died at 0.85–1.01.

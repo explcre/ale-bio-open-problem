@@ -250,11 +250,11 @@ a Gaussian genomic kernel instead of a linear one.
   count, centred by a quantity (the environment mean) that is estimated from hundreds of other plots
   in the same field, not fitted on the scored unit. Entry #5's failure mode, "residuals fitted on the
   scored pairs are identically zero", cannot arise.
-- **Against the units kills** (#6, #11–12, #16): 9,647 units over 59 independent environments, against
+- **Against the units kills**: 9,647 units over 59 independent environments, against
   37–47 units there.
-- **Against the reachability kills** (#7, #14, #18): no privileged channel is needed and the in-sample
+- **Against the reachability kills**: no privileged channel is needed and the in-sample
   bound on the legal features is 0.4231, 1.7× the threshold.
-- **Against the saturation kills** (#1, #10, #13, and the clonal-fate and riboswitch candidates):
+- **Against the saturation kills** (and the clonal-fate and riboswitch candidates):
   F/C = 0.2785 after 24 arms across two frames.
 - **Against the shipped signature task T3**: different scale (organismal field trial, not a reporter
   assay), different replication structure (field blocks plus independent trial series, not library

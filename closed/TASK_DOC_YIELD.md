@@ -491,14 +491,14 @@ the panel, comes within 0.88 U of the frontier.
   yield, centred by a quantity (the environment mean) that is estimated from hundreds of other plots
   in the same field, not fitted on the scored unit. Entry #5's failure mode, "residuals fitted on the
   scored pairs are identically zero", cannot arise.
-- **Against the units kills** (#6, #11–12, #16): 11,945 units over 75 independent environments, against
+- **Against the units kills**: 11,945 units over 75 independent environments, against
   37–47 units there, and a replicate structure that exists by design rather than by luck. This is the
   largest scored batch of the four G2F tasks.
-- **Against the reachability kills** (#7, #14, #18): the replicate oracle clears t at 0.5127, so no
+- **Against the reachability kills**: the replicate oracle clears t at 0.5127, so no
   privileged channel is needed to reach the threshold *in principle*; the in-sample bounds on the legal
   features that would make this the sibling documents' stronger claim are **TODO(measurement
   pending)**.
-- **Against the saturation kills** (#1, #10, #13, and the clonal-fate and riboswitch candidates):
+- **Against the saturation kills** (and the clonal-fate and riboswitch candidates):
   F/C = 0.5053, where those died at 0.85–1.01, and — the property no other task in this family has —
   **F/C stays below the 0.7 kill line in every row of the sensitivity table**, reaching at worst
   0.5972 under the lower bound of the release-wide ceiling. `1 − F²/C²` leaves 74.5 % of the
