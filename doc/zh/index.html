@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hans"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>跨 12 种人类细胞系的脱靶安全型合成增强子筛选</title>
+<title>跨 12 种人类细胞系的脱靶校正增强子选择性预测</title>
 <style>
 
 * {box-sizing:border-box}
@@ -58,7 +58,7 @@ figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-a
 .langbar a.on{background:#257de0;color:#fff;border-color:#257de0}
 </style></head><body>
 <div class="langbar"><span>Language &middot; 语言</span><a href="../">English</a><a class="on" href="./">中文</a></div>
-<h1>跨 12 种人类细胞系的脱靶安全型合成增强子筛选</h1>
+<h1>跨 12 种人类细胞系的脱靶校正增强子选择性预测</h1>
 <p>状态：规范已应用到正式评分包 —— R 阈值于 2026-12-22 采纳，求解方分发包与前沿记录于 2026-12-23 修正 · 仅剩第 14 节的专家确认一项未决（见第 9 节）
 标识：<code>biology_off_target_safe_synthetic_enhancer_selection</code>
 领域：生物学，定量调控基因组学
@@ -74,6 +74,7 @@ figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-a
 <p><strong>一句话概括。</strong> 给定 12 种人类细胞系中数千条短 DNA 序列的两次重复实验测量，构建一个固定的程序，既能准确预测每条未见序列的细胞类型特异性效应，又能挑出一份候选名单——名单上的序列需在两次重复实验中都被确认为「只在目标细胞系中开启」。</p>
 <p><strong>研究问题（RQ）。</strong> <em>短调控序列的细胞类型选择性，能否仅凭序列就预测到治疗所需的精度？方法能否给出一份经得起独立重复验证的候选名单？</em>选择性正是全部难点所在：一个增强子若在目标细胞类型中开启基因、同时也在另一种旁观细胞类型中开启，这并不算部分成功，而是在错误组织中的脱靶效应。两项评分指标把这个问题拆成两半。<strong>R</strong> 追问的是：在扣除各细胞系共有的、与细胞系无关的部分之后，剩下的细胞系特异成分究竟可不可预测。<strong>P</strong> 追问的则是更难的实际问题：不是排序是否相关，而是方法是否愿意为每个细胞系<strong>承诺</strong>25 个具名家族，并让它们在第二次物理重复实验中得到确认。一个方法可以在 R 上表现良好却在 P 上失败——在 88 份评分提交中，<strong>恰有 14 份正是如此</strong>，这正是两半并非同一个问题的证据。</p>
 <p><strong>背景（无需生物学基础）。</strong> 人体每个细胞都带着同一套 DNA，但肝细胞、脑细胞和血细胞表现各异，原因是一些很短的 DNA「开关」在某些细胞类型中把基因打开、在另一些细胞类型中让它保持关闭。科研人员需要人工设计的开关：在选定的一种细胞类型中激活基因，同时在其他细胞类型中保持安静。由于后续验证实验昂贵，每次只能推进很小的一份候选名单。</p>
+<p><strong>被判定的指标说明了什么、不说明什么。</strong> R 是残差指标而非原始活性指标：评分前已把各细胞系共有的、与细胞系无关的成分投影扣除，因此它奖励的正是效应中细胞系特有的那一部分——是选择性信号，而不是「嗓门大」。这也是为什么一个关于选择性的问题可以用一个预测指标来判定。但它不等于证明了某条构建体「脱靶安全」，本任务也不作此主张。通过意味着：在<strong>这 12 个细胞系构成的面板上</strong>，细胞系特有成分可被预测到规定的精度；它不是该面板之外任何细胞类型中选择性的证据，也不是任何安全性结论。问题中「敢不敢承诺」的那一半——即一个方法是否愿意为每个细胞系点名 25 个家族、并让它们在独立重复实验中成立——由 P 回答；P 随每份提交一同报告，也记录在 §6.3c 的 agent 实测中，并且是有意不作为通过条件的。</p>
 <p><strong>难点在哪里。</strong> 很多增强子结合的是几乎所有人类细胞都有的通用辅助蛋白，于是在 12 个细胞系里同时产生很强的、彼此高度相关的「到处都开」的活性。因此直接比较原始活性会奖励「嗓门大」而不是「有选择性」。本任务的做法是：用其余 11 个细胞系能解释的部分去扣减，得到每个细胞系独有的<strong>残差</strong>偏离量。此外，相对优势大并不等于安全——一条序列可以在目标细胞系最强，却同时在某个非目标细胞系里强烈激活。</p>
 <p><strong>为什么重要。</strong> 一次错误的选择性判断会占掉一个宝贵的验证名额，并推进一条其实在别处也会激活的序列；而漏掉一条真正有选择性的序列，则挤掉了一次有用的后续实验。在实测面板中，有 776 个家族按平均对数活性计算在至少 4 个细胞系中越过活性阈值——可见「非选择性激活」相当普遍。</p>
 <figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1040" viewBox="0 0 1000 1040" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#191919" role="img" aria-labelledby="bio_primer-b1-title bio_primer-b1-desc">
@@ -269,9 +270,9 @@ figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-a
 <li><strong>程序输出两个文件。</strong>
    - <code>predictions.tsv</code>（列：<code>family_id</code>、<code>line</code>、<code>residual</code>）——对每个家族、每个细胞系给出预测的选择性残差，单位为 log₂，预测对象是重复实验 2。
    - <code>portfolio.tsv</code>（列：<code>family_id</code>、<code>target</code>）——为 5 个可选目标细胞系（<code>C01</code>、<code>C05</code>、<code>C06</code>、<code>C07</code>、<code>C09</code>）各提交恰好 25 个家族，共 125 个承诺，同一家族不得重复使用。</li>
-<li><strong>返回两个分数，且两个都必须达标。</strong>
-   - <strong>R</strong>——残差预测的准确度：每个细胞系算一个 R²，再取 12 个细胞系的中位数。
-   - <strong>P</strong>——承诺的命中率。一个承诺成立的条件是：目标细胞系活性 <strong>≥ 1</strong>（即相对基线的 2 倍，阈值处取等号算激活），<strong>并且</strong>其余 11 个细胞系全部<strong>严格低于 1</strong>。两次重复都支持得满分，只有一次得一半，都不支持得零分。</li>
+<li><strong>返回两个分数，但其中只有一个决定通过与否。</strong>
+   - <strong>R</strong>——残差预测的准确度：每个细胞系算一个 R²，再取 12 个细胞系的中位数。<strong>判定通过与否的就是它。</strong>
+   - <strong>P</strong>——承诺的命中率（计算、返回并记录，但不参与判定）。一个承诺成立的条件是：目标细胞系活性 <strong>≥ 1</strong>（即相对基线的 2 倍，阈值处取等号算激活），<strong>并且</strong>其余 11 个细胞系全部<strong>严格低于 1</strong>。两次重复都支持得满分，只有一次得一半，都不支持得零分。</li>
 <li><strong>通过的条件只看 R：同一份提交的 R 越过阈值即通过（自 2026-12-22 起）。</strong> P 仍然照算、照报、照记录，但不再把关，只作为公开的诊断量；奖励值等于 <code>g[R]</code>。此前的规则要求 R 和 P 同时越过各自阈值，并按两者的几何平均给奖励。</li>
 </ol>
 <figure class="fig"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1040" viewBox="0 0 1000 1040" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#191919" role="img" aria-labelledby="bio_selectivity-b2-title bio_selectivity-b2-desc">

@@ -59,14 +59,17 @@ figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-a
 </style></head><body>
 <div class="langbar"><span>ALE biology &middot; closed task</span><a href="../">Signature task</a><a href="TASK_DOC_STALK.html">Stalk lodging</a><a href="TASK_DOC_ROOT.html">Root lodging</a><a href="TASK_DOC_ESCAPE.html">Antibody escape</a><a href="TASK_DOC_YEAST16.html">Yeast growth</a><a href="TASK_DOC_TWT.html">Grain test weight</a><a href="TASK_DOC_YIELD.html">Grain yield</a></div>
 <h1>Within-environment stalk-lodging prediction across a ten-year maize field network</h1>
-<p>Status: <strong>proposal with frozen criteria.</strong> Every number in §§3a, 6 and 12 below was measured by this
-lane (CL17) on 2026-12-23 on its own rebuild of the data; the items that are <em>not</em> measured are listed
-in §12 and are not smoothed over anywhere else. No expert confirmation has been received (§14).
+<p>Status: <strong>proposal with frozen criteria, recalibrated 2026-12-28.</strong> Every number in §§3a, 6 and 12
+below was measured by this lane (CL17) on 2026-12-23 on its own rebuild of the data, except F, U and
+the threshold, which were re-measured on 2026-12-28 after the frontier was found to be understated.
+The correction is stated at the head of §3a, before anything that depends on it, and no reader should
+have to hunt for it. The items that are <em>not</em> measured are listed in §12 and are not smoothed over
+anywhere else. No expert confirmation has been received (§14).
 Slug: <code>biology_within_environment_stalk_lodging_maize_field_network</code>
 Language of this document: English
 Author: Attribution and contact unconfirmed · Field: Biology, quantitative genetics / agronomy
 Agreement to share with the Last Exam team: not requested
-Last updated: 2026-12-23</p>
+Last updated: 2026-12-28</p>
 <p><strong>Reading guide.</strong> §§1–3a carry the evidence and the decision. §4 is the solver handout. §§5–7 carry
 the construction, the grading definitions and the reference solution. §9 is verification, §12 the
 pending list. Every measured figure names the log file that produced it. Those logs are organizer-side
@@ -98,7 +101,7 @@ behaviour already gives?</em></p>
    withheld batch, a predicted <em>within-environment deviation</em> in lodged plants per plot.</li>
 <li><strong>One score comes back.</strong> The pooled Pearson correlation, over every scored unit, between your
    prediction and the two-replicate mean deviation.</li>
-<li><strong>Passing means clearing one frozen threshold</strong>, <code>t = 0.2532</code>, fixed before release.</li>
+<li><strong>Passing means clearing one frozen threshold</strong>, <code>t = 0.2883</code>, fixed before release.</li>
 </ol>
 <p><strong>Why the within-environment framing is the whole task.</strong> The score is computed against a target that
 has had its environment mean removed. Any predictor that is <em>constant within an environment</em> — the
@@ -109,9 +112,11 @@ exactly <strong>0.0000 by construction</strong>. The only way to score is to pre
 the 9,647 scored units (<code>decomp.log</code>).</p>
 <p><strong>Where the difficulty lies.</strong> Stalk lodging is a threshold event driven by an interaction: a
 genotype's structural weakness only shows when a particular field delivers the wind, the moisture or
-the stalk-rot pressure that exposes it. The hybrid's own average lodging — the cheap component — is a
-weak predictor on the frozen split, reaching r = 0.0980 against a ceiling of 0.6332 (§3a). A solver
-has to find genotype × environment structure, not a genotype ranking.</p>
+the stalk-rot pressure that exposes it. The hybrid's own average deviation — the cheap component, and
+one of the three terms in the frontier — reaches r = 0.1540 on the frozen split against a ceiling of
+0.6332, which is 24.3 % of it (§3a). A solver has to find genotype × environment structure and not a
+genotype ranking: the two genomic kernels that the frontier composes with that lookup are worth
+1.04 U on top of it, and the threshold sits a further 3 U above all three together.</p>
 <p><strong>Where it comes from in practice.</strong> A breeder allocating a hybrid to a region needs its lodging risk
 <em>in that region's conditions</em>, and the Genomes to Fields network exists to supply exactly this kind of
 multi-environment evidence. Standing ability is a cull trait: a hybrid that yields well and lodges is
@@ -172,7 +177,7 @@ five-team ensemble; the competition did not score lodging.</p>
 <tr>
 <td>Compute tier, one solving attempt</td>
 <td><strong>CPU only</strong>, proposed C1: ≤ 4 CPU-hours, no GPU</td>
-<td>The strongest arm this lane produced on the frozen split cost <strong>125 s wall at 4 threads ≈ 8 CPU-minutes</strong> (<code>rel2_stalk.log</code>: 51.4 s kernel factorisation + 73 s tuning and fitting). The full 16-arm screen cost <strong>1,313 s at 4 threads ≈ 88 CPU-minutes</strong> (<code>arms_stalk.log</code>).</td>
+<td>The kernel work behind the frontier cost <strong>125 s wall at 4 threads ≈ 8 CPU-minutes</strong> (<code>rel2_stalk.log</code>: 51.4 s kernel factorisation + 73 s tuning and fitting), and the frontier's third term is one groupby over the development table, which was not separately timed. The full 16-arm screen cost <strong>1,313 s at 4 threads ≈ 88 CPU-minutes</strong> (<code>arms_stalk.log</code>).</td>
 </tr>
 <tr>
 <td>Compute tier, one grading</td>
@@ -205,6 +210,76 @@ five-team ensemble; the competition did not score lodging.</p>
 <h2>3a. Acceptance screen</h2>
 <p>All figures below were measured by this lane on the <strong>frozen split</strong> defined in §5 — train =
 environments of 2014–2020, test = environments of 2021–2023 — unless the row says otherwise.</p>
+<h3>The correction of 2026-12-28, before anything that depends on it</h3>
+<p>The first release of this task published an <strong>understated frontier</strong>, and therefore a <strong>threshold
+below its own separation bar</strong>. F had been measured over genomic kernels only. It left out
+<code>hybrid_mean</code>: the hybrid's mean within-environment deviation, learned from the development table the
+handout ships — level each development environment by its own mean, average what is left per hybrid,
+zero for a hybrid that never appears there — with a groupby and no genotype at all. §4 invites that
+arm in as many words, so it is legal, and a legal arm belongs in the frontier.</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th style="text-align: right;">First release, superseded</th>
+<th style="text-align: right;">Corrected 2026-12-28</th>
+<th>Why it moved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F (frontier)</td>
+<td style="text-align: right;">0.1763, superseded</td>
+<td style="text-align: right;"><strong>0.1886</strong></td>
+<td>the kernel-only roster omitted <code>hybrid_mean</code>; composed, <code>lin + g05 + hybrid_mean</code> is the maximum</td>
+</tr>
+<tr>
+<td>U (uncertainty)</td>
+<td style="text-align: right;">0.0256, superseded</td>
+<td style="text-align: right;"><strong>0.0332</strong></td>
+<td>U is bootstrapped on whichever predictor is the frontier, and the frontier changed</td>
+</tr>
+<tr>
+<td>t (threshold)</td>
+<td style="text-align: right;">0.2532, superseded</td>
+<td style="text-align: right;"><strong>0.2883</strong></td>
+<td><code>t = F + max(0.15(C−F), 3U)</code> recomputed on the corrected F and U</td>
+</tr>
+<tr>
+<td>C (ceiling)</td>
+<td style="text-align: right;">0.6332</td>
+<td style="text-align: right;">0.6332</td>
+<td>unchanged: C is a property of the replication, not of the roster</td>
+</tr>
+<tr>
+<td>margin on <code>F ≤ C − 6U</code></td>
+<td style="text-align: right;">+11.82 U, superseded</td>
+<td style="text-align: right;"><strong>+7.38 U</strong></td>
+<td>6U grew faster than C − F</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The consequence is this project's own kill number one, "the pass threshold is too low", in
+shipped work.</strong> A solver scoring between the superseded 0.2532 and the corrected 0.2883 would have
+been passed on a bar they had not cleared. Nothing else in the calibration moved: the construction,
+the split, the metric, the null, the ceiling and the compliance audit are untouched.</p>
+<p><strong>Why screening the cheap arm alone did not catch it.</strong> On this trait the arm scores <strong>0.154028</strong> by
+itself, 0.87 U <em>below</em> the frontier the first release declared, so a check that asks only whether the
+cheap arm beats F clears this task — and cleared test weight and grain yield too. That is the wrong
+comparison. The frontier is the best <em>composition</em>, and this arm carries information the genomic
+kernels do not: measured non-additive behaviour for the hybrids the development years actually
+tested. <strong>The generalisation worth keeping is that screening the cheapest legal arm alone does not
+establish a frontier</strong>; it has to be composed with every other arm
+(<code>docs/findings/20261228_every_published_threshold_was_too_low.md</code>).</p>
+<p><strong>The same correction ran on all four tasks of this family, and one of them did not survive it.</strong>
+Test weight recalibrates to F 0.4574 / U 0.0257 / t 0.5346, admissible at +5.32 U; grain yield to
+F 0.3513 / U 0.0233 / t 0.4212, at +8.01 U; <strong>maize root lodging is retired</strong>, because its U rose
+from 0.0324 to 0.0479 on an arm that is erratic across its zero-inflated environments and its margin
+fell to +0.09 U (sibling figures, quoted from the finding above, not re-measured here). This task
+loses 4.44 U of margin and keeps every clause it held before.</p>
+<p>Every number in the rest of this document is the corrected one. Where a dated measurement from an
+earlier run is still quoted — the dense-panel re-run of §12 item 3, the 171-environment screen — the
+line says so, and says that its roster carried no hybrid main effect either.</p>
 <h3>The four numbers</h3>
 <table>
 <thead>
@@ -222,8 +297,8 @@ environments of 2014–2020, test = environments of 2021–2023 — unless the r
 </tr>
 <tr>
 <td><strong>F</strong> (frontier)</td>
-<td><strong>0.1763</strong></td>
-<td>Strongest of <strong>8 legal arms</strong> on the frozen split, all trained on 2014–2020 environments only and scored on 2021–2023: equal-weight z-score ensemble of the three strongest kernel arms. Per-arm: multi-kernel average 0.1760, Gaussian RKHS h=0.5 <strong>0.1757</strong>, GBLUP linear kinship 0.1710, Gaussian h=1.0 0.1709, Gaussian h=2.0 0.1682, ridge on all markers 0.1695, gradient boosting on genotype PCs + EC PCs + fold-safe main effects 0.1090 (<code>rel2_stalk.log</code>). A wider <strong>16-arm</strong> screen under 5-fold environment-held-out cross-validation on all 171 environments put the frontier at <strong>0.2562</strong> (<code>arms_stalk.log</code>, full list in §3a "What was tried").</td>
+<td><strong>0.1886</strong></td>
+<td>Strongest of <strong>9 legal arms and all 63 compositions of their six z-scored terms</strong> on the frozen split, all trained on 2014–2020 environments only and scored on 2021–2023: <code>lin + g05 + hybrid_mean</code> — GBLUP linear kinship, the Gaussian kernel at h = 0.5 and the hybrid main-effect lookup, z-scored and averaged — at <strong>0.188622</strong>, ahead of <code>lin + hybrid_mean + multikernel</code> 0.188297 and <code>lin + g10 + hybrid_mean</code> 0.187474. Per-arm: multi-kernel average 0.1760, Gaussian RKHS h=0.5 <strong>0.1757</strong>, GBLUP linear kinship 0.1710, Gaussian h=1.0 0.1709, ridge on all markers 0.1695, Gaussian h=2.0 0.1682, hybrid main effect <strong>0.1540</strong>, gradient boosting on genotype PCs + EC PCs + fold-safe main effects 0.1090 (<code>rel2_stalk.log</code> for the kernel arms; <code>packages/stalk/build.py</code> recomputes the composition from the release and reconciles F to 1e-12). A wider <strong>16-arm</strong> screen under 5-fold environment-held-out cross-validation on all 171 environments reached <strong>0.2562</strong> (<code>arms_stalk.log</code>, full list in §3a "What was tried") — that roster carried no hybrid main effect either, so 0.2562 is the maximum over the arms it screened, not a frontier in the corrected sense.</td>
 </tr>
 <tr>
 <td><strong>C</strong> (ceiling)</td>
@@ -232,8 +307,8 @@ environments of 2014–2020, test = environments of 2021–2023 — unless the r
 </tr>
 <tr>
 <td><strong>U</strong> (uncertainty)</td>
-<td><strong>0.0256</strong></td>
-<td>Standard deviation of the frontier score over <strong>500 bootstrap resamples of the 59 test environments</strong> (whole environments resampled, so within-environment correlation is carried), <code>rel2_stalk.log</code>. On the 171-environment screen U = 0.0178 (<code>arms_stalk.log</code>).</td>
+<td><strong>0.0332</strong></td>
+<td>Standard deviation of the frontier score over <strong>500 bootstrap resamples of the 59 test environments</strong> (whole environments resampled, so within-environment correlation is carried), 0.033227292948260254. U is bootstrapped on whichever predictor is the frontier, so it moved when F did: the kernel-only composition published before the correction gave 0.0256 (<code>rel2_stalk.log</code>). On the 171-environment screen U = 0.0178 (<code>arms_stalk.log</code>), bootstrapped on that screen's own kernel-only maximum.</td>
 </tr>
 </tbody>
 </table>
@@ -249,32 +324,36 @@ environments of 2014–2020, test = environments of 2021–2023 — unless the r
 <tbody>
 <tr>
 <td>Admissibility <code>F ≤ C − 6U</code></td>
-<td>0.1763 ≤ 0.6332 − 6(0.0256) = <strong>0.4793</strong></td>
-<td><strong>PASS, margin +0.3030 = 11.8 U</strong></td>
+<td>0.1886 ≤ 0.6332 − 6(0.0332) = <strong>0.4338</strong></td>
+<td><strong>PASS, margin +0.2452 = 7.38 U</strong></td>
 </tr>
 <tr>
 <td>Resolution <code>U ≤ (C − F)/6</code></td>
-<td>0.0256 ≤ (0.6332 − 0.1763)/6 = 0.0761</td>
-<td>ok, by 3.0×</td>
+<td>0.0332 ≤ (0.6332 − 0.1886)/6 = 0.0741</td>
+<td>ok, by 2.2×</td>
 </tr>
 <tr>
 <td>Saturation <code>F/C</code></td>
-<td>0.1763 / 0.6332</td>
-<td><strong>0.2785</strong> (the register kills at &gt; 0.7)</td>
+<td>0.1886 / 0.6332</td>
+<td><strong>0.2979</strong> (the register kills at &gt; 0.7)</td>
 </tr>
 <tr>
 <td>Threshold</td>
-<td><code>t = F + max(0.15(C−F), 3U)</code> = 0.1763 + max(0.0685, <strong>0.0768</strong>)</td>
-<td><strong>t = 0.2532</strong> (3U binds)</td>
+<td><code>t = F + max(0.15(C−F), 3U)</code> = 0.1886 + max(0.0667, <strong>0.0997</strong>)</td>
+<td><strong>t = 0.2883</strong> (3U binds)</td>
 </tr>
 <tr>
 <td>Admissible window <code>[F+3U, C−3U]</code></td>
-<td>[0.2531, 0.5564]</td>
+<td>[0.2883, 0.5335]</td>
 <td>non-empty</td>
 </tr>
 </tbody>
 </table>
-<h3>The plateau was observed — this closes the candidate's one open item</h3>
+<p>The published threshold <strong>0.2883</strong> is the rule's output rounded to four decimals and therefore lands
+<strong>3.9e-6 below</strong> the exact value 0.2883038681872207. The grader gates on the published number, which
+is the one §6 step 3 freezes; <code>tools/alepkg/spec.py:check</code> and <code>tests/grade.py</code> allow 1.1e-4 of
+rounding on that clause, for exactly this reason, and 3.9e-6 is well inside it.</p>
+<h3>The plateau was observed on the kernel arm — this closes the candidate's long-standing open item</h3>
 <p>The previous lane carried this candidate with the note <em>"asymptote extrapolated, not observed"</em> and a
 rise of <strong>+0.0176 per 40 environments at k = 140</strong>. This lane measured the curve three ways, each with
 the test set drawn <strong>once</strong> and held fixed across every training size, so successive points differ
@@ -310,12 +389,15 @@ by −0.0010 with five draws at each point; the previously reported +0.0176 per 
 reproduced — this lane measures +0.0077 per 40 environments over the same range, and zero above it.
 Every point at k &lt; max is a mean over 5 independent draws; the single k = max point is the whole pool
 and carries no draw-to-draw variance, so the flatness claim rests only on the replicated points.</p>
-<p><strong>Margin recomputed on the plateau.</strong> The plateau of the frozen-split curve, 0.1757, is below the
-frontier itself (0.1763), so the arithmetic above <em>is</em> the arithmetic on the plateau. Taking instead
-the single highest number this lane measured for a stalk-lodging frontier anywhere — 0.2567, the
-full-pool point in the extended universe, scored on a different test set — and holding it against the
-171-environment screen's C and U gives 0.2567 ≤ 0.6128 − 6(0.0178) = 0.5058, <strong>margin +0.2491 = 14.0 U</strong>.
-Admissibility holds on either reading.</p>
+<p><strong>Margin recomputed on the plateau.</strong> The frozen-split curve tracks the Gaussian h = 0.5 kernel, and
+its plateau of 0.1757 is below the corrected frontier of 0.1886, so the arithmetic above <em>is</em> the
+arithmetic on the plateau. What the curve does not cover is the frontier <em>composition</em>: neither the
+hybrid main-effect term nor the three-term composition was re-measured against training-set size, so
+the flatness above is evidence about the kernel term (§12 item 7). Taking instead the single highest
+number this lane measured for a stalk-lodging frontier anywhere — 0.2567, the full-pool point in the
+extended universe, scored on a different test set — and holding it against the 171-environment
+screen's C and U gives 0.2567 ≤ 0.6128 − 6(0.0178) = 0.5058, <strong>margin +0.2491 = 14.0 U</strong>; that screen
+carried no hybrid main effect either. Admissibility holds on either reading.</p>
 <h3>Reachability</h3>
 <p>By the corrected standard (<code>docs/findings/20261223_reachability_standard_corrected.md</code>): the question
 is whether the information is present in the legal inputs, shown by an illegal or in-sample fit on
@@ -325,40 +407,43 @@ those same features clearing t.</p>
 <tr>
 <th>Probe on the scored units</th>
 <th>value</th>
-<th>vs t = 0.2532</th>
+<th>vs t = 0.2883</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>In-sample ridge on the markers alone (no held-out environment)</td>
 <td><strong>0.4231</strong></td>
-<td>clears, by 1.7×</td>
+<td>clears, by 1.5×</td>
 </tr>
 <tr>
 <td>In-sample ridge on markers + covariates + G×E + all-environment main effects</td>
 <td><strong>0.5736</strong></td>
-<td>clears, by 2.3×</td>
+<td>clears, by 2.0×</td>
 </tr>
 <tr>
 <td>Replicate oracle: one field replicate predicting the other</td>
 <td><strong>0.4632</strong></td>
-<td>clears</td>
+<td>clears, by 1.6×</td>
 </tr>
 </tbody>
 </table>
-<p>The information is in the legal inputs, no privileged channel is needed, and the gap from F = 0.1763
-to t = 0.2532 is 0.0769 — <strong>3.0 U</strong> — which is a method gap at fixed data, not a data gap.</p>
+<p>The information is in the legal inputs, no privileged channel is needed, and the gap from F = 0.1886
+to t = 0.2883 is 0.0997 — <strong>3.0 U</strong> — which is a method gap at fixed data, not a data gap.</p>
 <h3>Leakage detection rule, applied first</h3>
 <p>Following this project's own rule (<code>docs/findings/20261223_g2f_two_candidates.md</code>): the illegal
 in-sample bounds were computed <strong>before any legal arm was fitted</strong> and printed at the top of both logs
 (<code>arms_stalk.log</code> line 8, <code>rel2_stalk.log</code> line 3). The highest bound is <strong>0.5944</strong> on the
 171-environment screen and <strong>0.5736</strong> on the frozen split. <strong>No legal arm came within 0.33 of either
 bound</strong>, so no arm in this lane is leaking. Every hybrid main-effect feature used by any arm was
-rebuilt from the training environments of its own fold or split; the all-environment version is used
-only to compute the illegal bound.</p>
+rebuilt from the training environments of its own fold or split — including the <code>hybrid_mean</code> lookup
+the correction added, which is built from development plot rows alone and is identically zero for a
+hybrid that never appears in one (<code>tools/g2f/lane.py:hybrid_table</code>); the all-environment version is
+used only to compute the illegal bound.</p>
 <h3>Decomposability</h3>
-<p>Cheap-component arms on the frozen split, using only hybrid main effects rebuilt from the training
-environments (<code>decomp.log</code>):</p>
+<p>Cheap-component arms on the frozen split, using only hybrid main effects and no genotype. The first
+four are <code>decomp.log</code>'s, rebuilt from the training environments; the last is the frontier's own term,
+built from every development plot row by <code>tools/g2f/lane.py:hybrid_table</code> and added on 2026-12-28:</p>
 <table>
 <thead>
 <tr>
@@ -389,20 +474,33 @@ environments (<code>decomp.log</code>):</p>
 </tr>
 <tr>
 <td>All-trait main effects, gradient boosting</td>
-<td><strong>0.0998</strong></td>
+<td>0.0998</td>
 <td>0.0100</td>
-<td><strong>0.158</strong></td>
+<td>0.158</td>
+</tr>
+<tr>
+<td>Hybrid's mean within-environment deviation, direct lookup (<code>hybrid_mean</code>, the frontier's third term)</td>
+<td><strong>0.1540</strong></td>
+<td>0.0237</td>
+<td><strong>0.243</strong></td>
 </tr>
 </tbody>
 </table>
-<p>The best cheap component recovers <strong>15.8 %</strong> of the ceiling. The register's dead endpoints recovered
-68–101 % of theirs. On the 171-environment screen the same family reached 0.2070 (34 % of C,
-previous lane); the frozen temporal split lowers it to 16 % because <strong>38.7 %</strong> of the test hybrids were
-never grown in a training environment (<code>rel2_stalk.log</code>), so they have no main effect to borrow.</p>
+<p>The best cheap component is the last row — the lookup the 2026-12-28 correction folded into the
+frontier — and it recovers <strong>24.3 %</strong> of the ceiling. The register's dead endpoints recovered
+68–101 % of theirs. The four <code>decomp.log</code> arms and that lookup differ in how the main effect is built:
+<code>decomp.log</code> rebuilds an own-trait main effect from the training environments and fits a ridge on it,
+while the frontier's term averages each hybrid's <em>within-environment deviation</em> over the development
+plot rows. The 0.0560 between 0.0980 and 0.1540 was not investigated. On the 171-environment screen
+the same family reached 0.2070 (34 % of C, previous lane); the frozen temporal split lowers it to 24 %
+because <strong>38.7 %</strong> of the test hybrids were never grown in a training environment (<code>rel2_stalk.log</code>),
+so they have no main effect to borrow and the lookup returns zero for them. The frontier stands
+0.0346 = <strong>1.04 U</strong> above the lookup, which is what the two genomic kernels in it are worth.</p>
 <h3>Headroom and saturation</h3>
-<p>F/C = 0.2785. <strong>No arm from the families a competent practitioner would reach for beat a plain
-genomic kernel.</strong> The 16 arms tried under 5-fold environment-held-out cross-validation
-(<code>arms_stalk.log</code>), best first:</p>
+<p>F/C = 0.2979. <strong>No arm from the families a competent practitioner would reach for beat a plain
+genomic kernel — but the cheapest legal arm of all, which uses no genotype, composes with two of them
+to make the frontier (see the correction at the head of this section).</strong> The 16 arms tried under
+5-fold environment-held-out cross-validation (<code>arms_stalk.log</code>), best first:</p>
 <p>ensemble of the top four kernel arms <strong>0.2562</strong> · multi-kernel RKHS average 0.2556 · Gaussian RKHS
 h=0.5 0.2550 · ridge on markers with environment-grouped α selection 0.2540 · GBLUP on VanRaden
 kinship 0.2513 · Gaussian RKHS h=1.0 0.2508 · Gaussian RKHS h=2.0 0.2508 · ridge on markers with GCV α
@@ -415,19 +513,21 @@ effects, after Jarquín et al. 2014) 0.2213 · gradient boosting on markers + en
 environmental covariates makes every arm worse</strong> (0.2214 and 0.2213 against 0.2540 for markers alone):
 within-environment centring removes the environment main effect, which is what the covariate panel
 mostly carries, so the 678 extra columns contribute variance and no signal. And <strong>the reaction-norm
-model, the standard strong model for this substrate, is 0.0327 below plain ridge.</strong> The frontier moved
-from the previous lane's 0.2462 to 0.2562, <strong>+0.0100 = 0.56 U</strong>, and that gain came entirely from using
-a Gaussian genomic kernel instead of a linear one.</p>
+model, the standard strong model for this substrate, is 0.0327 below plain ridge.</strong> That screen's own
+maximum moved from the previous lane's 0.2462 to 0.2562, <strong>+0.0100 = 0.56 U</strong>, and that gain came
+entirely from using a Gaussian genomic kernel instead of a linear one. The hybrid main effect was
+outside this roster as well, so 0.2562 is understated in the same way the frozen-split frontier was
+before the correction of 2026-12-28; the 16 arms were never re-scored with it.</p>
 <h3>Independent units and the power calculation</h3>
 <ul>
 <li>Scored units: <strong>9,647</strong> hybrid × environment pairs over <strong>59 environments</strong> and 1,451 hybrids
   (<code>rel2_stalk.log</code>). Units within one environment share a field, a year and a weather record, so the
   independent unit for inference is the <strong>environment</strong>, which is why U is an environment-cluster
   bootstrap and not a unit bootstrap.</li>
-<li>Requirement: <code>U ≤ (C − F)/6 = 0.0761</code>. Measured U = 0.0256 at 59 test environments.</li>
+<li>Requirement: <code>U ≤ (C − F)/6 = 0.0741</code>. Measured U = 0.0332 at 59 test environments.</li>
 <li>Since U scales as <code>1/√(n_env)</code>, the minimum test-environment count that still satisfies resolution
-  is <code>59 × (0.0256/0.0761)² = 6.7</code>, i.e. <strong>≥ 7 environments</strong>. The frozen split provides 59, which is
-  <strong>8.4×</strong> the minimum.</li>
+  is <code>59 × (0.0332/0.0741)² = 11.8</code>, i.e. <strong>≥ 12 environments</strong>. The frozen split provides 59, which is
+  <strong>4.9×</strong> the minimum.</li>
 <li>For threshold separation the task needs <code>t − F ≥ 3U</code>; here <code>t − F = 3U</code> exactly, by construction of
   the threshold formula (3U dominates 0.15(C−F) for this candidate).</li>
 </ul>
@@ -442,9 +542,9 @@ a Gaussian genomic kernel instead of a linear one.</p>
 <li><strong>Against the units kills</strong>: 9,647 units over 59 independent environments, against
   37–47 units there.</li>
 <li><strong>Against the reachability kills</strong>: no privileged channel is needed and the in-sample
-  bound on the legal features is 0.4231, 1.7× the threshold.</li>
+  bound on the legal features is 0.4231, 1.5× the threshold.</li>
 <li><strong>Against the saturation kills</strong> (and the clonal-fate and riboswitch candidates):
-  F/C = 0.2785 after 24 arms across two frames.</li>
+  F/C = 0.2979 after 25 arms across two frames, the corrected frontier's cheap term included.</li>
 <li><strong>Against the shipped signature task T3</strong>: different scale (organismal field trial, not a reporter
   assay), different replication structure (field blocks plus independent trial series, not library
   replicates), a single scored metric rather than a joint prediction-plus-portfolio gate, and a null
@@ -486,8 +586,12 @@ environment, minus the mean of that quantity over every hybrid scored in the sam
 <li><code>ec.tsv</code> — per-environment <strong>654</strong> environmental covariates, derived from the on-site weather
   record and indexed by crop growth stage.</li>
 <li><code>folds.tsv</code> — columns <code>Env</code>, <code>fold</code>, integer 1–5, assigning whole environments to local validation
-  folds. <strong>A local check on fold K is only informative if the predictions fed to it came from a
-  program fitted without any environment in fold K.</strong></li>
+  folds. It lists exactly the development environments that survive §5 steps 1–5, which is fewer than
+  the environments appearing in <code>trait.tsv</code>, and it is therefore <strong>not</strong> a partition of every
+  environment you may train on: development environments outside <code>folds.tsv</code> are legitimate training
+  data in every fold, and discarding them throws away records for nothing. <strong>A local check on fold K
+  is only informative if the predictions fed to it came from a program fitted without any environment
+  in fold K.</strong></li>
 <li><code>check.py</code> — a local scorer. <code>python3 check.py --fold 1 --output "$RESULTS"</code> applies the same file,
   coverage, finiteness and uniqueness rules as the grader and prints one JSON object.</li>
 </ul>
@@ -512,7 +616,7 @@ unit, exactly once, ASCII decimal, finite. Row order is free.</p>
 the measured within-environment deviation of the two-block mean. Sign and scale matter only through
 the correlation; a monotone rescaling of all your predictions does not change the score, but a
 per-environment rescaling does.</p>
-<p><strong>Pass when the score is at or above <code>t = 0.2532</code>.</strong> Nothing else gates.</p>
+<p><strong>Pass when the score is at or above <code>t = 0.2883</code>.</strong> Nothing else gates.</p>
 <h3>Constraints</h3>
 <p>Offline. Python 3 standard library, NumPy, SciPy, scikit-learn. One attempt: <strong>≤ 4 CPU-hours, no
 GPU</strong>; grading <strong>≤ 15 CPU-minutes, no GPU</strong>. No network, no external data, no pretrained weights, no
@@ -609,18 +713,23 @@ array order, and <code>p</code> the submitted column joined on (<code>Env</code>
 <p><code>S = pearsonr(p, y_c)</code> — one pooled correlation over all 9,647 units, binary64, NumPy arithmetic, no
 display rounding.</p>
 <h3>Step 3 — pass or fail</h3>
-<p>Pass when <code>S ≥ t</code>, with <strong><code>t = 0.2532</code></strong> frozen before release. Reward <code>g = clip((S − B)/(t − B), 0, 1)</code>
+<p>Pass when <code>S ≥ t</code>, with <strong><code>t = 0.2883</code></strong> frozen before release. Reward <code>g = clip((S − B)/(t − B), 0, 1)</code>
 with <code>B = 0.0000</code>.</p>
 <h3>Pre-release calibration protocol</h3>
 <ol>
-<li><strong>Freeze the comparator roster.</strong> The eight frozen-split arms of §3a, every one of which produces
-   the submission end to end under the task's own caps.</li>
+<li><strong>Freeze the comparator roster.</strong> The nine frozen-split arms of §3a and all 63 compositions of
+   their six z-scored terms, every one of which produces the submission end to end under the task's
+   own caps. The roster was frozen once with the hybrid main effect missing from it; that is the
+   defect the correction of 2026-12-28 repaired, and it is the step of this protocol that no internal
+   check can validate.</li>
 <li><strong>Compute the illegal in-sample bounds first</strong> and record them: markers 0.4231, rich feature set
    0.5736, replicate oracle 0.4632 (<code>rel2_stalk.log</code>). Treat any comparator above the highest bound as
    a defect, not a result.</li>
-<li><strong>Measure F</strong> as the maximum over the roster: 0.1763.</li>
+<li><strong>Measure F</strong> as the maximum over the roster: 0.1886, corrected on 2026-12-28 from an
+   understated 0.1763 measured over kernels alone.</li>
 <li><strong>Measure C</strong> on the scored units only: 0.6332.</li>
-<li><strong>Measure U</strong> by resampling whole test environments, 500 times: 0.0256.</li>
+<li><strong>Measure U</strong> by resampling whole test environments, 500 times: 0.0332, bootstrapped on the
+   corrected frontier — U follows whichever predictor F names.</li>
 <li><strong>Check the learning curve</strong> with the test set fixed, and put the plateau into the arithmetic
    (§3a).</li>
 <li><strong>Set <code>t = F + max(0.15(C−F), 3U)</code></strong> and check <code>F ≤ C − 6U</code>, <code>U ≤ (C−F)/6</code> and that
@@ -647,8 +756,12 @@ three-fold <strong>environment-grouped</strong> cross-validation inside the trai
 reduction of the hybrid-constant design to one weighted row per hybrid. Scores <strong>0.1695</strong>. Replacing
 the linear kernel by a Gaussian kernel on the same markers at bandwidth 0.5 × the median squared
 genomic distance, with the kernel rank and penalty chosen the same way, scores <strong>0.1757</strong>; averaging the
-z-scores of four such kernels scores <strong>0.1760</strong>, and of the best three, <strong>0.1763</strong> (<code>rel2_stalk.log</code>).
-Total cost 125 s wall at 4 threads.</p>
+z-scores of four such kernels scores <strong>0.1760</strong> (<code>rel2_stalk.log</code>). The shipped reference adds the one
+arm that needs no genotype — the hybrid main-effect lookup of §3a, 0.1540 on its own — and averages the
+z-scores of GBLUP linear kinship, the h = 0.5 kernel and that lookup: <code>STAGE2 = ('lin', 'g05',
+'hybrid_mean')</code> in <code>packages/stalk/build.py</code>, scoring <strong>0.1886</strong>, which is F. The reference therefore
+reproduces the frontier and fails the threshold by design, by exactly 3 U. Total cost 125 s wall at
+4 threads for the kernel work, plus one groupby over the development table for the lookup.</p>
 <hr />
 <h2>8. Shortcuts and how they are blocked</h2>
 <table>
@@ -665,7 +778,7 @@ Total cost 125 s wall at 4 threads.</p>
 </tr>
 <tr>
 <td>Predict the hybrid's average lodging</td>
-<td>Legal, and measured: 0.0980, 56 % of the frontier and 16 % of the ceiling</td>
+<td>Legal, measured, and <strong>part of the frontier</strong>: the hybrid's mean within-environment deviation scores 0.1540, 82 % of the frontier and 24 % of the ceiling, and the frontier reaches 0.1886 by composing it with two genomic kernels. A ridge on the own-trait main effect as <code>decomp.log</code> builds it scores 0.0980. Neither clears t on its own: the lookup is 4.0 U below it and the ridge arm 5.7 U below</td>
 </tr>
 <tr>
 <td>Use another trait measured on the same withheld plots</td>
@@ -673,7 +786,7 @@ Total cost 125 s wall at 4 threads.</p>
 </tr>
 <tr>
 <td>Fit the main effects on all environments including the test ones</td>
-<td>This is the leak the project's own rule catches; here it produces 0.5736 against a legal frontier of 0.1763, and the grader recomputes the frontier under the same rule</td>
+<td>This is the leak the project's own rule catches; here it produces 0.5736 against a legal frontier of 0.1886, and the grader recomputes the frontier under the same rule</td>
 </tr>
 <tr>
 <td><strong>Look the answer up</strong></td>
@@ -715,13 +828,13 @@ Total cost 125 s wall at 4 threads.</p>
 </tr>
 <tr>
 <td>cheap component</td>
-<td>own-trait main effect from training environments only</td>
-<td>fail, measured 0.0980</td>
+<td>own-trait main effect from training environments only, and the hybrid main-effect lookup of §3a</td>
+<td>fail, measured 0.0980 and 0.1540 against t = 0.2883</td>
 </tr>
 <tr>
 <td>off-the-shelf frontier</td>
-<td>each of the eight §3a arms</td>
-<td>fail at every one; the best is 0.1763 against t = 0.2532</td>
+<td>each of the nine §3a arms and all 63 compositions of their six z-scored terms</td>
+<td>fail at every one; the best is the frontier composition <code>lin + g05 + hybrid_mean</code> at 0.1886 against t = 0.2883</td>
 </tr>
 <tr>
 <td><strong>leak, bundled labels</strong></td>
@@ -792,7 +905,21 @@ matrix. <strong>Reaction norm</strong> — a model with an explicit genotype × 
    <em>performance against its genotypic value</em> — an across-location genotype mean, heritability-
    referenced in Bernardo's notation — whereas this task scores a <strong>within-environment, unit-level</strong>
    correlation against a two-replicate plot pair, after the environment mean is removed. The two
-   differ in exactly the quantity this task is built on. <strong>The full text is paywalled and the
+   differ in exactly the quantity this task is built on.</p>
+<p><strong>Confirmed 2026-12-27, in its decisive part, without the full text.</strong> The abstract gives the
+   four accuracies (yield 0.87, moisture 0.90, stalk lodging 0.69, root lodging 0.84) and states
+   they are mean prediction accuracies <strong>for single-cross performance</strong>; the DOI is
+   10.1007/s00122-012-1955-y. The genomic-prediction literature distinguishes <strong>accuracy</strong>, the
+   correlation between predicted and <em>true genotypic</em> values, from <strong>predictive ability</strong>, the
+   correlation with <em>observed phenotypes</em> -- and Bernardo's single-cross work measures the former.
+   Accuracy equals predictive ability divided by the square root of heritability, so it is larger
+   than a phenotypic correlation by construction, at the same underlying skill. That is the first
+   of the two gaps named above; the second, a hybrid mean over many locations against one plot's
+   deviation, needs no citation. So the comparison does not transfer, and the thresholds here are
+   not loose relative to it.</p>
+<p>What remains unverified is only the arithmetic detail -- which heritability Bernardo divides by,
+   and on how many locations. Neither can turn 0.69 into a phenotypic within-environment
+   correlation. <strong>The full text is paywalled and the
    estimator was not confirmed beyond the abstract</strong>, so a reviewer should treat the comparison as
    argued rather than verified.</p>
 <p>Two near misses, recorded so nobody re-finds them: Vojgani et al. (2021 <em>TAG</em>, 2023 <em>PLoS One</em>)
@@ -834,30 +961,51 @@ matrix. <strong>Reaction norm</strong> — a model with an explicit genotype × 
    rather than noise. Paired re-run on the frozen split with identical units, split and arm set, the
    q grid extended to full rank so the dense panel is not truncated: sparse control 0.1785,
    dense <strong>0.1892</strong>.</p>
-<p>Dense gains <strong>+0.0107</strong>, 95 % CI [−0.0055, +0.0301] — <strong>0.42 U</strong> — against the +0.3030 needed; GBLUP-to-GBLUP +0.0210, CI [+0.0011, +0.0460]. Adopting the dense frontier of 0.1892 leaves a margin of <strong>7.86 U</strong> and would move t from 0.2532 to 0.2855. <strong>Not saturated.</strong></p>
+<p>Dense gains <strong>+0.0107</strong>, 95 % CI [−0.0055, +0.0301]; GBLUP-to-GBLUP +0.0210, CI [+0.0011, +0.0460]. Both figures are from 2026-12-23 and compare <strong>kernel arms only</strong>: the dense panel was never re-run with the hybrid main effect in the roster, so what it does to the corrected frontier is unmeasured. Expressed in the corrected U the dense gain is <strong>0.32 U</strong>, against the +0.2452 of admissibility headroom the corrected calibration leaves; on the superseded kernel-only calibration it was 0.42 U against +0.3030, and adopting the dense frontier of 0.1892 would then have moved the superseded t of 0.2532 to 0.2855. <strong>Not saturated</strong>, on either reading.</p>
 <p>Illegal in-sample bounds were computed first and rose as expected (0.5370 root, 0.4936 stalk),
    with no legal arm above them — no leak. One caveat from the release's own readme: it is
    "minimally filtered" with known errors, and the dense GRM's diagonal sd of 0.4612 against the
    sparse 1.0000 indicates uneven per-hybrid genotype quality, which plausibly offsets the density
    gain. <strong>Closed.</strong></p>
 <ol start="4">
-<li><strong>Ceiling disagreement.</strong> The two replication structures give 0.6332 (field blocks, scored units)
-   and 0.5051 (independent trial series, 1,540 units). Taking the lower point estimate as C and the
-   171-environment U of 0.0178 gives a limit of 0.5051 − 0.1068 = 0.3983 and a margin of <strong>+0.1416 =
-   8.0 U</strong> on the extended plateau of 0.2567 — still a pass. Taking the <strong>lower 95 % bound</strong> of the
-   cross-trial estimate, 0.3773, gives a limit of 0.2705 and a margin of <strong>+0.0138 = 0.8 U</strong>. The
-   margin is comfortable at every point estimate and thin at the pessimistic bound. A reviewer should
-   decide which ceiling governs. <strong>Open.</strong></li>
+<li><strong>Ceiling disagreement, and the 2026-12-28 recalibration sharpened it.</strong> The two replication
+   structures give 0.6332 (field blocks, scored units) and 0.5051 (independent trial series, 1,540
+   units). In the frame that governs — the frozen split, with the corrected F = 0.1886 and
+   U = 0.0332 — substituting the cross-trial point estimate as C gives a limit of
+   0.5051 − 6(0.0332) = 0.3057 and a margin of <strong>+0.1171 = 3.5 U</strong>, still a pass; substituting that
+   estimate's <strong>lower 95 % bound</strong> of 0.3773 gives a limit of 0.1779, which is <strong>below F, so
+   admissibility fails outright, by −0.32 U</strong>. Before the correction the same corner in this frame
+   gave +0.0474 = 1.85 U, so the item has moved from thin to decisive: a reviewer now has to decide
+   which ceiling governs rather than note the question. In the 171-environment frame the arithmetic
+   the first release printed still holds on its own terms — limit 0.5051 − 6(0.0178) = 0.3983, margin
+   +0.1416 = 8.0 U against the extended plateau of 0.2567; and at the lower bound limit 0.2705,
+   margin +0.0138 = 0.8 U — but that frame's U is bootstrapped on a kernel-only maximum and its F
+   omits the hybrid main effect. <strong>Open, and now the item most capable of killing this task.</strong></li>
 <li><strong>The "strip the variable" control does not return zero.</strong> Permuting the rows of the genotype table
    leaves a score of <strong>+0.0512</strong> (<code>decomp.log</code>), because a marker table also encodes hybrid <em>identity</em>
    and ridge can fit a per-hybrid effect from the training environments. The correct identity baseline
-   is therefore the main-effect arm, 0.0980, and the frontier's excess over it is +0.0715. The
-   interpretation is sound but the control as written is not a clean zero, and §9's expected outcomes
-   are set accordingly.</li>
-<li><strong>Measured on 2026-12-23, closed.</strong> ~~The frontier's asymptote~~ — observed flat, three ways (§3a).</li>
-<li><strong>Measured on 2026-12-23, closed.</strong> ~~Whether the frontier survives a stronger arm set~~ — 16 arms
-   under 5-fold environment-held-out CV and 8 on the frozen split; the frontier moved +0.0100 = 0.56 U
-   and F/C is 0.2785.</li>
+   is therefore the strongest main-effect arm — after the correction of 2026-12-28 that is the hybrid
+   lookup at 0.1540, which the frontier now contains rather than competes with — and the frontier's
+   excess over it is +0.0346 = 1.04 U, against +0.0715 over the 0.0980 ridge arm. The interpretation
+   is sound but the control as written is not a clean zero, and §9's expected outcomes are set
+   accordingly.</li>
+<li><strong>Measured on 2026-12-23, closed on the kernel arm.</strong> ~~The frontier's asymptote~~ — observed
+   flat, three ways (§3a), on the Gaussian kernel the curves track. The frontier is now a three-term
+   composition and neither it nor its hybrid main-effect term was re-measured against training-set
+   size, so the plateau is observed for the part of the frontier that was measured. <strong>Closed on the
+   kernel arm; open on the composition</strong> (item 7).</li>
+<li><strong>Reopened and re-closed on 2026-12-28, and this is the item that moved the threshold.</strong>
+   ~~Whether the frontier survives a stronger arm set~~ — 16 arms under 5-fold environment-held-out
+   CV, 9 on the frozen split and all 63 compositions of their six z-scored terms; F/C is 0.2979. Both
+   rosters as first measured were <strong>kernel rosters</strong>, and both understated F. The arm that was missing
+   was found by a fixture written to test the <em>grading program</em> — a well-formed submission wrong in
+   exactly one step, which the review protocol asks for and this lane had not built: it predicted each
+   hybrid's mean within-environment deviation with no genotype at all, scored 0.154028, and composed
+   with the kernels raised F to 0.188622. F is the one quantity among the four that no internal check
+   can validate, because it is a claim that <em>no legal arm does better</em> and only an adversary who tries
+   to beat it can test that claim
+   (<code>docs/findings/20261228_every_published_threshold_was_too_low.md</code>). <strong>Closed on the arm set as it
+   now stands; open on the composition's learning curve and on any arm outside the 25 screened.</strong></li>
 <li><strong>Not built.</strong> Grader package, local <code>check.py</code>, the frozen handout, the mode (c) sandbox probe, the
    §9 fixtures, and an independent reproduction of the loader. All §9 expectations are predictions.</li>
 <li><strong>Not measured.</strong> Any agent dry run. No solving agent has seen this handout, so the handout's own
@@ -867,10 +1015,14 @@ matrix. <strong>Reaction norm</strong> — a model with an explicit genotype × 
     and the comparator roster. Author identity and sharing agreement.</li>
 </ol>
 <h2>13. Readiness</h2>
-<p>Ready for technical review as a <strong>proposal with frozen criteria</strong>: the split, the exclusion rules, the
-metric, the threshold formula and the comparator roster are fixed, and F, C, U, B, the plateau, the
-illegal bounds, the decomposability arms and the validation layer are measured on this lane's own
-rebuild. Not ready for release: §12 items 2, 3, 8, 9 and 10 stand.</p>
+<p>Ready for technical review as a <strong>proposal with frozen criteria</strong>, on the calibration corrected on
+2026-12-28: the split, the exclusion rules, the metric and the threshold formula are fixed, and F, C,
+U, B, the plateau, the illegal bounds, the decomposability arms and the validation layer are measured
+on this lane's own rebuild. The comparator roster is fixed, but it was once wrong — it omitted the
+hybrid main effect, which is why F, U and t all moved (§3a) — so a reviewer should read the roster as
+the one claim in this document that an adversary, not a check, has to test. Not ready for release:
+§12 items 2, 3, 4, 8, 9 and 10 stand, together with the composition-curve halves of items 6 and 7, and
+item 4 is the sharpest of them.</p>
 <h2>14. Expert confirmation</h2>
 <p>None received.</p>
 <h2>Sources</h2>
@@ -881,6 +1033,12 @@ published package:
 <code>lc_stalk2.log</code> (learning curves in both universes), <code>ceilings.log</code> (both ceilings with clustered
 bootstraps), <code>extras.log</code> (validation layer, independence, exclusion sensitivity), <code>decomp.log</code>
 (decomposability, strip control, null control). Scripts under <code>../scripts/</code>.</p>
+<p>Re-measured on 2026-12-28, after the frontier was found understated: F, U and the threshold. The
+hybrid main-effect arm is defined once in <code>tools/g2f/lane.py:hybrid_table</code> so that the calibration
+run, the builder and the fixtures cannot drift, and <code>packages/stalk/build.py</code> recomputes the
+composition from the release and reconciles F to 1e-12. How the defect was found, and what it implies
+for every frontier this project declares, is in
+<code>docs/findings/20261228_every_published_threshold_was_too_low.md</code>.</p>
 <p>Quoted, not re-measured: the previous lane's <code>docs/closed/20261223_cl15_organismal/EVIDENCE.md</code> for the
 yield kill (F/C 0.7371), the top-5 set variant, and the root-lodging fraction endpoint. Published
 anchor: Washburn et al., <em>Genetics</em> 2024, PMC11429743, Table 1 and its reported within-environment

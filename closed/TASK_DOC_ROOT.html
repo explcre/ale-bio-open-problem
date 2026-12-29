@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Within-environment root-lodging ranking across a maize multi-environment network</title>
+<title>WITHDRAWN 2026-12-28 — within-environment root-lodging ranking across a maize network</title>
 <style>
 
 * {box-sizing:border-box}
@@ -59,7 +59,37 @@ figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-a
 </style></head><body>
 <div class="langbar"><span>ALE biology &middot; closed task</span><a href="../">Signature task</a><a href="TASK_DOC_STALK.html">Stalk lodging</a><a href="TASK_DOC_ROOT.html">Root lodging</a><a href="TASK_DOC_ESCAPE.html">Antibody escape</a><a href="TASK_DOC_YEAST16.html">Yeast growth</a><a href="TASK_DOC_TWT.html">Grain test weight</a><a href="TASK_DOC_YIELD.html">Grain yield</a></div>
 <h1>Within-environment root-lodging prediction across a ten-year maize field network</h1>
-<p>Status: <strong>proposal with frozen criteria.</strong> Every number in §§3a, 6 and 12 below was measured by this
+<blockquote>
+<h1>WITHDRAWN 2026-12-28</h1>
+<p><strong>This task is retired and should not be attempted, graded or cited as a delivered task.</strong> It
+shipped with an understated frontier, and on the corrected frontier it is no longer sound.</p>
+<p>The frontier below was measured over genomic kernel arms only. It omitted an arm the handout
+invites in as many words — <em>"development environments outside <code>folds.tsv</code> are legitimate training
+data in every fold, and discarding them throws away records for nothing"</em> — namely the hybrid's
+own mean within-environment deviation, learned from the shipped development table with a groupby
+and <strong>no genotype at all</strong>. That arm scores <strong>0.228477, above the declared frontier of 0.2154</strong>,
+and composed with the multi-kernel arm it reaches <strong>0.248610</strong>.</p>
+<p><code>U</code> is bootstrapped on whichever predictor is the frontier, so it rises with it. The corrected
+geometry is <strong>F 0.2486 / C 0.5407 / U 0.0479 / t 0.3924</strong>, a margin of <strong>+0.09 U</strong>. That is
+formally admissible and practically meaningless: the bootstrap standard deviation over 57
+environments carries a relative standard error near 9 %, so at <code>U + 1 SE</code> the task is inadmissible
+outright. Scored <strong>alone</strong>, the cheap arm already fails, at <strong>−0.32 U</strong>.</p>
+<p>The reason is the trait. Root lodging is zero-inflated — many environments record almost none — so
+the lookup is noise in those environments and is both weaker and far more erratic than the genomic
+arm (per environment: mean +0.176, SD 0.214, negative in 14 of 55, against +0.224, 0.182 and 7 of
+55). With <code>C = 0.5407</code> the admissibility budget <code>6U = 0.288</code> is <strong>more than half the ceiling</strong>.
+Root lodging is too noisy a quantity for its own reliability, and no choice of frontier fixes it.</p>
+<p>It is retired by the same rule that retired six other traits from this release: <strong>cheap ÷ F =
+1.06 &gt; 1.0</strong>. The published threshold of 0.3125 sat below the correct 0.3924, so a solver scoring
+in that gap would have passed a bar they had not cleared.</p>
+<p>The sibling tasks on this release were recalibrated rather than withdrawn and survive: stalk
+lodging at +7.38 U, grain test weight at +5.32 U, grain yield at +8.01 U. See
+<a href="findings/20261228_every_published_threshold_was_too_low.md"><code>findings/20261228_every_published_threshold_was_too_low.md</code></a>.</p>
+<p><strong>Everything below this banner is the document as it shipped</strong>, kept unedited so the withdrawal
+can be audited against it.</p>
+</blockquote>
+<p>Status: <strong>WITHDRAWN — the text below is the superseded proposal, retained for audit.</strong>
+Originally: <strong>proposal with frozen criteria.</strong> Every number in §§3a, 6 and 12 below was measured by this
 lane (CL17) on 2026-12-23 on its own rebuild of the data; the items that are <em>not</em> measured are listed
 in §12 and are not smoothed over anywhere else. No expert confirmation has been received (§14).
 Slug: <code>biology_within_environment_root_lodging_maize_field_network</code>
@@ -784,7 +814,21 @@ explicit genotype × environment kernel.</p>
    <em>performance against its genotypic value</em> — an across-location genotype mean, heritability-
    referenced in Bernardo's notation — whereas this task scores a <strong>within-environment, unit-level</strong>
    correlation against a two-replicate plot pair, after the environment mean is removed. The two
-   differ in exactly the quantity this task is built on. <strong>The full text is paywalled and the
+   differ in exactly the quantity this task is built on.</p>
+<p><strong>Confirmed 2026-12-27, in its decisive part, without the full text.</strong> The abstract gives the
+   four accuracies (yield 0.87, moisture 0.90, stalk lodging 0.69, root lodging 0.84) and states
+   they are mean prediction accuracies <strong>for single-cross performance</strong>; the DOI is
+   10.1007/s00122-012-1955-y. The genomic-prediction literature distinguishes <strong>accuracy</strong>, the
+   correlation between predicted and <em>true genotypic</em> values, from <strong>predictive ability</strong>, the
+   correlation with <em>observed phenotypes</em> -- and Bernardo's single-cross work measures the former.
+   Accuracy equals predictive ability divided by the square root of heritability, so it is larger
+   than a phenotypic correlation by construction, at the same underlying skill. That is the first
+   of the two gaps named above; the second, a hybrid mean over many locations against one plot's
+   deviation, needs no citation. So the comparison does not transfer, and the thresholds here are
+   not loose relative to it.</p>
+<p>What remains unverified is only the arithmetic detail -- which heritability Bernardo divides by,
+   and on how many locations. Neither can turn 0.69 into a phenotypic within-environment
+   correlation. <strong>The full text is paywalled and the
    estimator was not confirmed beyond the abstract</strong>, so a reviewer should treat the comparison as
    argued rather than verified.</p>
 <p>Two near misses, recorded so nobody re-finds them: Vojgani et al. (2021 <em>TAG</em>, 2023 <em>PLoS One</em>)

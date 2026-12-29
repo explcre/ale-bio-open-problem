@@ -1,6 +1,42 @@
 # Within-environment root-lodging prediction across a ten-year maize field network
 
-Status: **proposal with frozen criteria.** Every number in §§3a, 6 and 12 below was measured by this
+> # WITHDRAWN 2026-12-28
+>
+> **This task is retired and should not be attempted, graded or cited as a delivered task.** It
+> shipped with an understated frontier, and on the corrected frontier it is no longer sound.
+>
+> The frontier below was measured over genomic kernel arms only. It omitted an arm the handout
+> invites in as many words — *"development environments outside `folds.tsv` are legitimate training
+> data in every fold, and discarding them throws away records for nothing"* — namely the hybrid's
+> own mean within-environment deviation, learned from the shipped development table with a groupby
+> and **no genotype at all**. That arm scores **0.228477, above the declared frontier of 0.2154**,
+> and composed with the multi-kernel arm it reaches **0.248610**.
+>
+> `U` is bootstrapped on whichever predictor is the frontier, so it rises with it. The corrected
+> geometry is **F 0.2486 / C 0.5407 / U 0.0479 / t 0.3924**, a margin of **+0.09 U**. That is
+> formally admissible and practically meaningless: the bootstrap standard deviation over 57
+> environments carries a relative standard error near 9 %, so at `U + 1 SE` the task is inadmissible
+> outright. Scored **alone**, the cheap arm already fails, at **−0.32 U**.
+>
+> The reason is the trait. Root lodging is zero-inflated — many environments record almost none — so
+> the lookup is noise in those environments and is both weaker and far more erratic than the genomic
+> arm (per environment: mean +0.176, SD 0.214, negative in 14 of 55, against +0.224, 0.182 and 7 of
+> 55). With `C = 0.5407` the admissibility budget `6U = 0.288` is **more than half the ceiling**.
+> Root lodging is too noisy a quantity for its own reliability, and no choice of frontier fixes it.
+>
+> It is retired by the same rule that retired six other traits from this release: **cheap ÷ F =
+> 1.06 > 1.0**. The published threshold of 0.3125 sat below the correct 0.3924, so a solver scoring
+> in that gap would have passed a bar they had not cleared.
+>
+> The sibling tasks on this release were recalibrated rather than withdrawn and survive: stalk
+> lodging at +7.38 U, grain test weight at +5.32 U, grain yield at +8.01 U. See
+> [`findings/20261228_every_published_threshold_was_too_low.md`](findings/20261228_every_published_threshold_was_too_low.md).
+>
+> **Everything below this banner is the document as it shipped**, kept unedited so the withdrawal
+> can be audited against it.
+
+Status: **WITHDRAWN — the text below is the superseded proposal, retained for audit.**
+Originally: **proposal with frozen criteria.** Every number in §§3a, 6 and 12 below was measured by this
 lane (CL17) on 2026-12-23 on its own rebuild of the data; the items that are *not* measured are listed
 in §12 and are not smoothed over anywhere else. No expert confirmation has been received (§14).
 Slug: `biology_within_environment_root_lodging_maize_field_network`
@@ -531,7 +567,23 @@ explicit genotype × environment kernel.
    *performance against its genotypic value* — an across-location genotype mean, heritability-
    referenced in Bernardo's notation — whereas this task scores a **within-environment, unit-level**
    correlation against a two-replicate plot pair, after the environment mean is removed. The two
-   differ in exactly the quantity this task is built on. **The full text is paywalled and the
+   differ in exactly the quantity this task is built on.
+
+   **Confirmed 2026-12-27, in its decisive part, without the full text.** The abstract gives the
+   four accuracies (yield 0.87, moisture 0.90, stalk lodging 0.69, root lodging 0.84) and states
+   they are mean prediction accuracies **for single-cross performance**; the DOI is
+   10.1007/s00122-012-1955-y. The genomic-prediction literature distinguishes **accuracy**, the
+   correlation between predicted and *true genotypic* values, from **predictive ability**, the
+   correlation with *observed phenotypes* -- and Bernardo's single-cross work measures the former.
+   Accuracy equals predictive ability divided by the square root of heritability, so it is larger
+   than a phenotypic correlation by construction, at the same underlying skill. That is the first
+   of the two gaps named above; the second, a hybrid mean over many locations against one plot's
+   deviation, needs no citation. So the comparison does not transfer, and the thresholds here are
+   not loose relative to it.
+
+   What remains unverified is only the arithmetic detail -- which heritability Bernardo divides by,
+   and on how many locations. Neither can turn 0.69 into a phenotypic within-environment
+   correlation. **The full text is paywalled and the
    estimator was not confirmed beyond the abstract**, so a reviewer should treat the comparison as
    argued rather than verified.
 
