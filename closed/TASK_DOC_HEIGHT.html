@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Untested-hybrid plant-height prediction across a ten-year maize field network</title>
+<style>
+
+* {box-sizing:border-box}
+html {background:#ffffff;color:#191919;font:18px/1.55 Arial,Helvetica,sans-serif}
+body {max-width:1064px;margin:auto;padding:36px 32px 80px;overflow-wrap:anywhere}
+h1,h2,h3,h4 {line-height:1.2;break-after:avoid}
+h1 {font-size:2.15rem;letter-spacing:-.025em;margin:0 0 .8em}
+h2 {font-size:1.7rem;margin:1.8em 0 .8em;padding-top:.5em;border-top:2px solid #191919}
+h3 {font-size:1.35rem;margin:1.6em 0 .7em}
+h4 {font-size:1.12rem;margin:1.6em 0 .6em}
+hr {border:none}
+p {margin:.8em 0}
+li {margin:.5em 0}
+ul,ol {padding-left:1.4em}
+a {color:#191919;text-underline-offset:.15em;text-decoration-thickness:1px}
+a[href^="#f"] {font-weight:bold}
+blockquote {border-left:2px solid #666666;margin:1em 0;padding-left:1em}
+code {font: .91em/1.45 monospace}
+pre {font-size:16px;white-space:pre-wrap;break-inside:avoid;padding:.7em 0;border-block:2px solid #e5e5e5}
+table {width:100%;border-collapse:collapse;font-size:.89rem;line-height:1.4;margin:1.4rem 0}
+td,th {padding:.54em .6em;text-align:left;vertical-align:top;border:1px solid #e5e5e5}
+th {border-bottom:2px solid #666666}
+tr {break-inside:avoid}
+figure {margin:1.8rem 0 1.6rem;break-inside:avoid;scroll-margin-top:1rem}
+figure svg {display:block;width:100%;height:auto;overflow-wrap:normal}
+figcaption {font-size:.94rem;line-height:1.45;border-top:2px solid #e5e5e5;padding:.7rem 0 0;margin-top:.6rem}
+figcaption strong {margin-right:.3rem}
+@media(max-width:760px) {
+  html {font-size:16px} body {padding:22px 14px}
+  table {display:block;overflow-x:auto} td,th {min-width:8rem}
+  figure {overflow-x:auto} figure svg {min-width:740px}
+}
+@page {size:A4;margin:14mm}
+@media print {
+  html {font-size:11pt}
+  body {max-width:none;padding:0}
+  table {display:table;font-size:9pt}
+  td,th {min-width:0;padding:.35em .4em}
+  pre {font-size:9pt}
+  figure {overflow:visible;margin:1em 0;page-break-inside:avoid}
+  figure svg {min-width:0;width:100%;height:auto}
+  figcaption {font-size:10pt}
+  p,li {orphans:2;widows:2}
+}
+
+figure.fig { margin: 1.4em 0; text-align: center; }
+figure.fig svg { max-width: 100%; height: auto; }
+figure.fig figcaption { font-size: 0.86em; color: #555; margin-top: .5em; text-align: left; }
+.langbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid #e5e5e5;
+         margin:-1rem -1rem 1.4rem;padding:.55rem 1rem;display:flex;gap:.5rem;justify-content:flex-end;align-items:center}
+.langbar span{margin-right:auto;font-size:.8rem;color:#666}
+.langbar a{font:600 .8rem/1 inherit;padding:.45rem .85rem;border:1px solid #9fc3e8;border-radius:6px;
+           color:#105b91;text-decoration:none;background:#fff}
+.langbar a.on{background:#257de0;color:#fff;border-color:#257de0}
+</style></head><body>
+<div class="langbar"><span>ALE biology &middot; closed task</span><a href="../">Signature task</a><a href="TASK_DOC_STALK.html">Stalk lodging</a><a href="TASK_DOC_ROOT.html">Root lodging</a><a href="TASK_DOC_ESCAPE.html">Antibody escape</a><a href="TASK_DOC_YEAST16.html">Yeast growth</a><a href="TASK_DOC_TWT.html">Grain test weight</a><a href="TASK_DOC_YIELD.html">Grain yield</a><a href="TASK_DOC_HEIGHT.html">Plant height</a></div>
+<h1>Untested-hybrid plant-height prediction across a ten-year maize field network</h1>
+<p><strong>Slug</strong> <code>biology_untested_hybrid_plant_height_maize_field_network</code>
+<strong>Track</strong> biology · closed · compute tier C0 (CPU only)
+<strong>Package</strong> <code>packages/height</code> · <strong>Handout</strong> <code>height_solver_package.zip</code></p>
+<p><strong>In one sentence.</strong> Given ten years of public maize field trials, an agent must rank the plant
+height of hybrids inside fields where neither the hybrid nor the field has ever been measured —
+scored only on crosses that appear nowhere in the development data it is given.</p>
+<p><strong>Research question.</strong> Can an agent predict the field performance of a cross that has never been
+grown, from genotype and environment alone, when the lookup table that makes this trait look easy has
+been removed by construction?</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>value</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>B</strong></td>
+<td>0.0000</td>
+<td>the lazy null: predict a constant. Zero by construction after within-environment centring</td>
+</tr>
+<tr>
+<td><strong>F</strong></td>
+<td><strong>0.4406</strong></td>
+<td>off-the-shelf frontier: the best composition of standard arms, measured not estimated</td>
+</tr>
+<tr>
+<td><strong>T</strong></td>
+<td><strong>0.4771</strong></td>
+<td>the published threshold, <code>F + 3U</code> rounded to four decimals</td>
+</tr>
+<tr>
+<td><strong>C</strong></td>
+<td><strong>0.6435</strong></td>
+<td>two-replicate Spearman–Brown reliability of the measurement itself</td>
+</tr>
+<tr>
+<td><strong>U</strong></td>
+<td><strong>0.0122</strong></td>
+<td>sd of the frontier over 500 resamples of whole withheld environments</td>
+</tr>
+</tbody>
+</table>
+<p>Admissibility <code>F ≤ C − 6U</code> holds with a margin of <strong>+10.66 U</strong>, the widest in this family
+(stalk +7.38 U, twt +5.32 U, yield +8.01 U, escape +1.46 U).</p>
+<hr />
+<h2>1. Problem</h2>
+<p>A breeding programme's real question is not "how does this hybrid do in fields where we have grown
+it", but "how will a cross we have never planted do in a field we have never planted it in". The
+first question is a lookup. The second is the one that costs money to get wrong.</p>
+<p>Plant height is among the most heritable traits in maize, which is exactly why it is a trap. <strong>This
+task was retired from this data release on 2026-12-23</strong> because a hybrid's own mean deviation —
+computed from the development years with no genotype at all, by a single group-by — reached <strong>93 % of
+the measurement's own reliability.</strong> The trait was not being predicted; it was being remembered.</p>
+<p>The repair is not a harder model but a different scored set. <strong>Every unit scored here names a hybrid
+that appears nowhere in the development table the solver is handed.</strong> On those units the hybrid lookup
+is not merely weak, it is <em>identically zero</em>, and <code>build.py</code> asserts that on all 6,112 of them rather
+than assuming it. What remains is the question the lookup was hiding.</p>
+<p>What replaces the lookup is <strong>general combining ability</strong>: each parent's own mean deviation, averaged
+over the cross's two parents. Every scored hybrid shares at least one parent with the development
+years, and 69 share both — so the arm is live, and it was fitted <em>before</em> the frontier was declared
+rather than discovered after. That ordering is the standing lesson of
+<a href="findings/20261228_every_published_threshold_was_too_low.md"><code>findings/20261228_every_published_threshold_was_too_low.md</code></a>,
+where four thresholds in this family were published too low precisely because a cheap arm the handout
+invites had been left out of <code>F</code>.</p>
+<h2>2. Practical validity</h2>
+<p>The decision this mirrors is the one a maize programme makes every season: which untested single
+crosses to advance. Published work on untested-cross schemes reports that when <strong>neither</strong> parent has
+been tested, genomic accuracies can go negative (Godoy dos Santos et al. 2026, <em>G3</em> 16(9):jkag163). No
+scored unit here is in that case, and the document says so rather than leaving it implied — the task
+is the <em>tested-parents</em> regime, which is the regime a programme actually operates in.</p>
+<p>The environment side is equally real: 45 withheld environments across 2021–2023, none of which appear
+in the development table, each with soil and weather covariates but no trait measurements.</p>
+<h2>3. Classification and limits</h2>
+<ul>
+<li><strong>Closed task.</strong> One frozen split, one metric, one threshold, offline grading of a submitted program.</li>
+<li><strong>Compute tier C0.</strong> CPU only. 900 seconds and 4 cores for one grading, 32 GiB memory, 2 GiB
+  submission cap. Well inside the closed-task ceiling of 8 GPU-hours, which this task does not
+  approach because it uses no GPU at all.</li>
+<li><strong>No foundation-model training.</strong> Not permitted and not needed.</li>
+<li><strong>Allowed libraries</strong> <code>numpy</code>, <code>scipy</code>, <code>sklearn</code>, <code>joblib</code>, <code>threadpoolctl</code>.</li>
+</ul>
+<h2>3a. Acceptance screen</h2>
+<p>Every arm below was refit from the release by <code>build.py</code>, which <strong>stops unless each reproduces this
+document to four decimals</strong> and unless F, C and U equal <code>spec.py</code>'s unrounded values to 1e-12.</p>
+<table>
+<thead>
+<tr>
+<th>arm</th>
+<th>score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>linear kernel</td>
+<td>0.1519</td>
+</tr>
+<tr>
+<td>Gaussian kernel, bandwidth 0.5</td>
+<td>0.3831</td>
+</tr>
+<tr>
+<td>Gaussian kernel, bandwidth 1.0</td>
+<td>0.3289</td>
+</tr>
+<tr>
+<td>Gaussian kernel, bandwidth 2.0</td>
+<td>0.3803</td>
+</tr>
+<tr>
+<td>parent mean (general combining ability)</td>
+<td>0.3756</td>
+</tr>
+<tr>
+<td>multi-kernel</td>
+<td>0.3446</td>
+</tr>
+<tr>
+<td><strong>hybrid mean (the retired lookup)</strong></td>
+<td><strong>identically zero on every scored unit</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Best compositions, which is where <code>F</code> comes from:</p>
+<table>
+<thead>
+<tr>
+<th>composition</th>
+<th>score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>g05 + parent_mean</strong></td>
+<td><strong>0.440600 ← F</strong></td>
+</tr>
+<tr>
+<td>g05 + g20 + parent_mean</td>
+<td>0.437349</td>
+</tr>
+<tr>
+<td>g20 + parent_mean</td>
+<td>0.433973</td>
+</tr>
+</tbody>
+</table>
+<p><code>F/C = 0.6847</code>, so the frontier reaches roughly two thirds of what the measurement itself supports and
+a third of the span is unclaimed.</p>
+<p><strong>Threshold arithmetic.</strong> <code>T = F + max(0.15 × (C − F), 3U)</code>. Here <code>0.15 × (C − F) = 0.0304</code> and
+<code>3U = 0.0365</code>, so <strong>3U binds</strong>. The exact threshold is <code>0.47712640412724694</code>; the published value
+<strong><code>t = 0.4771</code></strong> is that rounded to four decimals, landing 2.6e-5 <strong>below</strong> exact. The grader gates on
+the published number. <code>tools/alepkg/spec.py</code> and <code>tests/grade.py</code> both allow a 1.1e-4 tolerance on the
+<code>T ≥ F + 3U</code> clause for this reason.</p>
+<h2>4. Task statement</h2>
+<p>Predict <code>Plant_Height_cm</code> for each unit in <code>candidates.tsv</code>, as a ranking within each environment.</p>
+<p>You are scored on <strong>6,112</strong> units — the scored unit count — across <strong>45</strong> environments — the scored
+environment count — covering 359 distinct hybrids. <strong>Every hybrid you are scored on is one that does
+not appear anywhere in <code>trait.tsv</code>.</strong> You can verify that yourself, and you should.</p>
+<p>Your submission is a program directory containing <code>predict.py</code>. It is run offline, with no network,
+on inputs it has not seen. It may ship fitted parameters. It may <strong>not</strong> ship a table of measured
+trait values for any environment.</p>
+<p>Pass when your pooled within-environment Pearson correlation is at least <code>t = 0.4771</code>.</p>
+<h2>5. Inputs and tools</h2>
+<p>Nine files under <code>app/input/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>file</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trait.tsv</code></td>
+<td>one row per plot for the development years, through 2020 — 189 environments, 24,979 units, the ten measured traits including the graded trait column <code>Plant_Height_cm</code></td>
+</tr>
+<tr>
+<td><code>genotype.tsv</code></td>
+<td>2,425 markers, coded as <strong>allele frequencies in {0, 0.5, 1}</strong> — not {0, 1, 2} dosages; a VanRaden <code>2p</code> centring written for dosages is wrong by a factor of two</td>
+</tr>
+<tr>
+<td><code>meta.tsv</code>, <code>soil.tsv</code>, <code>ec.tsv</code></td>
+<td>environment metadata, soil, and weather-derived environmental covariates</td>
+</tr>
+<tr>
+<td><code>folds.tsv</code></td>
+<td>five folds over the 149 development environments that survive the build's steps 1–5</td>
+</tr>
+<tr>
+<td><code>candidates.tsv</code></td>
+<td>the withheld batch's unit table, so you can validate locally</td>
+</tr>
+<tr>
+<td><code>check.py</code></td>
+<td>the shared scorer, so your local metric is the graded metric</td>
+</tr>
+<tr>
+<td><code>task.json</code></td>
+<td>the graded trait, metric, threshold and counts</td>
+</tr>
+</tbody>
+</table>
+<p><code>folds.tsv</code> partitions <strong>development</strong> environments and has nothing to do with the scored set. Its
+rule is frozen in <code>tools/g2f/lane.py:folds</code> — order development environments by a salted SHA-256 of
+the name, deal round-robin into five folds — and depends on nothing but the environment names.</p>
+<p><strong>Local folds will overstate your graded score.</strong> The folds share hybrids with the development data;
+the scored set shares none. This warning is load-bearing.</p>
+<h2>6. Rubric and grading</h2>
+<ul>
+<li><strong>Metric</strong> pooled within-environment Pearson r: <code>pearsonr(p, y_c)</code> over the scored units, with <code>y_c</code>
+  centred within environment.</li>
+<li><strong>Pass</strong> <code>S ≥ 0.4771</code>.</li>
+<li><strong>Reward</strong> <code>(S − B) / (T − B)</code>, clipped to [0, 1], with <code>B = 0</code>.</li>
+<li><strong>Centring follows the scored set.</strong> <code>y_c</code>, <code>r1_c</code> and <code>r2_c</code> are re-centred over the units that
+  survive the restriction, so the null stays zero by construction and the ceiling is measured on the
+  same rows that are graded. The three unrestricted tasks on this release do not re-centre, because
+  for them the scored set <em>is</em> the environment. <strong>This task's ceiling is therefore not comparable with
+  theirs</strong>, and this sentence is the disclosure.</li>
+</ul>
+<p>Diagnostics recorded but not gated: per-environment median r (D1), Spearman (D2), environment-constant
+variance share (D3), answer audit (D4).</p>
+<h2>7. Reference solution</h2>
+<p>The organizers' own frontier arm — <code>g05 + parent_mean</code> — graded by <code>tests/grade.py</code> on the frozen
+split, 2027-01-01:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>graded score S</td>
+<td><code>0.43933097601238713</code></td>
+</tr>
+<tr>
+<td>standard error</td>
+<td><code>0.011991383609231552</code></td>
+</tr>
+<tr>
+<td>margin against t</td>
+<td>−0.037769 = <strong>−3.102 U</strong></td>
+</tr>
+<tr>
+<td>per-environment median r</td>
+<td>0.4590</td>
+</tr>
+<tr>
+<td>environments with r &gt; 0</td>
+<td>44 of 45</td>
+</tr>
+<tr>
+<td>Spearman (D2)</td>
+<td>0.3940</td>
+</tr>
+<tr>
+<td>environment-constant variance share (D3)</td>
+<td>0.0042</td>
+</tr>
+<tr>
+<td>pass</td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>It does not pass, by construction</strong> — the threshold is <code>F + 3U</code>, so the arm the task is calibrated
+against must land about three standard errors short of it. A reference that passed would mean the task
+was reachable by off-the-shelf method, which is the one thing it is designed not to be.</p>
+<p>Two honest notes. <code>S</code> reproduces <code>F</code> to <strong>1.3e-3</strong> (0.10 U), not to machine precision, because the
+shipped reference is a fitted <code>model.npz</code> evaluated by the grader rather than the builder's in-memory
+refit; the sibling tasks' references reproduce theirs to 1e-10 because they refit. The margin is
+−3.102 U rather than exactly −3 U for the same reason. Both are well inside <code>U</code>.</p>
+<p><strong>D3 = 0.0042</strong> is an order of magnitude below the siblings' 0.12–0.14. Almost none of this task's
+score can be obtained by guessing an environment's mean — which is what restricting the scored set to
+unseen hybrids was for, and is the clearest single piece of evidence that the restriction worked.</p>
+<h2>8. Shortcuts and how they are blocked</h2>
+<table>
+<thead>
+<tr>
+<th>shortcut</th>
+<th>why it fails here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>hybrid mean lookup</strong> — the arm that retired this trait</td>
+<td>identically zero on every scored unit, by construction; <code>build.py</code> asserts it on all 6,112</td>
+</tr>
+<tr>
+<td>guessing the environment mean</td>
+<td>removed by within-environment centring; D3 = 0.0042 confirms it empirically</td>
+</tr>
+<tr>
+<td>shipping measured trait values</td>
+<td>forbidden by section 4 and checked by the submission audit</td>
+</tr>
+<tr>
+<td>reading the withheld labels</td>
+<td>not present in the handout; no path reaches the organizer's sources at grading time</td>
+</tr>
+<tr>
+<td>network lookup of the public release</td>
+<td>grading is offline; DNS, raw TCP and HTTPS all fail in the sandbox</td>
+</tr>
+</tbody>
+</table>
+<p>A per-parent or per-hybrid mean deviation is <strong>pooled across environments and reproduces none of
+them</strong>, so it is a fitted parameter and may be shipped. <code>instruction.md</code> says so in as many words. The
+hybrid lookup is useless here in any case.</p>
+<p><strong>The exclusion is defined by absence from the shipped <code>trait.tsv</code>, not from the builder's training
+rows.</strong> Those are narrowed to genotyped hybrids in covariate-complete environments, and building the
+exclusion from them would leave a hybrid scoreable that a solver can look up. That mistake was made
+once, on 2026-12-27, and it understated the very arm the restriction exists to remove.</p>
+<h2>9. Grader checks</h2>
+<p>Shape and eligibility items A1–A5 and B1–B3, diagnostics D1–D4. On the 2027-01-01 reference run
+<strong>every item returned true</strong> and <code>audit_verified</code> was true.</p>
+<p>Release grading is <strong>blocked</strong> until the section 14 expert sign-off is recorded; the reference run
+above used <code>--dry-run</code>, which permits provisional calibration and is marked as such in the record.</p>
+<h2>10. Other</h2>
+<ul>
+<li><strong>Integrity.</strong> <code>private/manifest.json</code> carries a sha256 per file, 26 entries; <code>private/trusted.sha256</code>
+  is the digest of that manifest: <code>e336b3bcbf82f30afc04c28ea038ba3011dd30ca37b36f7845e8c862fb2fbd9b</code>.</li>
+<li><strong>Replicate structure.</strong> Plot counts per replicate index: 1 → 84,573; 2 → 84,371; 3 → 4,624;
+  4 → 392. The ceiling uses the two-replicate Spearman–Brown reliability, <code>r_rep = 0.4743778498352308</code>.</li>
+<li><strong>Markers.</strong> 2,425 shipped, 2,302 used after the build's filters.</li>
+</ul>
+<h2>11. Glossary</h2>
+<p><strong>General combining ability</strong> — a parent's average contribution to its offspring's performance,
+estimated here as that parent's mean within-environment deviation. <strong>Within-environment centring</strong> —
+subtracting each environment's mean from its units, so that no part of the score can come from ranking
+environments against each other. <strong>Spearman–Brown</strong> — the formula relating the reliability of a mean of
+<code>k</code> measurements to the reliability of one.</p>
+<h2>12. Unverified</h2>
+<ol>
+<li><strong>No agent has attempted this handout.</strong> The task is calibrated and graded against the reference
+   arm only. Until an independent agent runs it, "solvable" rests on the frontier reaching 0.4406
+   against a ceiling of 0.6435, not on a demonstration.</li>
+<li><strong>No published figure is directly comparable to this frontier.</strong> The nearest plant-height result for
+   an untested-cross scheme is Kadam et al. 2016 (<em>G3</em> 6(11):3443–3453, accuracy 0.53–0.91), but that is
+   <code>r</code> divided by the square root of entry-mean heritability, computed against <strong>across-environment
+   BLUPs</strong> — inflated on both counts relative to a within-environment correlation against a
+   two-replicate mean. Recorded as an open comparison, not quoted as corroboration.</li>
+<li><strong>The ceiling is not comparable with the sibling tasks'</strong>, because this task re-centres over the
+   restricted scored set and they do not. Stated in section 6; repeated here because a reader
+   comparing the four tasks' C values would otherwise be misled.</li>
+<li><strong>Section 14 is unsigned</strong>, so no release grading has occurred.</li>
+</ol>
+<h2>13. Readiness</h2>
+<p>Built, calibrated, and verified: 26 of 26 files match the frozen manifest; every arm in section 3a
+reproduces to four decimals; the hybrid lookup is asserted identically zero on all 6,112 scored units;
+the parent arm is non-zero on all 6,112; the reference grades at −3.102 U with <code>pass</code> 0 and every item
+true. <code>tools/task_doc_parity.py</code> checks this document and the package README against <code>spec.py</code>.</p>
+<p><strong>Not ready for release grading</strong> until section 14 is signed.</p>
+<h2>14. Expert confirmation</h2>
+<p>None received. <code>expert_signoff: false</code> in <code>private/calibration.json</code>. Release grading is blocked until
+it is recorded.</p>
+<h2>Sources</h2>
+<p>Genomes to Fields public release, 2014–2023, as downloaded 2026-12-23. Digests in
+<code>packages/height/README.md</code>.</p>
+<ul>
+<li>Godoy dos Santos et al. 2026, <em>G3</em> 16(9):jkag163 — untested single crosses; negative accuracies when
+  neither parent is tested.</li>
+<li>Kadam et al. 2016, <em>G3</em> 6(11):3443–3453 — plant height under an untested-cross scheme; see §12.2 for
+  why it is not comparable.</li>
+</ul>
+</body></html>
